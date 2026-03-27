@@ -6,7 +6,7 @@ import { useState } from "react";
 
 const DAYS_OF_WEEK = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
 
-const STORY_SCHEDULE = {
+const STORY_SCHEDULE: Record<string, Array<{ time: string; type: string; copy: string; cta: string }>> = {
   "Segunda": [
     { time: "8:00 AM", type: "Bom dia + Novo produto", copy: "Acordou? 🌅 Vem conhecer a CORRENTE ESCAMA 68cm banhada a ouro 18k. Presença que se impõe, não se explica ✨", cta: "Confira no link da bio 👆" },
     { time: "10:00 AM", type: "Educacional", copy: "Sabia que ouro 18k dura 1 ANO DE GARANTIA? 💎 Aqui na Soares Gold você tem qualidade certificada", cta: "Clica no link 👆" },
@@ -81,10 +81,17 @@ const STORY_SCHEDULE = {
 
 export default function Instagram() {
   const { user, isAuthenticated } = useAuth();
-  const [selectedDay, setSelectedDay] = useState("Segunda");
-  const [editingStory, setEditingStory] = useState<number | null>(null);
+  const [selectedDay, setSelectedDay] = useState<string>("Segunda");
 
-  const stories = STORY_SCHEDULE[selectedDay as keyof typeof STORY_SCHEDULE] || [];
+  const stories = STORY_SCHEDULE[selectedDay] || [];
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <p className="text-foreground">Você precisa estar autenticado para acessar esta página.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -118,7 +125,7 @@ export default function Instagram() {
         <div className="grid grid-cols-7 gap-2">
           {DAYS_OF_WEEK.map((day) => (
             <button
-              key={day}
+              key={`day-${day}`}
               onClick={() => setSelectedDay(day)}
               className={`py-3 px-2 rounded-lg font-bold transition-all ${
                 selectedDay === day
@@ -141,49 +148,53 @@ export default function Instagram() {
             </Button>
           </div>
 
-          {stories.map((story, index) => (
-            <Card key={index} className="cinema-card">
-              <div className="space-y-4">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-3">
-                    <Clock className="w-5 h-5 text-accent flex-shrink-0" />
-                    <div>
-                      <p className="font-bold text-foreground text-lg">{story.time}</p>
-                      <p className="text-sm text-accent">{story.type}</p>
+          {stories && stories.length > 0 ? (
+            stories.map((story, index) => (
+              <Card key={`story-${selectedDay}-${index}`} className="cinema-card">
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-3">
+                      <Clock className="w-5 h-5 text-accent flex-shrink-0" />
+                      <div>
+                        <p className="font-bold text-foreground text-lg">{story.time}</p>
+                        <p className="text-sm text-accent">{story.type}</p>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <button className="p-2 hover:bg-accent/10 rounded-lg transition-colors">
+                        <Edit2 className="w-4 h-4 text-foreground/60 hover:text-accent" />
+                      </button>
+                      <button className="p-2 hover:bg-red-500/10 rounded-lg transition-colors">
+                        <Trash2 className="w-4 h-4 text-foreground/60 hover:text-red-500" />
+                      </button>
                     </div>
                   </div>
+
+                  <div className="bg-background/50 rounded-lg p-4 space-y-3">
+                    <div>
+                      <p className="text-xs text-foreground/50 uppercase font-bold mb-1">Copy</p>
+                      <p className="text-foreground">{story.copy}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-foreground/50 uppercase font-bold mb-1">Call-to-Action</p>
+                      <p className="text-accent">{story.cta}</p>
+                    </div>
+                  </div>
+
                   <div className="flex gap-2">
-                    <button className="p-2 hover:bg-accent/10 rounded-lg transition-colors">
-                      <Edit2 className="w-4 h-4 text-foreground/60 hover:text-accent" />
-                    </button>
-                    <button className="p-2 hover:bg-red-500/10 rounded-lg transition-colors">
-                      <Trash2 className="w-4 h-4 text-foreground/60 hover:text-red-500" />
-                    </button>
+                    <Button variant="outline" size="sm" className="flex-1 border-accent/30 text-foreground hover:bg-accent/10">
+                      📸 Upload Foto/Vídeo
+                    </Button>
+                    <Button size="sm" className="flex-1 bg-accent hover:bg-accent/90 text-accent-foreground font-bold">
+                      🔔 Agendar
+                    </Button>
                   </div>
                 </div>
-
-                <div className="bg-background/50 rounded-lg p-4 space-y-3">
-                  <div>
-                    <p className="text-xs text-foreground/50 uppercase font-bold mb-1">Copy</p>
-                    <p className="text-foreground">{story.copy}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-foreground/50 uppercase font-bold mb-1">Call-to-Action</p>
-                    <p className="text-accent">{story.cta}</p>
-                  </div>
-                </div>
-
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm" className="flex-1 border-accent/30 text-foreground hover:bg-accent/10">
-                    📸 Upload Foto/Vídeo
-                  </Button>
-                  <Button size="sm" className="flex-1 bg-accent hover:bg-accent/90 text-accent-foreground font-bold">
-                    🔔 Agendar
-                  </Button>
-                </div>
-              </div>
-            </Card>
-          ))}
+              </Card>
+            ))
+          ) : (
+            <p className="text-foreground/60 text-center py-8">Nenhum story disponível para este dia.</p>
+          )}
         </div>
 
         {/* Stats */}
@@ -198,15 +209,15 @@ export default function Instagram() {
           <Card className="cinema-card">
             <div className="space-y-2">
               <p className="text-sm text-foreground/60">Tipos de Conteúdo</p>
-              <p className="text-3xl font-bold text-secondary">8</p>
-              <p className="text-xs text-foreground/50">Educacional, Promoção, Lifestyle...</p>
+              <p className="text-3xl font-bold text-accent">8</p>
+              <p className="text-xs text-foreground/50">Educacional, Promoção, Lifestyle, Social Proof, Combo, Urgência, Teaser, Bom dia</p>
             </div>
           </Card>
-          <Card className="cinema-card cinema-glow">
+          <Card className="cinema-card">
             <div className="space-y-2">
               <p className="text-sm text-foreground/60">Conversão Esperada</p>
               <p className="text-3xl font-bold text-accent">+30%</p>
-              <p className="text-xs text-foreground/50">vs estratégia convencional</p>
+              <p className="text-xs text-foreground/50">Aumento em vendas com estratégia</p>
             </div>
           </Card>
         </div>

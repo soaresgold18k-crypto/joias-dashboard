@@ -37,6 +37,9 @@ export default function Home() {
         alert(`❌ ${result.message}`);
       }
     },
+    onError: (error) => {
+      alert(`❌ Erro ao sincronizar: ${error.message}`);
+    },
   });
 
   const formatCurrency = (value: number) => {
@@ -155,98 +158,85 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Summary Cards */}
-        {summaryLoading || facebookLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-accent" />
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
-            {/* Total de Vendas */}
-            <Card className="cinema-card">
-              <div className="space-y-2">
-                <p className="text-sm text-foreground/60 font-medium">Total de Vendas</p>
-                <p className="text-2xl font-bold text-accent">
-                  {formatCurrency(summary?.totalSales || 0)}
-                </p>
-                <p className="text-xs text-foreground/50">Período selecionado</p>
-              </div>
-            </Card>
+        {/* Metrics Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
+          <Card className="cinema-card">
+            <div className="space-y-2">
+              <p className="text-sm text-foreground/60">Total de Vendas</p>
+              <p className="text-3xl font-bold text-accent">
+                {summaryLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : formatCurrency(summary?.totalSales || 0)}
+              </p>
+              <p className="text-xs text-foreground/50">Período selecionado</p>
+            </div>
+          </Card>
 
-            {/* Total de Custo */}
-            <Card className="cinema-card">
-              <div className="space-y-2">
-                <p className="text-sm text-foreground/60 font-medium">Custo Total</p>
-                <p className="text-2xl font-bold text-foreground/80">
-                  {formatCurrency(summary?.totalCost || 0)}
-                </p>
-                <p className="text-xs text-foreground/50">Custo dos produtos</p>
-              </div>
-            </Card>
+          <Card className="cinema-card">
+            <div className="space-y-2">
+              <p className="text-sm text-foreground/60">Custo Total</p>
+              <p className="text-3xl font-bold text-foreground">
+                {summaryLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : formatCurrency(summary?.totalCost || 0)}
+              </p>
+              <p className="text-xs text-foreground/50">Custo dos produtos</p>
+            </div>
+          </Card>
 
-            {/* Lucro Total */}
-            <Card className="cinema-card cinema-glow">
-              <div className="space-y-2">
-                <p className="text-sm text-foreground/60 font-medium">Lucro Total</p>
-                <p className="text-2xl font-bold text-accent">
-                  {formatCurrency(summary?.totalProfit || 0)}
-                </p>
-                <p className="text-xs text-foreground/50">Lucro líquido</p>
-              </div>
-            </Card>
+          <Card className="cinema-card cinema-glow">
+            <div className="space-y-2">
+              <p className="text-sm text-foreground/60">Lucro Total</p>
+              <p className="text-3xl font-bold text-accent">
+                {summaryLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : formatCurrency(summary?.totalProfit || 0)}
+              </p>
+              <p className="text-xs text-foreground/50">Lucro líquido</p>
+            </div>
+          </Card>
 
-            {/* Margem Média */}
-            <Card className="cinema-card">
-              <div className="space-y-2">
-                <p className="text-sm text-foreground/60 font-medium">Margem Média</p>
-                <p className="text-2xl font-bold text-secondary">
-                  {summary?.averageProfitMargin || 0}%
-                </p>
-                <p className="text-xs text-foreground/50">Percentual de lucro</p>
-              </div>
-            </Card>
+          <Card className="cinema-card">
+            <div className="space-y-2">
+              <p className="text-sm text-foreground/60">Margem Média</p>
+              <p className="text-3xl font-bold text-secondary">
+                {summaryLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : `${(summary?.averageProfitMargin || 0).toFixed(1)}%`}
+              </p>
+              <p className="text-xs text-foreground/50">Percentual de lucro</p>
+            </div>
+          </Card>
 
-            {/* Investimento Facebook Ads */}
-            <Card className="cinema-card">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <DollarSign className="w-4 h-4 text-orange-400" />
-                  <p className="text-sm text-foreground/60 font-medium">Investimento</p>
-                </div>
-                <p className="text-2xl font-bold text-orange-400">
-                  {formatCurrency(facebookMetrics?.totalSpend || 0)}
-                </p>
-                <p className="text-xs text-foreground/50">Gasto Facebook Ads</p>
-              </div>
-            </Card>
+          <Card className="cinema-card">
+            <div className="space-y-2">
+              <DollarSign className="w-5 h-5 text-secondary mb-1" />
+              <p className="text-sm text-foreground/60">Investimento</p>
+              <p className="text-3xl font-bold text-secondary">
+                {facebookLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : formatCurrency(facebookMetrics?.totalSpend || 0)}
+              </p>
+              <p className="text-xs text-foreground/50">Gasto Facebook Ads</p>
+            </div>
+          </Card>
 
-            {/* ROAS */}
-            <Card className="cinema-card cinema-glow">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <Target className="w-4 h-4 text-cyan-400" />
-                  <p className="text-sm text-foreground/60 font-medium">ROAS</p>
-                </div>
-                <p className="text-2xl font-bold text-cyan-400">
-                  {(facebookMetrics?.roi || 0).toFixed(2)}%
-                </p>
-                <p className="text-xs text-foreground/50">Retorno do investimento</p>
-              </div>
-            </Card>
-          </div>
-        )}
+          <Card className="cinema-card">
+            <div className="space-y-2">
+              <Target className="w-5 h-5 text-accent mb-1" />
+              <p className="text-sm text-foreground/60">ROAS</p>
+              <p className="text-3xl font-bold text-accent">
+                {facebookLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : `${(facebookMetrics?.roi || 0).toFixed(2)}x`}
+              </p>
+              <p className="text-xs text-foreground/50">Retorno do investimento</p>
+            </div>
+          </Card>
+        </div>
 
-        {/* Top Products Section */}
+        {/* Top Products */}
         {summary?.topProducts && summary.topProducts.length > 0 && (
           <div className="cinema-card">
             <h2 className="text-xl font-bold text-foreground mb-4">Top 5 Produtos Mais Lucrativos</h2>
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-              {summary.topProducts.map((product) => (
-                <div key={product.id} className="bg-card/50 rounded-lg p-4 border border-accent/20">
-                  <h3 className="font-bold text-foreground text-sm mb-2 truncate">{product.name}</h3>
-                  <div className="space-y-1 text-xs">
-                    <p className="text-foreground/60">Lucro: <span className="text-accent font-bold">{formatCurrency(product.profit)}</span></p>
-                    <p className="text-foreground/60">Margem: <span className="text-secondary font-bold">{product.profitMargin || 0}%</span></p>
+            <div className="space-y-3">
+              {summary.topProducts.map((product, index) => (
+                <div key={index} className="flex items-center justify-between p-3 bg-background/50 rounded-lg">
+                  <div className="flex-1">
+                    <p className="font-bold text-foreground">{product.name}</p>
+                    <p className="text-sm text-foreground/60">Lucro: {formatCurrency(product.profit)}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-accent">{(product.profitMargin || 0).toFixed(1)}%</p>
+                    <p className="text-xs text-foreground/50">margem</p>
                   </div>
                 </div>
               ))}
