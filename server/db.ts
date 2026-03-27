@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { and, count, eq, gte, lte, sum } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertProduct, InsertSale, InsertSetting, InsertUser, products, reports, sales, settings, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,87 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+/**
+ * Produtos - Query helpers
+ */
+export async function getAllProducts() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(products);
+}
+
+export async function getProductByBlingId(blingId: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(products).where(eq(products.blingId, blingId)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function upsertProduct(product: InsertProduct) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(products).values(product).onDuplicateKeyUpdate({
+    set: {
+      name: product.name,
+      description: product.description,
+      costPrice: product.costPrice,
+      salePrice: product.salePrice,
+      profitMargin: product.profitMargin,
+      lastSyncedAt: new Date(),
+    },
+  });
+}
+
+/**
+ * Vendas - Query helpers
+ */
+export async function getSalesByDateRange(startDate: Date, endDate: Date) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(sales)
+    .where(and(
+      gte(sales.saleDate, startDate),
+      lte(sales.saleDate, endDate)
+    ));
+}
+
+export async function getSalesMetrics(startDate: Date, endDate: Date) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const salesData = await db.select({
+    totalSales: sum(sales.salePrice),
+    totalCost: sum(sales.costPrice),
+    totalProfit: sum(sales.profit),
+    totalItems: count(),
+  }).from(sales)
+    .where(and(
+      gte(sales.saleDate, startDate),
+      lte(sales.saleDate, endDate)
+    ));
+  
+  return salesData.length > 0 ? salesData[0] : null;
+}
+
+/**
+ * Configurações - Query helpers
+ */
+export async function getUserSettings(userId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(settings).where(eq(settings.userId, userId)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function upsertUserSettings(setting: InsertSetting) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(settings).values(setting).onDuplicateKeyUpdate({
+    set: {
+      highValueThreshold: setting.highValueThreshold,
+      dailyProfitTarget: setting.dailyProfitTarget,
+      notificationEmail: setting.notificationEmail,
+      enableEmailNotifications: setting.enableEmailNotifications,
+    },
+  });
+}

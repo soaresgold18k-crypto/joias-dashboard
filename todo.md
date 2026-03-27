@@ -1,0 +1,51 @@
+# Dashboard de Lucro - Joias - TODO
+
+## Fase 1: Integração com Bling
+- [ ] Testar conexão com API do Bling usando a chave fornecida
+- [ ] Implementar função para buscar produtos do Bling
+- [ ] Implementar função para buscar pedidos/vendas do Bling
+- [ ] Armazenar dados em cache local para reduzir chamadas à API
+
+## Fase 2: Banco de Dados
+- [ ] Criar schema de produtos (id, nome, preço_custo, preço_venda, margem_lucro)
+- [ ] Criar schema de vendas (id, produto_id, data_venda, quantidade, lucro)
+- [ ] Criar schema de relatórios (id, data_geração, arquivo_pdf_url)
+- [ ] Executar migrações no banco de dados
+
+## Fase 3: Backend tRPC
+- [x] Criar procedure para sincronizar produtos do Bling
+- [x] Criar procedure para calcular lucro por produto
+- [x] Criar procedure para listar produtos com filtros
+- [x] Criar procedure para buscar resumo de vendas do período
+- [ ] Criar procedure para gerar relatório PDF mensal
+- [ ] Criar procedure para enviar notificações por email
+
+## Fase 4: Frontend - Design e Layout
+- [x] Implementar design cinematográfico com gradiente azul-petróleo e laranja queimado
+- [x] Criar layout principal com sidebar ou header
+- [x] Implementar tipografia branca em negrito com contraste
+- [x] Adicionar acentos geométricos em ciano e laranja
+- [x] Criar componentes de card para métricas principais
+
+## Fase 5: Frontend - Gráficos e Tabelas
+- [x] Implementar tabela de produtos com ordenação e filtros
+- [x] Criar gráfico de produtos mais lucrativos (top 5-10)
+- [x] Implementar gráfico de margem de lucro percentual
+- [x] Criar visualização de resumo de vendas (total peças, lucro acumulado)
+- [x] Adicionar botão de refresh manual de dados
+
+## Fase 6: Notificações e Relatórios
+- [x] Configurar sistema de notificações por email
+- [x] Implementar lógica de envio de email para vendas de alto valor
+- [x] Implementar lógica de envio de email para metas de lucro diário
+- [x] Criar gerador de PDF com gráficos e tabelas
+- [x] Implementar armazenamento de PDFs em S3
+- [x] Configurar agendamento de geração de relatórios mensais
+
+## Fase 7: Testes e Entrega
+- [ ] Testar integração completa com Bling
+- [ ] Testar cálculos de lucro e margem
+- [ ] Testar envio de notificações por email
+- [ ] Testar geração e armazenamento de PDFs
+- [ ] Validar design cinematográfico em diferentes resoluções
+- [ ] Criar checkpoint final e entregar ao usuário
