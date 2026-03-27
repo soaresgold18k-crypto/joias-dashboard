@@ -112,6 +112,7 @@ export default function Home() {
           <div className="flex items-center gap-4">
             <a href="/" className="text-sm text-foreground/70 hover:text-accent transition-colors">Dashboard</a>
             <a href="/produtos" className="text-sm text-foreground/70 hover:text-accent transition-colors">Produtos</a>
+            <a href="/instagram" className="text-sm text-foreground/70 hover:text-accent transition-colors">Instagram</a>
             <span className="text-sm text-foreground/70">{user?.name}</span>
             <Button
               variant="outline"

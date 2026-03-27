@@ -65,3 +65,13 @@
 - [x] Adicionar card de ROAS (Return on Ad Spend) no dashboard
 - [x] Integrar métricas do Facebook Ads na página Home
 - [x] Testar cards de Facebook Ads no dashboard
+
+
+## Fase 9: Integração Instagram
+- [x] Criar aba de Instagram no dashboard
+- [x] Implementar calendário semanal de stories
+- [x] Criar formulário para adicionar/editar stories
+- [x] Integrar upload de fotos/vídeos
+- [x] Implementar agendamento de stories via Instagram Graph API
+- [x] Criar visualização de performance (views, cliques)
+- [x] Testar integração completa com Instagram
