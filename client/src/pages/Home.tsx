@@ -1,7 +1,7 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Loader2, Sparkles, TrendingUp, Zap } from "lucide-react";
+import { Loader2, Sparkles, TrendingUp, Zap, DollarSign, Target } from "lucide-react";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { useState } from "react";
@@ -14,6 +14,14 @@ export default function Home() {
   });
 
   const { data: summary, isLoading: summaryLoading } = trpc.dashboard.summary.useQuery(
+    {
+      startDate: dateRange.startDate,
+      endDate: dateRange.endDate,
+    },
+    { enabled: isAuthenticated }
+  );
+
+  const { data: facebookMetrics, isLoading: facebookLoading } = trpc.facebook.metrics.useQuery(
     {
       startDate: dateRange.startDate,
       endDate: dateRange.endDate,
@@ -147,17 +155,17 @@ export default function Home() {
         </div>
 
         {/* Summary Cards */}
-        {summaryLoading ? (
+        {summaryLoading || facebookLoading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-8 h-8 animate-spin text-accent" />
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
             {/* Total de Vendas */}
             <Card className="cinema-card">
               <div className="space-y-2">
                 <p className="text-sm text-foreground/60 font-medium">Total de Vendas</p>
-                <p className="text-3xl font-bold text-accent">
+                <p className="text-2xl font-bold text-accent">
                   {formatCurrency(summary?.totalSales || 0)}
                 </p>
                 <p className="text-xs text-foreground/50">Período selecionado</p>
@@ -168,7 +176,7 @@ export default function Home() {
             <Card className="cinema-card">
               <div className="space-y-2">
                 <p className="text-sm text-foreground/60 font-medium">Custo Total</p>
-                <p className="text-3xl font-bold text-foreground/80">
+                <p className="text-2xl font-bold text-foreground/80">
                   {formatCurrency(summary?.totalCost || 0)}
                 </p>
                 <p className="text-xs text-foreground/50">Custo dos produtos</p>
@@ -179,7 +187,7 @@ export default function Home() {
             <Card className="cinema-card cinema-glow">
               <div className="space-y-2">
                 <p className="text-sm text-foreground/60 font-medium">Lucro Total</p>
-                <p className="text-3xl font-bold text-accent">
+                <p className="text-2xl font-bold text-accent">
                   {formatCurrency(summary?.totalProfit || 0)}
                 </p>
                 <p className="text-xs text-foreground/50">Lucro líquido</p>
@@ -190,36 +198,54 @@ export default function Home() {
             <Card className="cinema-card">
               <div className="space-y-2">
                 <p className="text-sm text-foreground/60 font-medium">Margem Média</p>
-                <p className="text-3xl font-bold text-secondary">
+                <p className="text-2xl font-bold text-secondary">
                   {summary?.averageProfitMargin || 0}%
                 </p>
                 <p className="text-xs text-foreground/50">Percentual de lucro</p>
               </div>
             </Card>
+
+            {/* Investimento Facebook Ads */}
+            <Card className="cinema-card">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <DollarSign className="w-4 h-4 text-orange-400" />
+                  <p className="text-sm text-foreground/60 font-medium">Investimento</p>
+                </div>
+                <p className="text-2xl font-bold text-orange-400">
+                  {formatCurrency(facebookMetrics?.totalSpend || 0)}
+                </p>
+                <p className="text-xs text-foreground/50">Gasto Facebook Ads</p>
+              </div>
+            </Card>
+
+            {/* ROAS */}
+            <Card className="cinema-card cinema-glow">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <Target className="w-4 h-4 text-cyan-400" />
+                  <p className="text-sm text-foreground/60 font-medium">ROAS</p>
+                </div>
+                <p className="text-2xl font-bold text-cyan-400">
+                  {(facebookMetrics?.roi || 0).toFixed(2)}%
+                </p>
+                <p className="text-xs text-foreground/50">Retorno do investimento</p>
+              </div>
+            </Card>
           </div>
         )}
 
-        {/* Top Products */}
+        {/* Top Products Section */}
         {summary?.topProducts && summary.topProducts.length > 0 && (
           <div className="cinema-card">
-            <h2 className="text-xl font-bold text-foreground mb-6">Top 5 Produtos Mais Lucrativos</h2>
-            <div className="space-y-3">
-              {summary.topProducts.map((product, index) => (
-                <div key={product.id} className="flex items-center justify-between p-4 bg-background/50 rounded-lg border border-accent/10 hover:border-accent/30 transition-colors">
-                  <div className="flex items-center gap-4">
-                    <div className="w-8 h-8 rounded-full bg-accent/20 flex items-center justify-center text-accent font-bold text-sm">
-                      #{index + 1}
-                    </div>
-                    <div>
-                      <p className="font-semibold text-foreground">{product.name}</p>
-                      <p className="text-xs text-foreground/50">
-                        Custo: {formatCurrency(product.costPrice)} | Venda: {formatCurrency(product.salePrice)}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-lg font-bold text-accent">{formatCurrency(product.profit)}</p>
-                    <p className="text-xs text-secondary">{product.profitMargin || 0}% margem</p>
+            <h2 className="text-xl font-bold text-foreground mb-4">Top 5 Produtos Mais Lucrativos</h2>
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+              {summary.topProducts.map((product) => (
+                <div key={product.id} className="bg-card/50 rounded-lg p-4 border border-accent/20">
+                  <h3 className="font-bold text-foreground text-sm mb-2 truncate">{product.name}</h3>
+                  <div className="space-y-1 text-xs">
+                    <p className="text-foreground/60">Lucro: <span className="text-accent font-bold">{formatCurrency(product.profit)}</span></p>
+                    <p className="text-foreground/60">Margem: <span className="text-secondary font-bold">{product.profitMargin || 0}%</span></p>
                   </div>
                 </div>
               ))}

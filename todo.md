@@ -60,3 +60,8 @@
 - [ ] Implementar gráfico de Gastos vs Lucro
 - [ ] Adicionar alertas de ROI baixo
 - [ ] Testar integração completa com Facebook Ads
+
+- [x] Adicionar card de Investimento (gasto total do Facebook Ads) no dashboard
+- [x] Adicionar card de ROAS (Return on Ad Spend) no dashboard
+- [x] Integrar métricas do Facebook Ads na página Home
+- [x] Testar cards de Facebook Ads no dashboard
