@@ -4,28 +4,30 @@ import { Card } from "@/components/ui/card";
 import { Loader2, Sparkles, TrendingUp, Zap, DollarSign, Target } from "lucide-react";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { useLocation } from "wouter";
 
 export default function Home() {
   const { user, loading, isAuthenticated, logout } = useAuth();
+  const [, navigate] = useLocation();
+  
   const [dateRange, setDateRange] = useState({
-    startDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-    endDate: new Date(),
+    startDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime(),
+    endDate: new Date().getTime(),
   });
 
+  const queryParams = useMemo(() => ({
+    startDate: dateRange.startDate,
+    endDate: dateRange.endDate,
+  }), [dateRange.startDate, dateRange.endDate]);
+
   const { data: summary, isLoading: summaryLoading } = trpc.dashboard.summary.useQuery(
-    {
-      startDate: dateRange.startDate,
-      endDate: dateRange.endDate,
-    },
+    queryParams,
     { enabled: isAuthenticated }
   );
 
   const { data: facebookMetrics, isLoading: facebookLoading } = trpc.facebook.metrics.useQuery(
-    {
-      startDate: dateRange.startDate,
-      endDate: dateRange.endDate,
-    },
+    queryParams,
     { enabled: isAuthenticated }
   );
 
@@ -114,8 +116,8 @@ export default function Home() {
           </div>
           <div className="flex items-center gap-4">
             <a href="/" className="text-sm text-foreground/70 hover:text-accent transition-colors">Dashboard</a>
-            <a href="/produtos" className="text-sm text-foreground/70 hover:text-accent transition-colors">Produtos</a>
-            <a href="/instagram" className="text-sm text-foreground/70 hover:text-accent transition-colors">Instagram</a>
+            <button onClick={() => navigate('/produtos')} className="text-sm text-foreground/70 hover:text-accent transition-colors cursor-pointer">Produtos</button>
+            <button onClick={() => navigate('/instagram')} className="text-sm text-foreground/70 hover:text-accent transition-colors cursor-pointer">Instagram</button>
             <span className="text-sm text-foreground/70">{user?.name}</span>
             <Button
               variant="outline"

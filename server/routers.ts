@@ -54,12 +54,14 @@ export const appRouter = router({
     summary: publicProcedure
       .input(
         z.object({
-          startDate: z.date(),
-          endDate: z.date(),
+          startDate: z.number(),
+          endDate: z.number(),
         })
       )
       .query(async ({ input }) => {
-        const metrics = await getSalesMetrics(input.startDate, input.endDate);
+        const startDate = new Date(input.startDate);
+        const endDate = new Date(input.endDate);
+        const metrics = await getSalesMetrics(startDate, endDate);
         const products = await getAllProducts();
 
         if (!metrics) {
@@ -186,12 +188,14 @@ export const appRouter = router({
     syncSpends: protectedProcedure
       .input(
         z.object({
-          startDate: z.date(),
-          endDate: z.date(),
+          startDate: z.number(),
+          endDate: z.number(),
         })
       )
       .mutation(async ({ input }) => {
         try {
+          const startDate = new Date(input.startDate);
+          const endDate = new Date(input.endDate);
           const accounts = await getFacebookAdAccounts();
           
           if (accounts.length === 0) {
@@ -204,7 +208,7 @@ export const appRouter = router({
           let totalSpends = 0;
 
           for (const account of accounts) {
-            const dailySpends = await getDailySpend(account.id, input.startDate, input.endDate);
+            const dailySpends = await getDailySpend(account.id, startDate, endDate);
             
             for (const spend of dailySpends) {
               await upsertFacebookSpend({
@@ -235,14 +239,16 @@ export const appRouter = router({
     metrics: publicProcedure
       .input(
         z.object({
-          startDate: z.date(),
-          endDate: z.date(),
+          startDate: z.number(),
+          endDate: z.number(),
         })
       )
       .query(async ({ input }) => {
         try {
-          const spendMetrics = await getFacebookSpendMetrics(input.startDate, input.endDate);
-          const salesMetrics = await getSalesMetrics(input.startDate, input.endDate);
+          const startDate = new Date(input.startDate);
+          const endDate = new Date(input.endDate);
+          const spendMetrics = await getFacebookSpendMetrics(startDate, endDate);
+          const salesMetrics = await getSalesMetrics(startDate, endDate);
 
           const totalSpend = Number(spendMetrics?.totalSpend) || 0;
           const totalProfit = Number(salesMetrics?.totalProfit) || 0;
