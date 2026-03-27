@@ -1,6 +1,6 @@
 import { and, count, eq, gte, lte, sum } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertProduct, InsertSale, InsertSetting, InsertUser, products, reports, sales, settings, users } from "../drizzle/schema";
+import { InsertProduct, InsertSale, InsertSetting, InsertUser, InsertFacebookSpend, products, reports, sales, settings, users, facebookSpends } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -172,4 +172,67 @@ export async function upsertUserSettings(setting: InsertSetting) {
       enableEmailNotifications: setting.enableEmailNotifications,
     },
   });
+}
+
+
+/**
+ * Facebook Ads Spends - Query helpers
+ */
+export async function upsertFacebookSpend(spend: InsertFacebookSpend) {
+  const db = await getDb();
+  if (!db) return;
+  
+  const existing = await db.select().from(facebookSpends)
+    .where(eq(facebookSpends.date, spend.date!))
+    .limit(1);
+  
+  if (existing.length > 0) {
+    await db.update(facebookSpends)
+      .set({
+        spend: spend.spend,
+        impressions: spend.impressions,
+        clicks: spend.clicks,
+        conversions: spend.conversions,
+      })
+      .where(eq(facebookSpends.date, spend.date!));
+  } else {
+    await db.insert(facebookSpends).values(spend);
+  }
+}
+
+export async function getFacebookSpendsByDateRange(startDate: Date, endDate: Date) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const formatDate = (date: Date) => date.toISOString().split("T")[0];
+  const startStr = formatDate(startDate);
+  const endStr = formatDate(endDate);
+  
+  return db.select().from(facebookSpends)
+    .where(and(
+      gte(facebookSpends.date, startStr),
+      lte(facebookSpends.date, endStr)
+    ));
+}
+
+export async function getFacebookSpendMetrics(startDate: Date, endDate: Date) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const formatDate = (date: Date) => date.toISOString().split("T")[0];
+  const startStr = formatDate(startDate);
+  const endStr = formatDate(endDate);
+  
+  const spendData = await db.select({
+    totalSpend: sum(facebookSpends.spend),
+    totalImpressions: sum(facebookSpends.impressions),
+    totalClicks: sum(facebookSpends.clicks),
+    totalConversions: sum(facebookSpends.conversions),
+  }).from(facebookSpends)
+    .where(and(
+      gte(facebookSpends.date, startStr),
+      lte(facebookSpends.date, endStr)
+    ));
+  
+  return spendData.length > 0 ? spendData[0] : null;
 }

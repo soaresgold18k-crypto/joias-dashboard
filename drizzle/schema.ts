@@ -98,3 +98,19 @@ export const settings = mysqlTable("settings", {
 
 export type Setting = typeof settings.$inferSelect;
 export type InsertSetting = typeof settings.$inferInsert;
+/**
+ * Gastos diários do Facebook Ads
+ */
+export const facebookSpends = mysqlTable("facebookSpends", {
+  id: int("id").autoincrement().primaryKey(),
+  date: varchar("date", { length: 10 }).notNull(), // Formato: YYYY-MM-DD
+  spend: int("spend").notNull(), // Gasto em centavos
+  impressions: int("impressions").default(0),
+  clicks: int("clicks").default(0),
+  conversions: int("conversions").default(0),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type FacebookSpend = typeof facebookSpends.$inferSelect;
+export type InsertFacebookSpend = typeof facebookSpends.$inferInsert;

@@ -3,9 +3,10 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
-import { getAllProducts, getSalesMetrics, upsertProduct } from "./db";
+import { getAllProducts, getSalesMetrics, upsertProduct, getFacebookSpendMetrics, getFacebookSpendsByDateRange, upsertFacebookSpend } from "./db";
 import { syncProductsFromBling } from "./bling.service";
 import { generateMonthlyReportData, formatReportHTML, notifyHighValueSale, notifyDailyProfitTarget } from "./reports.service";
+import { getTotalSpend, calculateROI, getDailySpend, getFacebookAdAccounts } from "./facebook.service";
 
 export const appRouter = router({
   system: systemRouter,
@@ -177,6 +178,96 @@ export const appRouter = router({
         } catch (error) {
           console.error("[Reports] Error sending daily target notification:", error);
           return { success: false, message: "Erro ao enviar notificação" };
+        }
+      }),
+  }),
+
+  facebook: router({
+    syncSpends: protectedProcedure
+      .input(
+        z.object({
+          startDate: z.date(),
+          endDate: z.date(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        try {
+          const accounts = await getFacebookAdAccounts();
+          
+          if (accounts.length === 0) {
+            return {
+              success: false,
+              message: "Nenhuma conta de anúncios encontrada",
+            };
+          }
+
+          let totalSpends = 0;
+
+          for (const account of accounts) {
+            const dailySpends = await getDailySpend(account.id, input.startDate, input.endDate);
+            
+            for (const spend of dailySpends) {
+              await upsertFacebookSpend({
+                date: spend.date,
+                spend: Math.round(spend.spend * 100),
+                impressions: spend.impressions,
+                clicks: spend.clicks,
+                conversions: spend.conversions,
+              });
+              totalSpends += spend.spend;
+            }
+          }
+
+          return {
+            success: true,
+            message: `Sincronizados gastos de ${accounts.length} conta(s)`,
+            totalSpends,
+          };
+        } catch (error) {
+          console.error("[Facebook] Error syncing spends:", error);
+          return {
+            success: false,
+            message: `Erro ao sincronizar gastos: ${error instanceof Error ? error.message : "Erro desconhecido"}`,
+          };
+        }
+      }),
+
+    metrics: publicProcedure
+      .input(
+        z.object({
+          startDate: z.date(),
+          endDate: z.date(),
+        })
+      )
+      .query(async ({ input }) => {
+        try {
+          const spendMetrics = await getFacebookSpendMetrics(input.startDate, input.endDate);
+          const salesMetrics = await getSalesMetrics(input.startDate, input.endDate);
+
+          const totalSpend = Number(spendMetrics?.totalSpend) || 0;
+          const totalProfit = Number(salesMetrics?.totalProfit) || 0;
+          const roi = calculateROI(totalProfit, totalSpend);
+
+          return {
+            totalSpend,
+            totalImpressions: Number(spendMetrics?.totalImpressions) || 0,
+            totalClicks: Number(spendMetrics?.totalClicks) || 0,
+            totalConversions: Number(spendMetrics?.totalConversions) || 0,
+            totalProfit,
+            roi,
+            costPerClick: totalSpend > 0 ? Math.round((totalSpend / (Number(spendMetrics?.totalClicks) || 1)) * 100) / 100 : 0,
+          };
+        } catch (error) {
+          console.error("[Facebook] Error fetching metrics:", error);
+          return {
+            totalSpend: 0,
+            totalImpressions: 0,
+            totalClicks: 0,
+            totalConversions: 0,
+            totalProfit: 0,
+            roi: 0,
+            costPerClick: 0,
+          };
         }
       }),
   }),

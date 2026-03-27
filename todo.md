@@ -49,3 +49,14 @@
 - [ ] Testar geração e armazenamento de PDFs
 - [ ] Validar design cinematográfico em diferentes resoluções
 - [ ] Criar checkpoint final e entregar ao usuário
+
+
+## Fase 8: Integração Facebook Ads
+- [ ] Adicionar tabela de gastos do Facebook Ads no banco de dados
+- [ ] Criar serviço de integração com Facebook Ads API
+- [ ] Implementar procedure tRPC para sincronizar gastos diários
+- [ ] Adicionar cálculo de ROI (Lucro / Gastos)
+- [ ] Criar card de métricas de gastos no dashboard
+- [ ] Implementar gráfico de Gastos vs Lucro
+- [ ] Adicionar alertas de ROI baixo
+- [ ] Testar integração completa com Facebook Ads
