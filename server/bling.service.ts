@@ -15,9 +15,10 @@ interface BlingProdutoResponse {
       produto: BlingProduct;
     }>;
     erros?: Array<{
-      erro: {
+      erro?: {
         msg: string;
       };
+      msg?: string;
     }>;
   };
 }
@@ -43,9 +44,10 @@ interface BlingPedidoResponse {
       pedido: BlingOrder;
     }>;
     erros?: Array<{
-      erro: {
+      erro?: {
         msg: string;
       };
+      msg?: string;
     }>;
   };
 }
@@ -66,7 +68,8 @@ export async function syncProductsFromBling(): Promise<InsertProduct[]> {
     const data = (await response.json()) as BlingProdutoResponse;
 
     if (data.retorno.erros && data.retorno.erros.length > 0) {
-      throw new Error(`Bling API Error: ${data.retorno.erros[0].erro.msg}`);
+      const errorMsg = data.retorno.erros[0]?.erro?.msg || data.retorno.erros[0]?.msg || 'Erro desconhecido';
+      throw new Error(`Bling API Error: ${errorMsg}`);
     }
 
     if (!data.retorno.produtos || data.retorno.produtos.length === 0) {
@@ -114,7 +117,8 @@ export async function fetchOrdersFromBling(startDate: Date, endDate: Date): Prom
     const data = (await response.json()) as BlingPedidoResponse;
 
     if (data.retorno.erros && data.retorno.erros.length > 0) {
-      throw new Error(`Bling API Error: ${data.retorno.erros[0].erro.msg}`);
+      const errorMsg = data.retorno.erros[0]?.erro?.msg || data.retorno.erros[0]?.msg || 'Erro desconhecido';
+      throw new Error(`Bling API Error: ${errorMsg}`);
     }
 
     if (!data.retorno.pedidos || data.retorno.pedidos.length === 0) {
