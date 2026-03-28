@@ -4,7 +4,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { getAllProducts, getSalesMetrics, upsertProduct, getFacebookSpendMetrics, getFacebookSpendsByDateRange, upsertFacebookSpend } from "./db";
-import { syncProductsFromBling } from "./bling.service";
+import { syncProductsFromBlingV3 } from "./bling-v3.service";
 import { generateMonthlyReportData, formatReportHTML, notifyHighValueSale, notifyDailyProfitTarget } from "./reports.service";
 import { getTotalSpend, calculateROI, getDailySpend, getFacebookAdAccounts } from "./facebook.service";
 
@@ -28,7 +28,7 @@ export const appRouter = router({
 
     sync: protectedProcedure.mutation(async () => {
       try {
-        const blingProducts = await syncProductsFromBling();
+        const blingProducts = await syncProductsFromBlingV3();
         
         for (const product of blingProducts) {
           await upsertProduct(product);
