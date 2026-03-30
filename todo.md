@@ -116,3 +116,9 @@
 - [x] Corrigir SQL para usar DATE_FORMAT com ONLY_FULL_GROUP_BY
 - [x] Integrar no dashboard e página Facebook Ads
 - [ ] Testar com dados reais do Bling e Facebook (aguardando sincronização de vendas)
+
+
+## BUG: Gastos Totais Incorretos
+- [ ] Corrigir cálculo de gastos totais - está mostrando acumulado em vez de período selecionado
+- [ ] Validar filtros de período (7d, 30d, 90d) estão funcionando corretamente
+- [ ] Testar com dados reais do Facebook Ads

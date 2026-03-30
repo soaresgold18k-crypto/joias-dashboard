@@ -1,0 +1,16 @@
+{
+  "query": "SELECT COUNT(*) as total, MIN(date) as minDate, MAX(date) as maxDate, SUM(spend)/100 as totalSpend FROM facebookSpends;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway05.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2c8KpxZVMpeMQJd.b3260d831ac4 --database jFJKfSD7LdNQCJXEBjx7oB --execute SELECT COUNT(*) as total, MIN(date) as minDate, MAX(date) as maxDate, SUM(spend)/100 as totalSpend FROM facebookSpends;",
+  "rows": [
+    {
+      "total": "25",
+      "minDate": "2026-03-01",
+      "maxDate": "2026-03-25",
+      "totalSpend": "5341.7800"
+    }
+  ],
+  "messages": [],
+  "stdout": "total\tminDate\tmaxDate\ttotalSpend\n25\t2026-03-01\t2026-03-25\t5341.7800\n",
+  "stderr": "",
+  "execution_time_ms": 365
+}

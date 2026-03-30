@@ -1,0 +1,13 @@
+{
+  "query": "DELETE FROM facebookSpends WHERE date < DATE_SUB(CURDATE(), INTERVAL 90 DAY); SELECT COUNT(*) as remaining FROM facebookSpends;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway05.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2c8KpxZVMpeMQJd.b3260d831ac4 --database jFJKfSD7LdNQCJXEBjx7oB --execute DELETE FROM facebookSpends WHERE date < DATE_SUB(CURDATE(), INTERVAL 90 DAY); SELECT COUNT(*) as remaining FROM facebookSpends;",
+  "rows": [
+    {
+      "remaining": "25"
+    }
+  ],
+  "messages": [],
+  "stdout": "remaining\n25\n",
+  "stderr": "",
+  "execution_time_ms": 465
+}

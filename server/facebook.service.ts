@@ -85,19 +85,25 @@ export async function getDailySpend(
       ? adAccountId 
       : `act_${adAccountId}`;
     
-    const response = await fetch(
-      `https://graph.facebook.com/v25.0/${formattedAdAccountId}/insights?` +
+    const url = `https://graph.facebook.com/v25.0/${formattedAdAccountId}/insights?` +
       `fields=spend,impressions,clicks,conversions,date_start,date_stop&` +
       `time_range={"since":"${formatDate(startDate)}","until":"${formatDate(endDate)}"}` +
       `&time_increment=1&` +
-      `access_token=${ENV.facebookClientToken}`
-    );
+      `access_token=${ENV.facebookClientToken}`;
+    
+    console.log(`[Facebook] Fetching from ${formatDate(startDate)} to ${formatDate(endDate)}`);
+    
+    const response = await fetch(url);
 
     if (!response.ok) {
       throw new Error(`Facebook API error: ${response.statusText}`);
     }
 
     const data = await response.json();
+    console.log(`[Facebook] API returned ${data.data?.length || 0} days`);
+    if (data.data && data.data.length > 0) {
+      console.log(`[Facebook] First day: ${data.data[0].date_start}, Last day: ${data.data[data.data.length - 1].date_start}`);
+    }
     
     if (!data.data || !Array.isArray(data.data)) {
       console.warn("[Facebook] No spending data found");

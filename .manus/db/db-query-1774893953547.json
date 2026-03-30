@@ -1,0 +1,70 @@
+{
+  "query": "SELECT date, spend, impressions, clicks FROM facebookSpends ORDER BY date DESC LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway05.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2c8KpxZVMpeMQJd.b3260d831ac4 --database jFJKfSD7LdNQCJXEBjx7oB --execute SELECT date, spend, impressions, clicks FROM facebookSpends ORDER BY date DESC LIMIT 10;",
+  "rows": [
+    {
+      "date": "2026-03-25",
+      "spend": "15787",
+      "impressions": "12387",
+      "clicks": "157"
+    },
+    {
+      "date": "2026-03-24",
+      "spend": "23890",
+      "impressions": "17431",
+      "clicks": "186"
+    },
+    {
+      "date": "2026-03-23",
+      "spend": "18840",
+      "impressions": "15335",
+      "clicks": "157"
+    },
+    {
+      "date": "2026-03-22",
+      "spend": "16216",
+      "impressions": "13470",
+      "clicks": "151"
+    },
+    {
+      "date": "2026-03-21",
+      "spend": "15126",
+      "impressions": "11051",
+      "clicks": "130"
+    },
+    {
+      "date": "2026-03-20",
+      "spend": "32238",
+      "impressions": "23981",
+      "clicks": "211"
+    },
+    {
+      "date": "2026-03-19",
+      "spend": "19449",
+      "impressions": "13666",
+      "clicks": "123"
+    },
+    {
+      "date": "2026-03-18",
+      "spend": "23247",
+      "impressions": "16208",
+      "clicks": "159"
+    },
+    {
+      "date": "2026-03-17",
+      "spend": "23321",
+      "impressions": "16881",
+      "clicks": "198"
+    },
+    {
+      "date": "2026-03-16",
+      "spend": "21180",
+      "impressions": "16719",
+      "clicks": "198"
+    }
+  ],
+  "messages": [],
+  "stdout": "date\tspend\timpressions\tclicks\n2026-03-25\t15787\t12387\t157\n2026-03-24\t23890\t17431\t186\n2026-03-23\t18840\t15335\t157\n2026-03-22\t16216\t13470\t151\n2026-03-21\t15126\t11051\t130\n2026-03-20\t32238\t23981\t211\n2026-03-19\t19449\t13666\t123\n2026-03-18\t23247\t16208\t159\n2026-03-17\t23321\t16881\t198\n2026-03-16\t21180\t16719\t198\n",
+  "stderr": "",
+  "execution_time_ms": 350
+}

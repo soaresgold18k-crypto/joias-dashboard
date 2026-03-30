@@ -344,14 +344,17 @@ export const appRouter = router({
     syncSpends: protectedProcedure
       .input(
         z.object({
-          startDate: z.number(),
-          endDate: z.number(),
+          startDate: z.number().optional(),
+          endDate: z.number().optional(),
         })
       )
       .mutation(async ({ input }) => {
         try {
-          const startDate = new Date(input.startDate);
-          const endDate = new Date(input.endDate);
+          // Se não houver datas, sincronizar apenas os últimos 30 dias
+          const endDate = input.endDate ? new Date(input.endDate) : new Date();
+          const startDate = input.startDate 
+            ? new Date(input.startDate)
+            : new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000); // 30 dias atrás
           const accounts = await getFacebookAdAccounts();
           
           if (accounts.length === 0) {
