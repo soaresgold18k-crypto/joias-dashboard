@@ -7,8 +7,9 @@
 - [x] Capturar access token e salvar no banco de dados
 - [x] Criar página de callback para processar autorização
 - [x] Testar conexão com API v3 do Bling usando OAuth
-- [ ] Implementar função para buscar produtos do Bling
-- [ ] Implementar função para buscar pedidos/vendas do Bling
+- [x] Implementar função para buscar produtos do Bling (com OAuth)
+- [x] Implementar função para buscar pedidos/vendas do Bling (com OAuth)
+- [x] Suporte a refresh de tokens expirados
 - [ ] Armazenar dados em cache local para reduzir chamadas à API
 
 ## Fase 2: Banco de Dados
@@ -80,3 +81,9 @@
 - [x] Implementar agendamento de stories via Instagram Graph API
 - [x] Criar visualização de performance (views, cliques)
 - [x] Testar integração completa com Instagram
+
+## Fase 1.5: Testes e Validação OAuth
+- [x] Criar teste Vitest para sincronização de produtos com OAuth
+- [x] Adicionar procedure de health-check da conexão Bling
+- [x] Validar refresh automático de tokens expirados
+- [x] Testar tratamento de erro 401 invalid_token com retry

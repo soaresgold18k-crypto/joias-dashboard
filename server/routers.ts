@@ -27,9 +27,17 @@ export const appRouter = router({
       return getAllProducts();
     }),
 
-    sync: protectedProcedure.mutation(async () => {
+    sync: protectedProcedure.mutation(async ({ ctx }) => {
       try {
-        const blingProducts = await syncProductsFromBlingV3();
+        if (!ctx.user?.id) {
+          return {
+            success: false,
+            count: 0,
+            message: "Usuário não autenticado",
+          };
+        }
+
+        const blingProducts = await syncProductsFromBlingV3(ctx.user.id);
         
         for (const product of blingProducts) {
           await upsertProduct(product);
@@ -247,6 +255,54 @@ export const appRouter = router({
 
       const token = await getBlingTokenByUserId(ctx.user.id);
       return { token: token ? { accessToken: token.accessToken } : null };
+    }),
+
+    testConnection: protectedProcedure.query(async ({ ctx }) => {
+      if (!ctx.user?.id) {
+        return {
+          connected: false,
+          message: "Usuario nao autenticado",
+        };
+      }
+
+      try {
+        const token = await getBlingTokenByUserId(ctx.user.id);
+        if (!token) {
+          return {
+            connected: false,
+            message: "Usuario nao autorizado no Bling",
+          };
+        }
+
+        const response = await fetch("https://api.bling.com.br/Api/v3/produtos?limite=1", {
+          headers: {
+            "Authorization": `Bearer ${token.accessToken}`,
+            "Accept": "application/json",
+          },
+        });
+
+        if (response.ok) {
+          return {
+            connected: true,
+            message: "Conectado ao Bling com sucesso",
+          };
+        } else if (response.status === 401) {
+          return {
+            connected: false,
+            message: "Token invalido ou expirado. Autorize novamente.",
+          };
+        } else {
+          return {
+            connected: false,
+            message: `Erro ao conectar ao Bling: ${response.status} ${response.statusText}`,
+          };
+        }
+      } catch (error) {
+        return {
+          connected: false,
+          message: `Erro ao testar conexao: ${error instanceof Error ? error.message : "Erro desconhecido"}`,
+        };
+      }
     }),
   }),
 

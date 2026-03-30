@@ -1,5 +1,6 @@
-import { ENV } from "./_core/env";
 import { InsertProduct } from "../drizzle/schema";
+import { getBlingTokenByUserId, upsertBlingToken } from "./db";
+import { refreshAccessToken, calculateExpirationDate } from "./bling-oauth.service";
 
 interface BlingV3Product {
   id: number;
@@ -26,11 +27,39 @@ interface BlingV3Response<T> {
 }
 
 /**
- * Sincroniza produtos da API v3 do Bling
+ * Sincroniza produtos da API v3 do Bling usando token OAuth
  */
-export async function syncProductsFromBlingV3(): Promise<InsertProduct[]> {
-  if (!ENV.blingApiKey) {
-    throw new Error("BLING_API_KEY not configured");
+export async function syncProductsFromBlingV3(userId: number): Promise<InsertProduct[]> {
+  // Busca o token OAuth do usuário
+  const blingToken = await getBlingTokenByUserId(userId);
+  
+  if (!blingToken) {
+    throw new Error("Usuário não autorizado no Bling. Faça login primeiro.");
+  }
+
+  let accessToken = blingToken.accessToken;
+
+  // Verifica se o token expirou e renova se necessário
+  if (blingToken.expiresAt && new Date() > blingToken.expiresAt) {
+    if (!blingToken.refreshToken) {
+      throw new Error("Token expirado e sem refresh token disponível. Autorize novamente.");
+    }
+
+    try {
+      const newTokenData = await refreshAccessToken(blingToken.refreshToken);
+      const expiresAt = calculateExpirationDate(newTokenData.expires_in);
+      
+      await upsertBlingToken({
+        userId,
+        accessToken: newTokenData.access_token,
+        refreshToken: newTokenData.refresh_token || blingToken.refreshToken,
+        expiresAt,
+      });
+      
+      accessToken = newTokenData.access_token;
+    } catch (error) {
+      throw new Error(`Falha ao renovar token do Bling: ${error instanceof Error ? error.message : "Erro desconhecido"}`);
+    }
   }
 
   try {
@@ -38,7 +67,7 @@ export async function syncProductsFromBlingV3(): Promise<InsertProduct[]> {
     
     const response = await fetch(url, {
       headers: {
-        "Authorization": `Bearer ${ENV.blingApiKey}`,
+        "Authorization": `Bearer ${accessToken}`,
         "Accept": "application/json",
       },
     });
@@ -78,9 +107,10 @@ export async function syncProductsFromBlingV3(): Promise<InsertProduct[]> {
 }
 
 /**
- * Busca pedidos da API v3 do Bling
+ * Busca pedidos da API v3 do Bling usando token OAuth
  */
 export async function fetchOrdersFromBlingV3(
+  userId: number,
   startDate?: Date,
   endDate?: Date
 ): Promise<
@@ -94,8 +124,36 @@ export async function fetchOrdersFromBlingV3(
     }>;
   }>
 > {
-  if (!ENV.blingApiKey) {
-    throw new Error("BLING_API_KEY not configured");
+  // Busca o token OAuth do usuário
+  const blingToken = await getBlingTokenByUserId(userId);
+  
+  if (!blingToken) {
+    throw new Error("Usuário não autorizado no Bling. Faça login primeiro.");
+  }
+
+  let accessToken = blingToken.accessToken;
+
+  // Verifica se o token expirou e renova se necessário
+  if (blingToken.expiresAt && new Date() > blingToken.expiresAt) {
+    if (!blingToken.refreshToken) {
+      throw new Error("Token expirado e sem refresh token disponível. Autorize novamente.");
+    }
+
+    try {
+      const newTokenData = await refreshAccessToken(blingToken.refreshToken);
+      const expiresAt = calculateExpirationDate(newTokenData.expires_in);
+      
+      await upsertBlingToken({
+        userId,
+        accessToken: newTokenData.access_token,
+        refreshToken: newTokenData.refresh_token || blingToken.refreshToken,
+        expiresAt,
+      });
+      
+      accessToken = newTokenData.access_token;
+    } catch (error) {
+      throw new Error(`Falha ao renovar token do Bling: ${error instanceof Error ? error.message : "Erro desconhecido"}`);
+    }
   }
 
   try {
@@ -110,7 +168,7 @@ export async function fetchOrdersFromBlingV3(
 
     const response = await fetch(url, {
       headers: {
-        "Authorization": `Bearer ${ENV.blingApiKey}`,
+        "Authorization": `Bearer ${accessToken}`,
         "Accept": "application/json",
       },
     });
