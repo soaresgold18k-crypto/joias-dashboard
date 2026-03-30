@@ -21,8 +21,13 @@ export async function getFacebookAdAccounts(): Promise<FacebookAdAccount[]> {
   try {
     // Se houver um Ad Account ID específico configurado, use-o
     if (ENV.facebookAdAccountId) {
+      // Formatar Ad Account ID com prefixo 'act_' se necessário
+      const adAccountId = ENV.facebookAdAccountId.startsWith('act_') 
+        ? ENV.facebookAdAccountId 
+        : `act_${ENV.facebookAdAccountId}`;
+      
       const response = await fetch(
-        `https://graph.facebook.com/${ENV.facebookAdAccountId}?fields=id,name,spend&access_token=${ENV.facebookClientToken}`
+        `https://graph.facebook.com/${adAccountId}?fields=id,name,spend&access_token=${ENV.facebookClientToken}`
       );
 
       if (!response.ok) {
@@ -75,8 +80,13 @@ export async function getDailySpend(
   try {
     const formatDate = (date: Date) => date.toISOString().split("T")[0];
     
+    // Formatar Ad Account ID com prefixo 'act_' se necessário
+    const formattedAdAccountId = adAccountId.startsWith('act_') 
+      ? adAccountId 
+      : `act_${adAccountId}`;
+    
     const response = await fetch(
-      `https://graph.facebook.com/${adAccountId}/insights?` +
+      `https://graph.facebook.com/${formattedAdAccountId}/insights?` +
       `fields=spend,impressions,clicks,conversions,date_start,date_stop&` +
       `time_range={"since":"${formatDate(startDate)}","until":"${formatDate(endDate)}"}` +
       `&time_increment=1&` +

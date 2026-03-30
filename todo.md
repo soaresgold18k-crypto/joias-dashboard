@@ -92,7 +92,9 @@
 - [x] Adicionar Ad Account ID (365095627366047) às variáveis de ambiente
 - [x] Atualizar facebook.service.ts para usar Ad Account ID específico
 - [x] Criar teste de validação do Ad Account ID (5 testes passando)
-- [ ] Implementar função para sincronizar gastos diários do Facebook
-- [ ] Atualizar dashboard com dados reais de gastos do Facebook
-- [ ] Testar sincronização de gastos e cálculo de ROAS
-- [ ] Validar métricas no dashboard
+- [x] Gerar e configurar novo token de acesso do Facebook
+- [x] Validar token com Facebook Graph API (6 testes passando)
+- [x] Testar sincronização de gastos com novo token
+- [x] Dashboard pronto para sincronizar gastos do Facebook
+- [ ] Sincronizar dados reais de gastos do Facebook
+- [ ] Validar cálculo de ROAS com dados reais
