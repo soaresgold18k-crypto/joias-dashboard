@@ -105,6 +105,26 @@ export default function Home() {
     },
   });
 
+  const { mutate: syncFacebookSpends, isPending: facebookSyncPending } = trpc.facebook.syncSpends.useMutation({
+    onSuccess: (result) => {
+      if (result.success) {
+        alert(`✅ ${result.message}`);
+        // Recarregar métricas do Facebook
+        window.location.reload();
+      } else {
+        alert(`❌ ${result.message}`);
+      }
+    },
+    onError: (error) => {
+      alert(`❌ Erro ao sincronizar gastos: ${error.message}`);
+    },
+  });
+
+  const { data: dailySpends } = trpc.facebook.dailySpends.useQuery(
+    queryParams,
+    { enabled: isAuthenticated }
+  );
+
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat("pt-BR", {
       style: "currency",
@@ -179,6 +199,7 @@ export default function Home() {
             <a href="/" className="text-sm text-foreground/70 hover:text-accent transition-colors">Dashboard</a>
             <button onClick={() => navigate('/produtos')} className="text-sm text-foreground/70 hover:text-accent transition-colors cursor-pointer">Produtos</button>
             <button onClick={() => navigate('/instagram')} className="text-sm text-foreground/70 hover:text-accent transition-colors cursor-pointer">Instagram</button>
+            <button onClick={() => navigate('/facebook-ads')} className="text-sm text-foreground/70 hover:text-accent transition-colors cursor-pointer">Facebook Ads</button>
             <span className="text-sm text-foreground/70">{user?.name}</span>
             <Button
               variant="outline"
@@ -198,29 +219,57 @@ export default function Home() {
         <BlingAuthorizationCard />
 
         {/* Sync Section */}
-        <div className="cinema-card">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-bold text-foreground mb-1">Sincronizar Produtos</h2>
-              <p className="text-sm text-foreground/60">Atualize os dados do seu Bling</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="cinema-card">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-xl font-bold text-foreground mb-1">Sincronizar Produtos</h2>
+                <p className="text-sm text-foreground/60">Atualize os dados do seu Bling</p>
+              </div>
+              <Button
+                onClick={() => syncProducts()}
+                disabled={syncPending}
+                className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold"
+              >
+                {syncPending ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Sincronizando...
+                  </>
+                ) : (
+                  <>
+                    <Zap className="w-4 h-4 mr-2" />
+                    Sincronizar Agora
+                  </>
+                )}
+              </Button>
             </div>
-            <Button
-              onClick={() => syncProducts()}
-              disabled={syncPending}
-              className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold"
-            >
-              {syncPending ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Sincronizando...
-                </>
-              ) : (
-                <>
-                  <Zap className="w-4 h-4 mr-2" />
-                  Sincronizar Agora
-                </>
-              )}
-            </Button>
+          </div>
+
+          <div className="cinema-card">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-xl font-bold text-foreground mb-1">Sincronizar Facebook Ads</h2>
+                <p className="text-sm text-foreground/60">Atualize os gastos de campanhas</p>
+              </div>
+              <Button
+                onClick={() => syncFacebookSpends({ startDate: dateRange.startDate, endDate: dateRange.endDate })}
+                disabled={facebookSyncPending}
+                className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold"
+              >
+                {facebookSyncPending ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Sincronizando...
+                  </>
+                ) : (
+                  <>
+                    <Zap className="w-4 h-4 mr-2" />
+                    Sincronizar Agora
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
         </div>
 
@@ -288,6 +337,40 @@ export default function Home() {
             </div>
           </Card>
         </div>
+
+        {/* Daily Facebook Spends */}
+        {dailySpends && dailySpends.length > 0 && (
+          <div className="cinema-card">
+            <h2 className="text-xl font-bold text-foreground mb-4">Gastos Diários - Facebook Ads</h2>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-accent/20">
+                    <th className="text-left py-3 px-4 text-foreground/70">Data</th>
+                    <th className="text-right py-3 px-4 text-foreground/70">Gasto</th>
+                    <th className="text-right py-3 px-4 text-foreground/70">Impressões</th>
+                    <th className="text-right py-3 px-4 text-foreground/70">Cliques</th>
+                    <th className="text-right py-3 px-4 text-foreground/70">CPM</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {dailySpends.map((spend, index) => {
+                    const cpm = spend.impressions > 0 ? (spend.spend / spend.impressions) * 1000 : 0;
+                    return (
+                      <tr key={index} className="border-b border-accent/10 hover:bg-accent/5 transition-colors">
+                        <td className="py-3 px-4 text-foreground">{spend.date}</td>
+                        <td className="text-right py-3 px-4 text-accent font-bold">{formatCurrency(spend.spend)}</td>
+                        <td className="text-right py-3 px-4 text-foreground/70">{spend.impressions.toLocaleString()}</td>
+                        <td className="text-right py-3 px-4 text-foreground/70">{spend.clicks.toLocaleString()}</td>
+                        <td className="text-right py-3 px-4 text-foreground/70">{formatCurrency(cpm)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
         {/* Top Products */}
         {summary?.topProducts && summary.topProducts.length > 0 && (

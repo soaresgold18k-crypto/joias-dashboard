@@ -27,7 +27,7 @@ export async function getFacebookAdAccounts(): Promise<FacebookAdAccount[]> {
         : `act_${ENV.facebookAdAccountId}`;
       
       const response = await fetch(
-        `https://graph.facebook.com/${adAccountId}?fields=id,name,spend&access_token=${ENV.facebookClientToken}`
+        `https://graph.facebook.com/v25.0/${adAccountId}?fields=id,name&access_token=${ENV.facebookClientToken}`
       );
 
       if (!response.ok) {
@@ -38,13 +38,13 @@ export async function getFacebookAdAccounts(): Promise<FacebookAdAccount[]> {
       return [{
         id: data.id,
         name: data.name || "Unnamed Account",
-        spend: parseFloat(data.spend) || 0,
+        spend: 0, // Spend será buscado via insights
       }];
     }
 
     // Caso contrário, busca todas as contas
     const response = await fetch(
-      `https://graph.facebook.com/me/adaccounts?fields=id,name,spend&access_token=${ENV.facebookClientToken}`
+      `https://graph.facebook.com/v25.0/me/adaccounts?fields=id,name&access_token=${ENV.facebookClientToken}`
     );
 
     if (!response.ok) {
@@ -61,7 +61,7 @@ export async function getFacebookAdAccounts(): Promise<FacebookAdAccount[]> {
     return data.data.map((account: any) => ({
       id: account.id,
       name: account.name || "Unnamed Account",
-      spend: parseFloat(account.spend) || 0,
+      spend: 0, // Spend será buscado via insights
     }));
   } catch (error) {
     console.error("[Facebook] Error fetching ad accounts:", error);
@@ -86,7 +86,7 @@ export async function getDailySpend(
       : `act_${adAccountId}`;
     
     const response = await fetch(
-      `https://graph.facebook.com/${formattedAdAccountId}/insights?` +
+      `https://graph.facebook.com/v25.0/${formattedAdAccountId}/insights?` +
       `fields=spend,impressions,clicks,conversions,date_start,date_stop&` +
       `time_range={"since":"${formatDate(startDate)}","until":"${formatDate(endDate)}"}` +
       `&time_increment=1&` +

@@ -4,6 +4,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { getAllProducts, getSalesMetrics, upsertProduct, getFacebookSpendMetrics, getFacebookSpendsByDateRange, upsertFacebookSpend, getBlingTokenByUserId, upsertBlingToken, getDb } from "./db";
+import { getDailySales, getTotalSalesByPeriod } from "./daily-sales.service";
 import { syncProductsFromBlingV3 } from "./bling-v3.service";
 import { generateMonthlyReportData, formatReportHTML, notifyHighValueSale, notifyDailyProfitTarget } from "./reports.service";
 import { getTotalSpend, calculateROI, getDailySpend, getFacebookAdAccounts } from "./facebook.service";
@@ -428,6 +429,90 @@ export const appRouter = router({
             totalProfit: 0,
             roi: 0,
             costPerClick: 0,
+          };
+        }
+      }),
+
+    dailySpends: publicProcedure
+      .input(
+        z.object({
+          startDate: z.number(),
+          endDate: z.number(),
+        })
+      )
+      .query(async ({ input }) => {
+        try {
+          const startDate = new Date(input.startDate);
+          const endDate = new Date(input.endDate);
+          const dailySpends = await getFacebookSpendsByDateRange(startDate, endDate);
+          
+          return dailySpends.map(spend => ({
+            date: spend.date,
+            spend: Number(spend.spend) || 0,
+            impressions: Number(spend.impressions) || 0,
+            clicks: Number(spend.clicks) || 0,
+            conversions: Number(spend.conversions) || 0,
+          }));
+        } catch (error) {
+          console.error("[Facebook] Error fetching daily spends:", error);
+          return [];
+        }
+      }),
+  }),
+
+  sales: router({
+    dailySales: publicProcedure
+      .input(
+        z.object({
+          startDate: z.number(),
+          endDate: z.number(),
+        })
+      )
+      .query(async ({ input }) => {
+        try {
+          const startDate = new Date(input.startDate);
+          const endDate = new Date(input.endDate);
+          const dailySales = await getDailySales(startDate, endDate);
+          
+          return dailySales.map(sale => ({
+            date: sale.date,
+            totalSales: sale.totalSales,
+            totalCost: sale.totalCost,
+            totalProfit: sale.totalProfit,
+            quantity: sale.quantity,
+          }));
+        } catch (error) {
+          console.error("[Sales] Error fetching daily sales:", error);
+          return [];
+        }
+      }),
+
+    summary: publicProcedure
+      .input(
+        z.object({
+          startDate: z.number(),
+          endDate: z.number(),
+        })
+      )
+      .query(async ({ input }) => {
+        try {
+          const startDate = new Date(input.startDate);
+          const endDate = new Date(input.endDate);
+          const salesMetrics = await getTotalSalesByPeriod(startDate, endDate);
+          
+          return salesMetrics || {
+            totalSales: 0,
+            totalCost: 0,
+            totalProfit: 0,
+            quantity: 0,
+          };
+        } catch (error) {
+          console.error("[Sales] Error fetching sales summary:", error);
+          return {
+            totalSales: 0,
+            totalCost: 0,
+            totalProfit: 0,
+            quantity: 0,
           };
         }
       }),

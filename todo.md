@@ -98,3 +98,21 @@
 - [x] Dashboard pronto para sincronizar gastos do Facebook
 - [ ] Sincronizar dados reais de gastos do Facebook
 - [ ] Validar cálculo de ROAS com dados reais
+
+## Fase 11: Página Dedicada de Gastos Diários Facebook Ads (Nova)
+- [x] Criar página FacebookAds.tsx com layout e componentes
+- [x] Implementar gráficos de gastos diários com Recharts (3 gráficos)
+- [x] Adicionar tabela interativa com métricas detalhadas (CPM, CPC, CTR, ROAS)
+- [x] Implementar filtros de data e período (7d, 30d, 90d)
+- [x] Adicionar navegação para a página no menu
+- [x] Testar página e validar dados (25+ dias de dados exibindo)
+
+
+## Fase 12: Gráfico Comparativo Vendas vs Gastos Facebook Ads (Nova)
+- [x] Criar procedure tRPC para buscar vendas diárias do Bling
+- [x] Implementar gráfico comparativo Vendas vs Gastos (linha dupla)
+- [x] Criar serviço daily-sales.service.ts com funções de agregação
+- [x] Adicionar router sales com procedures dailySales e summary
+- [x] Corrigir SQL para usar DATE_FORMAT com ONLY_FULL_GROUP_BY
+- [x] Integrar no dashboard e página Facebook Ads
+- [ ] Testar com dados reais do Bling e Facebook (aguardando sincronização de vendas)
