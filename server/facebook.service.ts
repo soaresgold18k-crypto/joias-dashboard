@@ -19,6 +19,25 @@ interface FacebookDailySpend {
  */
 export async function getFacebookAdAccounts(): Promise<FacebookAdAccount[]> {
   try {
+    // Se houver um Ad Account ID específico configurado, use-o
+    if (ENV.facebookAdAccountId) {
+      const response = await fetch(
+        `https://graph.facebook.com/${ENV.facebookAdAccountId}?fields=id,name,spend&access_token=${ENV.facebookClientToken}`
+      );
+
+      if (!response.ok) {
+        throw new Error(`Facebook API error: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      return [{
+        id: data.id,
+        name: data.name || "Unnamed Account",
+        spend: parseFloat(data.spend) || 0,
+      }];
+    }
+
+    // Caso contrário, busca todas as contas
     const response = await fetch(
       `https://graph.facebook.com/me/adaccounts?fields=id,name,spend&access_token=${ENV.facebookClientToken}`
     );

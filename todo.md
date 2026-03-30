@@ -87,3 +87,12 @@
 - [x] Adicionar procedure de health-check da conexão Bling
 - [x] Validar refresh automático de tokens expirados
 - [x] Testar tratamento de erro 401 invalid_token com retry
+
+## Fase 10: Integração Facebook Ads API (Nova)
+- [x] Adicionar Ad Account ID (365095627366047) às variáveis de ambiente
+- [x] Atualizar facebook.service.ts para usar Ad Account ID específico
+- [x] Criar teste de validação do Ad Account ID (5 testes passando)
+- [ ] Implementar função para sincronizar gastos diários do Facebook
+- [ ] Atualizar dashboard com dados reais de gastos do Facebook
+- [ ] Testar sincronização de gastos e cálculo de ROAS
+- [ ] Validar métricas no dashboard
