@@ -3,10 +3,11 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
-import { getAllProducts, getSalesMetrics, upsertProduct, getFacebookSpendMetrics, getFacebookSpendsByDateRange, upsertFacebookSpend } from "./db";
+import { getAllProducts, getSalesMetrics, upsertProduct, getFacebookSpendMetrics, getFacebookSpendsByDateRange, upsertFacebookSpend, getBlingTokenByUserId, upsertBlingToken } from "./db";
 import { syncProductsFromBlingV3 } from "./bling-v3.service";
 import { generateMonthlyReportData, formatReportHTML, notifyHighValueSale, notifyDailyProfitTarget } from "./reports.service";
 import { getTotalSpend, calculateROI, getDailySpend, getFacebookAdAccounts } from "./facebook.service";
+import { generateBlingAuthorizationUrl, exchangeCodeForToken, calculateExpirationDate } from "./bling-oauth.service";
 
 export const appRouter = router({
   system: systemRouter,
@@ -182,6 +183,71 @@ export const appRouter = router({
           return { success: false, message: "Erro ao enviar notificação" };
         }
       }),
+  }),
+
+  bling: router({
+    getAuthorizationUrl: publicProcedure
+      .input(
+        z.object({
+          redirectUri: z.string().url(),
+        })
+      )
+      .query(({ input }) => {
+        const authUrl = generateBlingAuthorizationUrl(input.redirectUri);
+        return { authUrl };
+      }),
+
+    authorize: protectedProcedure
+      .input(
+        z.object({
+          code: z.string(),
+          redirectUri: z.string().url(),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        try {
+          if (!ctx.user?.id) {
+            return {
+              success: false,
+              message: "Usuário não autenticado",
+            };
+          }
+
+          const tokenData = await exchangeCodeForToken(
+            input.code,
+            input.redirectUri
+          );
+
+          const expiresAt = calculateExpirationDate(tokenData.expires_in);
+
+          await upsertBlingToken({
+            userId: ctx.user.id,
+            accessToken: tokenData.access_token,
+            refreshToken: tokenData.refresh_token,
+            expiresAt,
+          });
+
+          return {
+            success: true,
+            message: "Autorização concluída com sucesso",
+          };
+        } catch (error) {
+          console.error("[Bling OAuth] Authorization error:", error);
+          return {
+            success: false,
+            message: `Erro na autorização: ${error instanceof Error ? error.message : "Erro desconhecido"}`,
+          };
+        }
+      }),
+
+    getToken: protectedProcedure.query(async ({ ctx }) => {
+      if (!ctx.user?.id) {
+        return { token: null };
+      }
+
+      const token = await getBlingTokenByUserId(ctx.user.id);
+      return { token: token ? { accessToken: token.accessToken } : null };
+    }),
   }),
 
   facebook: router({

@@ -114,3 +114,19 @@ export const facebookSpends = mysqlTable("facebookSpends", {
 
 export type FacebookSpend = typeof facebookSpends.$inferSelect;
 export type InsertFacebookSpend = typeof facebookSpends.$inferInsert;
+
+/**
+ * Tokens OAuth do Bling
+ */
+export const blingTokens = mysqlTable("blingTokens", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  accessToken: text("accessToken").notNull(),
+  refreshToken: text("refreshToken"),
+  expiresAt: timestamp("expiresAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type BlingToken = typeof blingTokens.$inferSelect;
+export type InsertBlingToken = typeof blingTokens.$inferInsert;

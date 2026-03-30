@@ -1,11 +1,54 @@
-import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Loader2, Sparkles, TrendingUp, Zap, DollarSign, Target } from "lucide-react";
+import { Loader2, Sparkles, TrendingUp, Zap, DollarSign, Target, Link as LinkIcon } from "lucide-react";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { useState, useMemo } from "react";
 import { useLocation } from "wouter";
+import { useAuth } from "@/_core/hooks/useAuth";
+
+function BlingAuthorizationCard() {
+  const { data: tokenData } = trpc.bling.getToken.useQuery();
+  const { data: authUrlData } = trpc.bling.getAuthorizationUrl.useQuery({ redirectUri: `${window.location.origin}/bling-callback` });
+
+  const handleBlingAuthorization = async () => {
+    try {
+      if (authUrlData?.authUrl) {
+        window.location.href = authUrlData.authUrl;
+      }
+    } catch (error) {
+      alert("❌ Erro ao obter URL de autorização");
+    }
+  };
+
+  const isAuthorized = !!tokenData?.token?.accessToken;
+
+  if (!authUrlData) {
+    return null;
+  }
+
+  return (
+    <div className="cinema-card">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-xl font-bold text-foreground mb-1">Autorização Bling</h2>
+          <p className="text-sm text-foreground/60">
+            {isAuthorized ? "✅ Conectado ao Bling" : "Conecte sua conta do Bling para sincronizar produtos"}
+          </p>
+        </div>
+        {!isAuthorized && (
+          <Button
+            onClick={handleBlingAuthorization}
+            className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold"
+          >
+            <LinkIcon className="w-4 h-4 mr-2" />
+            Conectar Bling
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function Home() {
   const { user, loading, isAuthenticated, logout } = useAuth();
@@ -133,6 +176,9 @@ export default function Home() {
 
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8 space-y-8">
+        {/* Bling Authorization Section */}
+        <BlingAuthorizationCard />
+
         {/* Sync Section */}
         <div className="cinema-card">
           <div className="flex items-center justify-between">

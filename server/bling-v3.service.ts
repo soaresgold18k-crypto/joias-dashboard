@@ -34,7 +34,7 @@ export async function syncProductsFromBlingV3(): Promise<InsertProduct[]> {
   }
 
   try {
-    const url = `https://bling.com.br/api/v3/produtos?limite=100`;
+    const url = `https://api.bling.com.br/Api/v3/produtos?limite=100`;
     
     const response = await fetch(url, {
       headers: {
@@ -99,7 +99,7 @@ export async function fetchOrdersFromBlingV3(
   }
 
   try {
-    let url = `https://bling.com.br/api/v3/pedidos?limite=100`;
+    let url = `https://api.bling.com.br/Api/v3/pedidos?limite=100`;
 
     if (startDate) {
       url += `&dataEmissaoInicio=${startDate.toISOString()}`;

@@ -7,6 +7,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import Products from "./pages/Products";
 import Instagram from "./pages/Instagram";
+import BlingCallback from "./pages/BlingCallback";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -15,6 +16,7 @@ function Router() {
       <Route path={"/"} component={Home} />
       <Route path={"/produtos"} component={Products} />
       <Route path={"/instagram"} component={Instagram} />
+      <Route path={"/bling-callback"} component={BlingCallback} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

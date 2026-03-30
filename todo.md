@@ -1,7 +1,12 @@
 # Dashboard de Lucro - Joias - TODO
 
-## Fase 1: Integração com Bling
-- [ ] Testar conexão com API do Bling usando a chave fornecida
+## Fase 1: Integração com Bling (OAuth 2.0)
+- [x] Implementar fluxo OAuth 2.0 do Bling no dashboard
+- [x] Criar botão de autorização na página Home
+- [x] Redirecionar para autorização do Bling
+- [x] Capturar access token e salvar no banco de dados
+- [x] Criar página de callback para processar autorização
+- [x] Testar conexão com API v3 do Bling usando OAuth
 - [ ] Implementar função para buscar produtos do Bling
 - [ ] Implementar função para buscar pedidos/vendas do Bling
 - [ ] Armazenar dados em cache local para reduzir chamadas à API

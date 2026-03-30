@@ -1,6 +1,6 @@
 import { and, count, eq, gte, lte, sum } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertProduct, InsertSale, InsertSetting, InsertUser, InsertFacebookSpend, products, reports, sales, settings, users, facebookSpends } from "../drizzle/schema";
+import { InsertProduct, InsertSale, InsertSetting, InsertUser, InsertFacebookSpend, InsertBlingToken, products, reports, sales, settings, users, facebookSpends, blingTokens } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -235,4 +235,35 @@ export async function getFacebookSpendMetrics(startDate: Date, endDate: Date) {
     ));
   
   return spendData.length > 0 ? spendData[0] : null;
+}
+
+/**
+ * Bling OAuth Tokens - Query helpers
+ */
+export async function getBlingTokenByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(blingTokens).where(eq(blingTokens.userId, userId)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function upsertBlingToken(token: InsertBlingToken) {
+  const db = await getDb();
+  if (!db) return;
+  
+  const existing = await db.select().from(blingTokens)
+    .where(eq(blingTokens.userId, token.userId!))
+    .limit(1);
+  
+  if (existing.length > 0) {
+    await db.update(blingTokens)
+      .set({
+        accessToken: token.accessToken,
+        refreshToken: token.refreshToken,
+        expiresAt: token.expiresAt,
+      })
+      .where(eq(blingTokens.userId, token.userId!));
+  } else {
+    await db.insert(blingTokens).values(token);
+  }
 }
