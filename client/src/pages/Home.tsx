@@ -22,6 +22,15 @@ function BlingAuthorizationCard() {
   };
 
   const isAuthorized = !!tokenData?.token?.accessToken;
+  const { mutate: disconnectBling } = trpc.bling.disconnect.useMutation({
+    onSuccess: () => {
+      alert("✅ Desconectado do Bling");
+      window.location.reload();
+    },
+    onError: (error: any) => {
+      alert(`❌ Erro ao desconectar: ${error.message}`);
+    },
+  });
 
   if (!authUrlData) {
     return null;
@@ -36,7 +45,16 @@ function BlingAuthorizationCard() {
             {isAuthorized ? "✅ Conectado ao Bling" : "Conecte sua conta do Bling para sincronizar produtos"}
           </p>
         </div>
-        {!isAuthorized && (
+        {isAuthorized ? (
+          <Button
+            onClick={() => disconnectBling()}
+            variant="outline"
+            className="border-red-500/30 text-red-500 hover:bg-red-500/10"
+          >
+            <LinkIcon className="w-4 h-4 mr-2" />
+            Desconectar Bling
+          </Button>
+        ) : (
           <Button
             onClick={handleBlingAuthorization}
             className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold"

@@ -42,14 +42,18 @@ export async function exchangeCodeForToken(
     grant_type: "authorization_code",
     code,
     redirect_uri: redirectUri,
-    client_id: BLING_CLIENT_ID,
-    client_secret: ENV.blingClientSecret,
   });
+
+  // Enviar Client ID e Secret como Basic Auth no header
+  const credentials = Buffer.from(
+    `${BLING_CLIENT_ID}:${ENV.blingClientSecret}`
+  ).toString("base64");
 
   const response = await fetch(BLING_TOKEN_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
+      "Authorization": `Basic ${credentials}`,
     },
     body: params.toString(),
   });

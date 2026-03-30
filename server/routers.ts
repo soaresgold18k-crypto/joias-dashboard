@@ -3,11 +3,13 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
-import { getAllProducts, getSalesMetrics, upsertProduct, getFacebookSpendMetrics, getFacebookSpendsByDateRange, upsertFacebookSpend, getBlingTokenByUserId, upsertBlingToken } from "./db";
+import { getAllProducts, getSalesMetrics, upsertProduct, getFacebookSpendMetrics, getFacebookSpendsByDateRange, upsertFacebookSpend, getBlingTokenByUserId, upsertBlingToken, getDb } from "./db";
 import { syncProductsFromBlingV3 } from "./bling-v3.service";
 import { generateMonthlyReportData, formatReportHTML, notifyHighValueSale, notifyDailyProfitTarget } from "./reports.service";
 import { getTotalSpend, calculateROI, getDailySpend, getFacebookAdAccounts } from "./facebook.service";
 import { generateBlingAuthorizationUrl, exchangeCodeForToken, calculateExpirationDate } from "./bling-oauth.service";
+import { blingTokens } from "../drizzle/schema";
+import { eq } from "drizzle-orm";
 
 export const appRouter = router({
   system: systemRouter,
@@ -255,6 +257,37 @@ export const appRouter = router({
 
       const token = await getBlingTokenByUserId(ctx.user.id);
       return { token: token ? { accessToken: token.accessToken } : null };
+    }),
+
+    disconnect: protectedProcedure.mutation(async ({ ctx }) => {
+      if (!ctx.user?.id) {
+        return {
+          success: false,
+          message: "Usuário não autenticado",
+        };
+      }
+
+      try {
+        const db = await getDb();
+        if (!db) {
+          throw new Error("Database not available");
+        }
+        
+        await db.delete(blingTokens).where(
+          eq(blingTokens.userId, ctx.user.id)
+        );
+
+        return {
+          success: true,
+          message: "Desconectado do Bling com sucesso",
+        };
+      } catch (error) {
+        console.error("[Bling] Disconnect error:", error);
+        return {
+          success: false,
+          message: `Erro ao desconectar: ${error instanceof Error ? error.message : "Erro desconhecido"}`,
+        };
+      }
     }),
 
     testConnection: protectedProcedure.query(async ({ ctx }) => {
