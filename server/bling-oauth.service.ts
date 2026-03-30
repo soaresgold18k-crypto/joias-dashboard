@@ -20,6 +20,7 @@ export function generateBlingAuthorizationUrl(redirectUri: string, state?: strin
     client_id: BLING_CLIENT_ID,
     redirect_uri: redirectUri,
     state: state || Math.random().toString(36).substring(7),
+    scope: "product:read product:write order:read order:write",
   });
 
   return `${BLING_OAUTH_URL}?${params.toString()}`;
