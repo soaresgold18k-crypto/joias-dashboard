@@ -33,9 +33,9 @@ export async function syncSalesFromBling(userId: number, startDate?: Date, endDa
     // Agrupar vendas por dia
     const salesByDay: Record<string, number> = {};
 
-    for (const order of orders) {
+    for (const order of orders as any[]) {
       // Usar data do pedido (ou data atual se não houver)
-      const orderDate = new Date();
+      const orderDate = (order as any).date ? new Date((order as any).date) : new Date();
       const dateKey = orderDate.toISOString().split('T')[0];
 
       // Somar o total do pedido ao dia
@@ -66,15 +66,19 @@ export async function syncSalesFromBling(userId: number, startDate?: Date, endDa
           .select()
           .from(sales)
           .where(
-            and(
-              eq(sales.blingOrderId, dateStr),
-              gte(sales.saleDate, new Date(dateStr)),
-              lte(sales.saleDate, new Date(dateStr + "T23:59:59"))
-            )
+            eq(sales.blingOrderId, dateStr)
           );
 
         if (existingSale.length > 0) {
-          console.log(`[Bling Sales] Venda para ${dateStr} já existe, pulando...`);
+          console.log(`[Bling Sales] Venda para ${dateStr} já existe, atualizando...`);
+          // Atualizar venda existente
+          await db.update(sales)
+            .set({
+              salePrice,
+              profit: salePrice,
+            })
+            .where(eq(sales.blingOrderId, dateStr));
+          syncedCount++;
           continue;
         }
 

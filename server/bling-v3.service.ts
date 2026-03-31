@@ -151,9 +151,10 @@ export async function fetchOrdersFromBlingV3(
 
     // Retornar pedidos com total (sem itens detalhados)
     // Usaremos o total do pedido como a venda
-    return data.data.map((pedido) => ({
+    return data.data.map((pedido: any) => ({
       id: String(pedido.id),
       total: pedido.total || 0,
+      date: pedido.dataEmissao || pedido.data || new Date().toISOString().split('T')[0],
       items: [
         {
           productId: "venda_total",
@@ -161,7 +162,7 @@ export async function fetchOrdersFromBlingV3(
           price: pedido.total || 0,
         },
       ],
-    }));
+    })) as any;
   } catch (error) {
     console.error("[Bling V3 Service] Error fetching orders:", error);
     throw error;

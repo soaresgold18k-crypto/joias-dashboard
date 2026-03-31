@@ -9,17 +9,19 @@ import Products from "./pages/Products";
 import Instagram from "./pages/Instagram";
 import BlingCallback from "./pages/BlingCallback";
 import FacebookAds from "./pages/FacebookAds";
+import ROI from "./pages/ROI";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/produtos"} component={Products} />
-      <Route path={"/instagram"} component={Instagram} />
-      <Route path={"/facebook-ads"} component={FacebookAds} />
-      <Route path={"/bling-callback"} component={BlingCallback} />
-      <Route path={"/404"} component={NotFound} />
+      <Route path="/" component={Home} />
+      <Route path="/produtos" component={Products} />
+      <Route path="/instagram" component={Instagram} />
+      <Route path="/facebook-ads" component={FacebookAds} />
+      <Route path="/roi" component={ROI} />
+      <Route path="/bling-callback" component={BlingCallback} />
+      <Route path="/404" component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
     </Switch>
