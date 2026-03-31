@@ -17,6 +17,25 @@ import { eq, and, gte, lte } from "drizzle-orm";
 
 export const appRouter = router({
   system: systemRouter,
+  admin: router({
+    deleteSales: protectedProcedure.mutation(async ({ ctx }) => {
+      try {
+        if (ctx.user?.role !== 'admin') {
+          return { success: false, message: 'Apenas admin pode deletar vendas' };
+        }
+        const db = await getDb();
+        if (!db) return { success: false, message: 'Database not available' };
+        
+        console.log('[Admin] Deletando TODAS as vendas...');
+        await db.delete(sales);
+        console.log('[Admin] Vendas deletadas com sucesso');
+        return { success: true, message: 'Todas as vendas foram deletadas' };
+      } catch (error) {
+        console.error('[Admin] Erro ao deletar vendas:', error);
+        return { success: false, message: String(error) };
+      }
+    }),
+  }),
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
