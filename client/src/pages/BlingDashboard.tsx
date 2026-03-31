@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { AlertCircle, Loader2, TrendingUp } from 'lucide-react';
+import { trpc } from '@/lib/trpc';
 
 interface Order {
   numero: string;
@@ -20,15 +21,12 @@ interface Metrics {
 }
 
 export default function BlingDashboard() {
-  const [orders, setOrders] = useState<Order[]>([]);
   const [metrics, setMetrics] = useState<Metrics>({
     totalOrders: 0,
     totalValue: 0,
     avgTicket: 0,
     maxOrder: 0,
   });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [sortBy, setSortBy] = useState<'numero' | 'data' | 'cliente' | 'total'>('data');
@@ -43,68 +41,40 @@ export default function BlingDashboard() {
     setEndDate(today.toISOString().split('T')[0]);
   }, []);
 
-  // Carregar pedidos
-  const loadOrders = async () => {
-    if (!startDate || !endDate) {
-      setError('Selecione as datas inicial e final');
-      return;
-    }
+  const queryParams = useMemo(() => ({
+    startDate: new Date(startDate).getTime(),
+    endDate: new Date(endDate).getTime(),
+  }), [startDate, endDate]);
 
-    setLoading(true);
-    setError(null);
+  // Usar tRPC para buscar vendas diárias (que já vêm do Bling sincronizado)
+  const { data: dailySales = [], isLoading } = trpc.sales.dailySales.useQuery(
+    queryParams,
+    { enabled: !!startDate && !!endDate }
+  );
 
-    try {
-      // Buscar todos os pedidos atendidos do período
-      const allOrders: Order[] = [];
-      let page = 1;
-      let hasMore = true;
-
-      while (hasMore) {
-        const response = await fetch(
-          `https://www.bling.com.br/Api/v3/pedidos/vendas?` +
-          `idSituacao=9&` +
-          `dataInicial=${startDate}&` +
-          `dataFinal=${endDate}&` +
-          `limite=100&` +
-          `pagina=${page}`,
-          {
-            headers: {
-              'Authorization': `Bearer ${localStorage.getItem('bling_access_token') || ''}`,
-              'Accept': 'application/json',
-            },
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error(`Erro ${response.status}: ${response.statusText}`);
-        }
-
-        const data = await response.json();
-
-        if (data.data && Array.isArray(data.data)) {
-          allOrders.push(...data.data);
-        }
-
-        hasMore = data.meta?.hasNextPage || false;
-        page++;
-      }
-
-      setOrders(allOrders);
-      updateMetrics(allOrders);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao carregar pedidos');
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Converter dados de vendas diárias em pedidos para exibição
+  const orders: Order[] = useMemo(() => {
+    if (!dailySales || dailySales.length === 0) return [];
+    
+    return dailySales.map((sale: any, index: number) => {
+      // date vem como timestamp (ms) do servidor
+      const dateObj = new Date(sale.date);
+      const dateStr = dateObj.toISOString().split('T')[0];
+      return {
+        numero: `VND-${dateStr}-${String(index + 1).padStart(3, '0')}`,
+        dataEmissao: dateStr,
+        cliente: { nome: 'Venda Sincronizada' },
+        total: sale.totalSales || 0,
+      };
+    });
+  }, [dailySales]);
 
   // Atualizar métricas
-  const updateMetrics = (orderList: Order[]) => {
-    const total = orderList.length;
-    const sum = orderList.reduce((acc, order) => acc + (order.total || 0), 0);
+  useEffect(() => {
+    const total = orders.length;
+    const sum = orders.reduce((acc, order) => acc + (order.total || 0), 0);
     const avg = total > 0 ? sum / total : 0;
-    const max = total > 0 ? Math.max(...orderList.map(o => o.total || 0)) : 0;
+    const max = total > 0 ? Math.max(...orders.map(o => o.total || 0)) : 0;
 
     setMetrics({
       totalOrders: total,
@@ -112,7 +82,7 @@ export default function BlingDashboard() {
       avgTicket: avg,
       maxOrder: max,
     });
-  };
+  }, [orders]);
 
   // Ordenar pedidos
   const sortedOrders = [...orders].sort((a, b) => {
@@ -176,7 +146,7 @@ export default function BlingDashboard() {
     return new Intl.NumberFormat('pt-BR', {
       style: 'currency',
       currency: 'BRL',
-    }).format(value);
+    }).format(value / 100);
   };
 
   const formatDate = (dateStr: string) => {
@@ -186,22 +156,14 @@ export default function BlingDashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-white mb-2">📊 Pedidos Bling</h1>
-        <p className="text-gray-400">Acompanhe seus pedidos atendidos em tempo real</p>
+        <h1 className="text-3xl font-bold text-foreground mb-2">📊 Pedidos Bling</h1>
+        <p className="text-foreground/60">Acompanhe suas vendas sincronizadas em tempo real</p>
       </div>
 
-      {/* Erro */}
-      {error && (
-        <div className="bg-red-500/10 border border-red-500/50 rounded-lg p-4 flex items-center gap-3">
-          <AlertCircle className="w-5 h-5 text-red-500" />
-          <span className="text-red-400">{error}</span>
-        </div>
-      )}
-
       {/* Filtros */}
-      <Card className="bg-slate-900 border-slate-800">
+      <Card className="cinema-card">
         <CardHeader>
-          <CardTitle className="text-lg">Filtros</CardTitle>
+          <CardTitle className="text-lg text-foreground">Filtros</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Período rápido */}
@@ -243,110 +205,99 @@ export default function BlingDashboard() {
           {/* Datas */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm text-gray-400 block mb-2">Data Inicial</label>
+              <label className="text-sm text-foreground/60 block mb-2">Data Inicial</label>
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded text-white text-sm"
+                className="w-full px-3 py-2 bg-background border border-accent/20 rounded text-foreground text-sm"
               />
             </div>
             <div>
-              <label className="text-sm text-gray-400 block mb-2">Data Final</label>
+              <label className="text-sm text-foreground/60 block mb-2">Data Final</label>
               <input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded text-white text-sm"
+                className="w-full px-3 py-2 bg-background border border-accent/20 rounded text-foreground text-sm"
               />
             </div>
           </div>
-
-          {/* Botão atualizar */}
-          <Button
-            onClick={loadOrders}
-            disabled={loading}
-            className="w-full bg-green-600 hover:bg-green-700 text-white"
-          >
-            {loading ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Carregando...
-              </>
-            ) : (
-              <>
-                <TrendingUp className="w-4 h-4 mr-2" />
-                Atualizar
-              </>
-            )}
-          </Button>
         </CardContent>
       </Card>
 
+      {/* Status de sincronização */}
+      {isLoading && (
+        <div className="bg-accent/10 border border-accent/50 rounded-lg p-4 flex items-center gap-3">
+          <Loader2 className="w-5 h-5 text-accent animate-spin" />
+          <span className="text-accent">Carregando dados sincronizados do Bling...</span>
+        </div>
+      )}
+
       {/* Métricas */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="bg-slate-900 border-slate-800">
+        <Card className="cinema-card">
           <CardContent className="pt-6">
-            <div className="text-sm text-gray-400 mb-2">Total de Pedidos</div>
-            <div className="text-3xl font-bold text-green-500">
-              {metrics.totalOrders}
+            <div className="text-sm text-foreground/60 mb-2">Total de Vendas</div>
+            <div className="text-3xl font-bold text-accent">
+              {isLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : metrics.totalOrders}
             </div>
-            <div className="text-xs text-gray-500 mt-2">Atendidos no período</div>
+            <div className="text-xs text-foreground/50 mt-2">Período selecionado</div>
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-900 border-slate-800">
+        <Card className="cinema-card">
           <CardContent className="pt-6">
-            <div className="text-sm text-gray-400 mb-2">Valor Total</div>
-            <div className="text-3xl font-bold text-green-500">
-              {formatCurrency(metrics.totalValue)}
+            <div className="text-sm text-foreground/60 mb-2">Valor Total</div>
+            <div className="text-3xl font-bold text-accent">
+              {isLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : formatCurrency(metrics.totalValue)}
             </div>
-            <div className="text-xs text-gray-500 mt-2">Vendas do período</div>
+            <div className="text-xs text-foreground/50 mt-2">Vendas do período</div>
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-900 border-slate-800">
+        <Card className="cinema-card">
           <CardContent className="pt-6">
-            <div className="text-sm text-gray-400 mb-2">Ticket Médio</div>
-            <div className="text-3xl font-bold text-green-500">
-              {formatCurrency(metrics.avgTicket)}
+            <div className="text-sm text-foreground/60 mb-2">Ticket Médio</div>
+            <div className="text-3xl font-bold text-accent">
+              {isLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : formatCurrency(metrics.avgTicket)}
             </div>
-            <div className="text-xs text-gray-500 mt-2">Média por pedido</div>
+            <div className="text-xs text-foreground/50 mt-2">Média por venda</div>
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-900 border-slate-800">
+        <Card className="cinema-card">
           <CardContent className="pt-6">
-            <div className="text-sm text-gray-400 mb-2">Maior Venda</div>
-            <div className="text-3xl font-bold text-green-500">
-              {formatCurrency(metrics.maxOrder)}
+            <div className="text-sm text-foreground/60 mb-2">Maior Venda</div>
+            <div className="text-3xl font-bold text-accent">
+              {isLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : formatCurrency(metrics.maxOrder)}
             </div>
-            <div className="text-xs text-gray-500 mt-2">Pedido mais alto</div>
+            <div className="text-xs text-foreground/50 mt-2">Venda mais alta</div>
           </CardContent>
         </Card>
       </div>
 
       {/* Tabela */}
-      <Card className="bg-slate-900 border-slate-800 overflow-hidden">
+      <Card className="cinema-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-slate-800 border-b border-slate-700">
+            <thead className="bg-background border-b border-accent/20">
               <tr>
                 <th
-                  className="px-6 py-3 text-left text-xs font-semibold text-green-500 cursor-pointer hover:bg-slate-700"
+                  className="px-6 py-3 text-left text-xs font-semibold text-accent cursor-pointer hover:bg-accent/5"
                   onClick={() => {
                     if (sortBy === 'numero') {
                       setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
                     } else {
                       setSortBy('numero');
-                      setSortOrder('desc');
+                      setSortOrder('asc');
                     }
                   }}
                 >
                   Número ↕️
                 </th>
                 <th
-                  className="px-6 py-3 text-left text-xs font-semibold text-green-500 cursor-pointer hover:bg-slate-700"
+                  className="px-6 py-3 text-left text-xs font-semibold text-accent cursor-pointer hover:bg-accent/5"
                   onClick={() => {
                     if (sortBy === 'data') {
                       setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
@@ -359,20 +310,20 @@ export default function BlingDashboard() {
                   Data ↕️
                 </th>
                 <th
-                  className="px-6 py-3 text-left text-xs font-semibold text-green-500 cursor-pointer hover:bg-slate-700"
+                  className="px-6 py-3 text-left text-xs font-semibold text-accent cursor-pointer hover:bg-accent/5"
                   onClick={() => {
                     if (sortBy === 'cliente') {
                       setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
                     } else {
                       setSortBy('cliente');
-                      setSortOrder('desc');
+                      setSortOrder('asc');
                     }
                   }}
                 >
                   Cliente
                 </th>
                 <th
-                  className="px-6 py-3 text-left text-xs font-semibold text-green-500 cursor-pointer hover:bg-slate-700"
+                  className="px-6 py-3 text-right text-xs font-semibold text-accent cursor-pointer hover:bg-accent/5"
                   onClick={() => {
                     if (sortBy === 'total') {
                       setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
@@ -386,26 +337,23 @@ export default function BlingDashboard() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-700">
+            <tbody>
               {sortedOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-6 py-8 text-center text-gray-400">
-                    {loading ? 'Carregando...' : 'Nenhum pedido encontrado'}
+                  <td colSpan={4} className="px-6 py-8 text-center text-foreground/50">
+                    {isLoading ? 'Carregando...' : 'Nenhuma venda encontrada'}
                   </td>
                 </tr>
               ) : (
-                sortedOrders.map((order) => (
-                  <tr key={order.numero} className="hover:bg-slate-800/50 transition">
-                    <td className="px-6 py-4 text-sm font-semibold text-green-500">
-                      #{order.numero}
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-400">
-                      {formatDate(order.dataEmissao)}
-                    </td>
-                    <td className="px-6 py-4 text-sm text-white">
-                      {order.cliente?.nome || 'N/A'}
-                    </td>
-                    <td className="px-6 py-4 text-sm font-semibold text-green-500">
+                sortedOrders.map((order, index) => (
+                  <tr
+                    key={index}
+                    className="border-b border-accent/10 hover:bg-accent/5 transition-colors"
+                  >
+                    <td className="px-6 py-4 text-sm text-foreground">{order.numero}</td>
+                    <td className="px-6 py-4 text-sm text-foreground">{formatDate(order.dataEmissao)}</td>
+                    <td className="px-6 py-4 text-sm text-foreground">{order.cliente?.nome || '-'}</td>
+                    <td className="px-6 py-4 text-sm text-accent font-bold text-right">
                       {formatCurrency(order.total)}
                     </td>
                   </tr>
