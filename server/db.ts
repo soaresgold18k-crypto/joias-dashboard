@@ -123,6 +123,30 @@ export async function upsertProduct(product: InsertProduct) {
 /**
  * Vendas - Query helpers
  */
+export async function upsertSale(sale: InsertSale) {
+  const db = await getDb();
+  if (!db) return;
+  
+  const existing = await db.select().from(sales)
+    .where(eq(sales.blingOrderId, sale.blingOrderId!))
+    .limit(1);
+  
+  if (existing.length > 0) {
+    await db.update(sales)
+      .set({
+        quantity: sale.quantity,
+        salePrice: sale.salePrice,
+        costPrice: sale.costPrice,
+        profit: sale.profit,
+        profitMargin: sale.profitMargin,
+        saleDate: sale.saleDate,
+      })
+      .where(eq(sales.blingOrderId, sale.blingOrderId!));
+  } else {
+    await db.insert(sales).values(sale);
+  }
+}
+
 export async function getSalesByDateRange(startDate: Date, endDate: Date) {
   const db = await getDb();
   if (!db) return [];

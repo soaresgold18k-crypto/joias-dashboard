@@ -6,6 +6,7 @@ import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { getAllProducts, getSalesMetrics, upsertProduct, getFacebookSpendMetrics, getFacebookSpendsByDateRange, upsertFacebookSpend, getBlingTokenByUserId, upsertBlingToken, getDb } from "./db";
 import { getDailySales, getTotalSalesByPeriod } from "./daily-sales.service";
 import { syncProductsFromBlingV3 } from "./bling-v3.service";
+import { syncSalesFromBling } from "./bling-sales.service";
 import { generateMonthlyReportData, formatReportHTML, notifyHighValueSale, notifyDailyProfitTarget } from "./reports.service";
 import { getTotalSpend, calculateROI, getDailySpend, getFacebookAdAccounts } from "./facebook.service";
 import { generateBlingAuthorizationUrl, exchangeCodeForToken, calculateExpirationDate } from "./bling-oauth.service";
@@ -60,6 +61,43 @@ export const appRouter = router({
         };
       }
     }),
+
+    syncSales: protectedProcedure
+      .input(
+        z.object({
+          startDate: z.number().optional(),
+          endDate: z.number().optional(),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        try {
+          if (!ctx.user?.id) {
+            return {
+              success: false,
+              count: 0,
+              message: "Usuário não autenticado",
+            };
+          }
+
+          const startDate = input.startDate ? new Date(input.startDate) : undefined;
+          const endDate = input.endDate ? new Date(input.endDate) : undefined;
+
+          const count = await syncSalesFromBling(ctx.user.id, startDate, endDate);
+
+          return {
+            success: true,
+            count,
+            message: `Sincronizadas ${count} vendas do Bling`,
+          };
+        } catch (error) {
+          console.error("[Sales Sync] Error:", error);
+          return {
+            success: false,
+            count: 0,
+            message: `Erro ao sincronizar vendas: ${error instanceof Error ? error.message : "Erro desconhecido"}`,
+          };
+        }
+      }),
   }),
 
   dashboard: router({

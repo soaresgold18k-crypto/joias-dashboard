@@ -120,6 +120,19 @@ export default function Home() {
     },
   });
 
+  const { mutate: syncSales, isPending: salesSyncPending } = trpc.products.syncSales.useMutation({
+    onSuccess: (result) => {
+      if (result.success) {
+        console.log(`✅ ${result.message}`);
+      } else {
+        console.error(`❌ ${result.message}`);
+      }
+    },
+    onError: (error) => {
+      console.error(`❌ Erro ao sincronizar vendas: ${error.message}`);
+    },
+  });
+
   // Sincronização automática de Facebook ao carregar
   useEffect(() => {
     if (isAuthenticated && !facebookSyncPending) {
@@ -127,10 +140,17 @@ export default function Home() {
     }
   }, [isAuthenticated]);
 
-  // Sincronização automática de Produtos ao carregar
+  // Sincronização automática de Produtos ao carregar (DESABILITADA)
+  // useEffect(() => {
+  //   if (isAuthenticated && !syncPending) {
+  //     syncProducts();
+  //   }
+  // }, [isAuthenticated]);
+
+  // Sincronização automática de Vendas ao carregar
   useEffect(() => {
-    if (isAuthenticated && !syncPending) {
-      syncProducts();
+    if (isAuthenticated && !salesSyncPending) {
+      syncSales({ startDate: dateRange.startDate, endDate: dateRange.endDate });
     }
   }, [isAuthenticated]);
 
@@ -140,7 +160,8 @@ export default function Home() {
 
     const interval = setInterval(() => {
       syncFacebookSpends({ startDate: dateRange.startDate, endDate: dateRange.endDate });
-      syncProducts();
+      // syncProducts(); // DESABILITADA
+      syncSales({ startDate: dateRange.startDate, endDate: dateRange.endDate });
     }, 5 * 60 * 1000); // 5 minutos
 
     return () => clearInterval(interval);
