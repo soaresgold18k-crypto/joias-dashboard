@@ -6,7 +6,7 @@ import { eq, and, gte, lte } from "drizzle-orm";
 /**
  * Sincroniza vendas do Bling para o banco de dados
  * Busca pedidos com status "Atendido" da API v3 do Bling
- * Salva CADA PEDIDO INDIVIDUALMENTE (não agrupa por dia)
+ * Salva apenas o valor total por dia
  */
 export async function syncSalesFromBling(userId: number, startDate?: Date, endDate?: Date): Promise<number> {
   try {
@@ -30,7 +30,22 @@ export async function syncSalesFromBling(userId: number, startDate?: Date, endDa
       return 0;
     }
 
-    console.log(`[Bling Sales] Total de ${orders.length} pedidos encontrados`);
+    // Agrupar vendas por dia
+    const salesByDay: Record<string, number> = {};
+
+    for (const order of orders as any[]) {
+      // Usar data do pedido (ou data atual se não houver)
+      const orderDate = (order as any).date ? new Date((order as any).date) : new Date();
+      const dateKey = orderDate.toISOString().split('T')[0];
+
+      // Somar o total do pedido ao dia
+      if (!salesByDay[dateKey]) {
+        salesByDay[dateKey] = 0;
+      }
+      salesByDay[dateKey] += order.total;
+    }
+
+    console.log(`[Bling Sales] Total de vendas agrupadas por dia:`, salesByDay);
 
     // Salvar no banco de dados
     const db = await getDb();
@@ -41,56 +56,52 @@ export async function syncSalesFromBling(userId: number, startDate?: Date, endDa
 
     let syncedCount = 0;
 
-    // ✅ NOVO: Salvar CADA PEDIDO INDIVIDUALMENTE
-    for (const order of orders as any[]) {
+    for (const [dateStr, totalValue] of Object.entries(salesByDay)) {
       try {
-        const orderId = String(order.id);
-        const orderDate = order.date ? new Date(order.date) : new Date();
-        const orderTotal = order.total || 0;
-        const salePrice = Math.round(orderTotal * 100); // Converter para centavos
+        const saleDate = new Date(dateStr);
+        const salePrice = Math.round(totalValue * 100); // Converter para centavos
 
-        console.log(`[Bling Sales] Processando pedido ${orderId}: R$ ${orderTotal.toFixed(2)}`);
-
-        // Verificar se pedido já foi sincronizado
+        // Verificar se já existe venda para esse dia
         const existingSale = await db
           .select()
           .from(sales)
-          .where(eq(sales.blingOrderId, orderId));
+          .where(
+            eq(sales.blingOrderId, dateStr)
+          );
 
         if (existingSale.length > 0) {
-          console.log(`[Bling Sales] Pedido ${orderId} já existe, atualizando...`);
-          // Atualizar pedido existente
+          console.log(`[Bling Sales] Venda para ${dateStr} já existe, atualizando...`);
+          // Atualizar venda existente
           await db.update(sales)
             .set({
               salePrice,
               profit: salePrice,
-              saleDate: orderDate,
             })
-            .where(eq(sales.blingOrderId, orderId));
+            .where(eq(sales.blingOrderId, dateStr));
           syncedCount++;
           continue;
         }
 
-        // ✅ Inserir CADA PEDIDO como uma venda separada
+        // Inserir venda do dia
         await db.insert(sales).values({
-          blingOrderId: orderId,
-          productId: 1, // ID do produto virtual
+          blingOrderId: dateStr,
+          productId: 1, // ID do produto virtual (será criado)
           quantity: 1,
           salePrice,
           costPrice: 0,
           profit: salePrice,
           profitMargin: 100,
-          saleDate: orderDate,
+          saleDate,
         });
 
-        console.log(`[Bling Sales] Pedido ${orderId} inserido: R$ ${orderTotal.toFixed(2)}`);
+        console.log(`[Bling Sales] Venda inserida para ${dateStr}: R$ ${(totalValue).toFixed(2)}`);
         syncedCount++;
       } catch (error) {
-        console.error(`[Bling Sales] Erro ao salvar pedido ${order.id}:`, error);
+        console.error(`[Bling Sales] Erro ao salvar venda para ${dateStr}:`, error);
       }
     }
 
-    console.log(`[Bling Sales] Sincronizados ${syncedCount} pedidos individuais`);
+    console.log(`[Bling Sales] Sincronizadas ${syncedCount} vendas`);
     return syncedCount;
   } catch (error) {
     console.error("[Bling Sales] Error syncing sales:", error);
