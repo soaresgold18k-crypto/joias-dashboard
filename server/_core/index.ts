@@ -7,6 +7,7 @@ import { registerOAuthRoutes } from "./oauth";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
+import { startScheduler, stopScheduler } from "./scheduler";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -27,7 +28,7 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
   throw new Error(`No available port found starting from ${startPort}`);
 }
 
-async function startServer() {
+async function startServer(): Promise<void> {
   const app = express();
   const server = createServer(app);
   // Configure body parser with larger size limit for file uploads
@@ -59,7 +60,25 @@ async function startServer() {
 
   server.listen(port, () => {
     console.log(`Server running on http://localhost:${port}/`);
+    // Iniciar agendador de sincronizações automáticas
+    startScheduler();
+  });
+
+  // Parar o agendador quando o servidor for encerrado
+  process.on("SIGTERM", () => {
+    console.log("[Server] Recebido SIGTERM, parando agendador...");
+    stopScheduler();
+    process.exit(0);
+  });
+
+  process.on("SIGINT", () => {
+    console.log("[Server] Recebido SIGINT, parando agendador...");
+    stopScheduler();
+    process.exit(0);
   });
 }
 
-startServer().catch(console.error);
+startServer().catch((error: unknown) => {
+  console.error("[Server] Erro ao iniciar servidor:", error);
+  process.exit(1);
+});
