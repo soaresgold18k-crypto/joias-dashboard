@@ -98,6 +98,7 @@ export default function Home() {
   const { data: summary, isLoading: summaryLoading } = trpc.dashboard.summary.useQuery(queryParams, { enabled: isAuthenticated });
   const { data: facebookMetrics, isLoading: facebookLoading } = trpc.facebook.metrics.useQuery(queryParams, { enabled: isAuthenticated });
   const { data: dailySpends } = trpc.facebook.dailySpends.useQuery(queryParams, { enabled: isAuthenticated });
+  const { data: dailySales } = trpc.dashboard.dailySales.useQuery(queryParams, { enabled: isAuthenticated });
 
   const { mutate: syncProducts, isPending: syncPending } = trpc.products.sync.useMutation({
     onSuccess: (result) => {
@@ -123,7 +124,7 @@ export default function Home() {
       if (result.success) {
         utils.dashboard.summary.invalidate();
         utils.dashboard.summary.refetch();
-        utils.sales.dailySales.invalidate();
+        utils.dashboard.dailySales.invalidate();
         console.log('[Sync] Vendas sincronizadas com sucesso');
       } else {
         console.error(`❌ ${result.message}`);
@@ -382,6 +383,47 @@ export default function Home() {
                       </tr>
                     );
                   })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* Vendas Diárias - Bling */}
+        {dailySales && dailySales.length > 0 && (
+          <div className="cinema-card">
+            <h2 className="text-xl font-bold text-foreground mb-4">
+              Vendas Diárias - Bling
+            </h2>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-accent/20">
+                    <th className="text-left py-3 px-4 text-foreground/70">Data</th>
+                    <th className="text-right py-3 px-4 text-foreground/70">Pedidos</th>
+                    <th className="text-left py-3 px-4 text-foreground/70">Valores Individuais</th>
+                    <th className="text-right py-3 px-4 text-foreground/70">Total do Dia</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {dailySales.map((day) => (
+                    <tr key={day.date} className="border-b border-accent/10 hover:bg-accent/5 transition-colors">
+                      <td className="py-3 px-4 text-foreground font-semibold">
+                        {new Date(day.date).toLocaleDateString('pt-BR')}
+                      </td>
+                      <td className="text-right py-3 px-4 text-accent font-bold">
+                        {day.count} pedidos
+                      </td>
+                      <td className="py-3 px-4 text-foreground/60 text-xs">
+                        {day.orders.map((o) =>
+                          new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(o.value)
+                        ).join(' + ')}
+                      </td>
+                      <td className="text-right py-3 px-4 text-accent font-bold">
+                        {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(day.total)}
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>

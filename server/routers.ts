@@ -11,8 +11,9 @@ import { generateMonthlyReportData, formatReportHTML, notifyHighValueSale, notif
 import { getTotalSpend, calculateROI, getDailySpend, getFacebookAdAccounts } from "./facebook.service";
 import { getPixelRealTimeData, getPixelDailySpend } from "./facebook-pixel.service";
 import { generateBlingAuthorizationUrl, exchangeCodeForToken, calculateExpirationDate } from "./bling-oauth.service";
-import { blingTokens } from "../drizzle/schema";
-import { eq } from "drizzle-orm";
+import { blingTokens, sales } from "../drizzle/schema";
+import { eq, and, gte, lte } from "drizzle-orm";
+
 
 export const appRouter = router({
   system: systemRouter,
@@ -157,6 +158,53 @@ export const appRouter = router({
           averageProfitMargin,
           topProducts,
         };
+      }),
+
+    dailySales: publicProcedure
+      .input(
+        z.object({
+          startDate: z.number(),
+          endDate: z.number(),
+        })
+      )
+      .query(async ({ input }) => {
+        const db = await getDb();
+        if (!db) return [];
+
+        const startDate = new Date(input.startDate);
+        const endDate = new Date(input.endDate);
+
+        const allSales = await db
+          .select({
+            id: sales.id,
+            blingOrderId: sales.blingOrderId,
+            saleDate: sales.saleDate,
+            salePrice: sales.salePrice,
+            quantity: sales.quantity,
+          })
+          .from(sales)
+          .where(and(
+            gte(sales.saleDate, startDate),
+            lte(sales.saleDate, endDate)
+          ))
+          .orderBy(sales.saleDate);
+
+        const byDay: Record<string, { date: string; orders: any[]; total: number; count: number }> = {};
+
+        for (const sale of allSales) {
+          const dateKey = new Date(sale.saleDate).toISOString().split('T')[0];
+          if (!byDay[dateKey]) {
+            byDay[dateKey] = { date: dateKey, orders: [], total: 0, count: 0 };
+          }
+          byDay[dateKey].orders.push({
+            id: sale.blingOrderId,
+            value: Number(sale.salePrice) / 100,
+          });
+          byDay[dateKey].total += Number(sale.salePrice) / 100;
+          byDay[dateKey].count += 1;
+        }
+
+        return Object.values(byDay).sort((a, b) => b.date.localeCompare(a.date));
       }),
   }),
 
