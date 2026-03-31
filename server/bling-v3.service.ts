@@ -123,6 +123,11 @@ export async function fetchOrdersFromBlingV3(
 
     // Loop de paginacao para buscar TODOS os pedidos
     while (temMais) {
+      // Aguardar 500ms entre requisicoes para evitar rate limiting
+      if (pagina > 1) {
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+
       let url = `https://api.bling.com.br/Api/v3/pedidos/vendas?limite=100&pagina=${pagina}`;
 
       if (dataInicio) {
