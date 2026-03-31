@@ -10,6 +10,7 @@ import Instagram from "./pages/Instagram";
 import BlingCallback from "./pages/BlingCallback";
 import FacebookAds from "./pages/FacebookAds";
 import ROI from "./pages/ROI";
+import BlingDashboard from "./pages/BlingDashboard";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/instagram" component={Instagram} />
       <Route path="/facebook-ads" component={FacebookAds} />
       <Route path="/roi" component={ROI} />
+      <Route path="/bling" component={BlingDashboard} />
       <Route path="/bling-callback" component={BlingCallback} />
       <Route path="/404" component={NotFound} />
       {/* Final fallback route */}

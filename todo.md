@@ -131,7 +131,16 @@
 - [ ] Validar que não há dados de períodos antigos sendo incluídos
 
 ## Fase 14: Tabela de Vendas Diárias Vinculadas (Nova)
-- [ ] Corrigir a tabela de vendas diárias na aba ROI
-- [ ] Vincular vendas diárias do Bling com gastos diários do Facebook
-- [ ] Exibir tabela com: Data | Vendas | Gastos Facebook | ROI
-- [ ] Sincronização automática de vendas diárias
+- [x] Corrigir a tabela de vendas diárias na aba ROI
+- [x] Vincular vendas diárias do Bling com gastos diários do Facebook
+- [x] Exibir tabela com: Data | Vendas | Gastos Facebook | ROI
+- [x] Sincronização automática de vendas diárias
+
+## Fase 15: Sincronização em Tempo Real Facebook Ads (Nova)
+- [x] Implementar date_preset=today para puxar dados de hoje
+- [x] Atualizar getDailySpend para usar date_preset=today
+- [x] Testar sincronização em tempo real
+- [x] Validar que os dados de hoje aparecem no dashboard
+- [x] Integrar com scheduler automático (5 minutos para hoje, 30 minutos para histórico)
+- [ ] Testar sincronização contínua por 24 horas
+- [ ] Validar que os valores se atualizam conforme novos gastos chegam
