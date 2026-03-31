@@ -11,4 +11,5 @@ export const ENV = {
   blingClientSecret: process.env.BLING_CLIENT_SECRET ?? "",
   facebookClientToken: process.env.FACEBOOK_CLIENT_TOKEN ?? "",
   facebookAdAccountId: process.env.FACEBOOK_AD_ACCOUNT_ID ?? "",
+  facebookPixelId: process.env.FACEBOOK_PIXEL_ID ?? "",
 };

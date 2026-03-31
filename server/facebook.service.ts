@@ -85,38 +85,89 @@ export async function getDailySpend(
       ? adAccountId 
       : `act_${adAccountId}`;
     
-    const url = `https://graph.facebook.com/v25.0/${formattedAdAccountId}/insights?` +
-      `fields=spend,impressions,clicks,conversions,date_start,date_stop&` +
-      `time_range={"since":"${formatDate(startDate)}","until":"${formatDate(endDate)}"}` +
-      `&time_increment=1&` +
+    const allData: FacebookDailySpend[] = [];
+    
+    // Estratégia: Primeiro puxar dados de hoje com date_preset=today (em tempo real)
+    // Depois puxar dados históricos
+    
+    // 1. Puxar dados de HOJE em tempo real
+    console.log(`[Facebook] Fetching TODAY's data (real-time)`);
+    
+    const todayUrl = `https://graph.facebook.com/v25.0/${formattedAdAccountId}/insights?` +
+      `fields=spend,impressions,clicks,conversions,date_start&` +
+      `date_preset=today&` +
+      `time_increment=1&` +
       `access_token=${ENV.facebookClientToken}`;
     
-    console.log(`[Facebook] Fetching from ${formatDate(startDate)} to ${formatDate(endDate)}`);
-    
-    const response = await fetch(url);
+    const todayResponse = await fetch(todayUrl);
 
-    if (!response.ok) {
-      throw new Error(`Facebook API error: ${response.statusText}`);
-    }
-
-    const data = await response.json();
-    console.log(`[Facebook] API returned ${data.data?.length || 0} days`);
-    if (data.data && data.data.length > 0) {
-      console.log(`[Facebook] First day: ${data.data[0].date_start}, Last day: ${data.data[data.data.length - 1].date_start}`);
+    if (todayResponse.ok) {
+      const todayData = await todayResponse.json();
+      console.log(`[Facebook] Today API returned ${todayData.data?.length || 0} entries`);
+      if (todayData.data && todayData.data.length > 0) {
+        console.log(`[Facebook] Today's spend data:`, todayData.data);
+        
+        allData.push(...todayData.data.map((item: any) => ({
+          date: item.date_start || new Date().toISOString().split("T")[0],
+          spend: parseFloat(item.spend) || 0,
+          impressions: parseInt(item.impressions) || 0,
+          clicks: parseInt(item.clicks) || 0,
+          conversions: parseInt(item.conversions) || 0,
+        })));
+      }
+    } else {
+      console.warn(`[Facebook] Failed to fetch today's data: ${todayResponse.statusText}`);
     }
     
-    if (!data.data || !Array.isArray(data.data)) {
+    // 2. Puxar dados históricos (últimos 30 dias, excluindo hoje)
+    const thirtyDaysAgo = new Date(endDate);
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    const historicalStartDate = thirtyDaysAgo > startDate ? thirtyDaysAgo : startDate;
+    
+    // Excluir hoje dos dados históricos
+    const yesterday = new Date(endDate);
+    yesterday.setDate(yesterday.getDate() - 1);
+    
+    if (historicalStartDate <= yesterday) {
+      console.log(`[Facebook] Fetching historical data from ${formatDate(historicalStartDate)} to ${formatDate(yesterday)}`);
+      
+      const historicalUrl = `https://graph.facebook.com/v25.0/${formattedAdAccountId}/insights?` +
+        `fields=spend,impressions,clicks,conversions,date_start,date_stop&` +
+        `time_range={"since":"${formatDate(historicalStartDate)}","until":"${formatDate(yesterday)}"}` +
+        `&time_increment=1&` +
+        `access_token=${ENV.facebookClientToken}`;
+      
+      const historicalResponse = await fetch(historicalUrl);
+      
+      if (historicalResponse.ok) {
+        const historicalData = await historicalResponse.json();
+        console.log(`[Facebook] Historical API returned ${historicalData.data?.length || 0} days`);
+        if (historicalData.data && historicalData.data.length > 0) {
+          console.log(`[Facebook] Historical data - First day: ${historicalData.data[0].date_start}, Last day: ${historicalData.data[historicalData.data.length - 1].date_start}`);
+          
+          allData.push(...historicalData.data.map((item: any) => ({
+            date: item.date_start || new Date().toISOString().split("T")[0],
+            spend: parseFloat(item.spend) || 0,
+            impressions: parseInt(item.impressions) || 0,
+            clicks: parseInt(item.clicks) || 0,
+            conversions: parseInt(item.conversions) || 0,
+          })));
+        }
+      }
+    }
+    
+    if (allData.length === 0) {
       console.warn("[Facebook] No spending data found");
       return [];
     }
-
-    return data.data.map((item: any) => ({
-      date: item.date_start || new Date().toISOString().split("T")[0],
-      spend: parseFloat(item.spend) || 0,
-      impressions: parseInt(item.impressions) || 0,
-      clicks: parseInt(item.clicks) || 0,
-      conversions: parseInt(item.conversions) || 0,
-    }));
+    
+    // Ordenar por data e remover duplicatas
+    const uniqueData = new Map<string, FacebookDailySpend>();
+    allData.forEach(item => {
+      uniqueData.set(item.date, item);
+    });
+    
+    return Array.from(uniqueData.values()).sort((a, b) => a.date.localeCompare(b.date));
   } catch (error) {
     console.error("[Facebook] Error fetching daily spend:", error);
     throw error;

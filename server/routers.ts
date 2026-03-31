@@ -9,6 +9,7 @@ import { syncProductsFromBlingV3 } from "./bling-v3.service";
 import { syncSalesFromBling } from "./bling-sales.service";
 import { generateMonthlyReportData, formatReportHTML, notifyHighValueSale, notifyDailyProfitTarget } from "./reports.service";
 import { getTotalSpend, calculateROI, getDailySpend, getFacebookAdAccounts } from "./facebook.service";
+import { getPixelRealTimeData, getPixelDailySpend } from "./facebook-pixel.service";
 import { generateBlingAuthorizationUrl, exchangeCodeForToken, calculateExpirationDate } from "./bling-oauth.service";
 import { blingTokens } from "../drizzle/schema";
 import { eq } from "drizzle-orm";
@@ -498,6 +499,51 @@ export const appRouter = router({
           return mapped;
         } catch (error) {
           console.error("[Facebook] Error fetching daily spends:", error);
+          return [];
+        }
+      }),
+
+    pixelRealTime: publicProcedure
+      .query(async () => {
+        try {
+          console.log("[Pixel] Fetching real-time data...");
+          const pixelData = await getPixelRealTimeData();
+          console.log("[Pixel] Real-time data:", pixelData);
+          return pixelData;
+        } catch (error) {
+          console.error("[Pixel] Error fetching real-time data:", error);
+          return {
+            pixelId: "",
+            totalEvents: 0,
+            totalSpend: 0,
+            lastUpdated: new Date().toISOString(),
+          };
+        }
+      }),
+
+    pixelDailySpends: publicProcedure
+      .input(
+        z.object({
+          startDate: z.number(),
+          endDate: z.number(),
+        })
+      )
+      .query(async ({ input }) => {
+        try {
+          const startDate = new Date(input.startDate);
+          const endDate = new Date(input.endDate);
+          console.log("[Pixel] Fetching daily spends from", startDate, "to", endDate);
+          const dailySpendMap = await getPixelDailySpend(startDate, endDate);
+          
+          const mapped = Array.from(dailySpendMap.entries()).map(([date, spend]) => ({
+            date,
+            spend: Math.round(spend * 100) / 100,
+          }));
+          
+          console.log("[Pixel] Daily spends mapped:", mapped);
+          return mapped;
+        } catch (error) {
+          console.error("[Pixel] Error fetching daily spends:", error);
           return [];
         }
       }),
