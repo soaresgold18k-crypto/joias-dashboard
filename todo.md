@@ -129,3 +129,9 @@
 - [ ] Implementar sincronização automática ao abrir página Facebook Ads
 - [ ] Testar se os valores ficam corretos (R$ 6.029,61 para 30 dias)
 - [ ] Validar que não há dados de períodos antigos sendo incluídos
+
+## Fase 14: Tabela de Vendas Diárias Vinculadas (Nova)
+- [ ] Corrigir a tabela de vendas diárias na aba ROI
+- [ ] Vincular vendas diárias do Bling com gastos diários do Facebook
+- [ ] Exibir tabela com: Data | Vendas | Gastos Facebook | ROI
+- [ ] Sincronização automática de vendas diárias

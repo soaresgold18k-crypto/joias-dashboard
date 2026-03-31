@@ -487,13 +487,15 @@ export const appRouter = router({
           const endDate = new Date(input.endDate);
           const dailySpends = await getFacebookSpendsByDateRange(startDate, endDate);
           
-          return dailySpends.map(spend => ({
+          const mapped = dailySpends.map(spend => ({
             date: spend.date,
             spend: Number(spend.spend) || 0,
             impressions: Number(spend.impressions) || 0,
             clicks: Number(spend.clicks) || 0,
             conversions: Number(spend.conversions) || 0,
           }));
+          console.log("[ROI] Daily Facebook spends mapped:", mapped);
+          return mapped;
         } catch (error) {
           console.error("[Facebook] Error fetching daily spends:", error);
           return [];
@@ -502,6 +504,19 @@ export const appRouter = router({
   }),
 
   sales: router({
+    deleteAll: protectedProcedure.mutation(async () => {
+      try {
+        const db = await getDb();
+        if (!db) throw new Error("Database connection failed");
+        await db.execute(`DELETE FROM sales`);
+        console.log("✅ Todas as vendas foram deletadas!");
+        return { success: true, message: "Todas as vendas foram deletadas!" };
+      } catch (error) {
+        console.error("[Sales] Error deleting sales:", error);
+        return { success: false, message: "Erro ao deletar vendas" };
+      }
+    }),
+
     dailySales: publicProcedure
       .input(
         z.object({
@@ -515,13 +530,14 @@ export const appRouter = router({
           const endDate = new Date(input.endDate);
           const dailySales = await getDailySales(startDate, endDate);
           
-          return dailySales.map(sale => ({
+          const mapped = dailySales.map(sale => ({
             date: sale.date,
             totalSales: sale.totalSales,
             totalCost: sale.totalCost,
             totalProfit: sale.totalProfit,
             quantity: sale.quantity,
           }));
+          return mapped;
         } catch (error) {
           console.error("[Sales] Error fetching daily sales:", error);
           return [];

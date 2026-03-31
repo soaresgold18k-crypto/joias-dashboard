@@ -16,29 +16,45 @@ export interface DailySale {
 export async function getDailySales(startDate: Date, endDate: Date): Promise<DailySale[]> {
   try {
     const db = await getDb();
-    if (!db) return [];
+    if (!db) {
+      console.error("[Daily Sales] Database connection failed!");
+      return [];
+    }
+    
+    // Ajustar endDate para incluir o dia inteiro (até 23:59:59)
+    const adjustedEndDate = new Date(endDate);
+    adjustedEndDate.setHours(23, 59, 59, 999);
+    
+    console.log("[Daily Sales] Buscando vendas de", startDate.toISOString(), "até", adjustedEndDate.toISOString());
 
-    // Usar raw query para evitar problemas com GROUP BY
-    const result = await db.execute(sql`
-      SELECT 
-        CAST(${sales.saleDate} AS DATE) as date,
-        SUM(${sales.salePrice}) as totalSales,
-        SUM(${sales.costPrice}) as totalCost,
-        SUM(${sales.profit}) as totalProfit,
-        COUNT(*) as quantity
-      FROM ${sales}
-      WHERE ${sales.saleDate} >= ${startDate} AND ${sales.saleDate} <= ${endDate}
-      GROUP BY CAST(${sales.saleDate} AS DATE)
-      ORDER BY CAST(${sales.saleDate} AS DATE) ASC
-    `);
+    // Usar Drizzle ORM para query com GROUP BY
+    // Usar ANY_VALUE() para evitar erro only_full_group_by do MySQL
+    const result = await db
+      .select({
+        date: sql<string>`ANY_VALUE(CAST(${sales.saleDate} AS DATE))`.as('date'),
+        totalSales: sql<number>`SUM(${sales.salePrice})`.as('totalSales'),
+        totalCost: sql<number>`SUM(${sales.costPrice})`.as('totalCost'),
+        totalProfit: sql<number>`SUM(${sales.profit})`.as('totalProfit'),
+        quantity: sql<number>`COUNT(*)`.as('quantity'),
+      })
+      .from(sales)
+      .where(
+        and(
+          gte(sales.saleDate, startDate),
+          lte(sales.saleDate, adjustedEndDate)
+        )
+      )
+      .groupBy(sql`CAST(${sales.saleDate} AS DATE)`)
+      .orderBy(sql`CAST(${sales.saleDate} AS DATE) ASC`);
 
-    return (result as any[]).map(row => ({
-      date: row.date ? new Date(row.date).toISOString().split('T')[0] : "",
+    const mapped = result.map(row => ({
+      date: row.date || "",
       totalSales: Number(row.totalSales) || 0,
       totalCost: Number(row.totalCost) || 0,
       totalProfit: Number(row.totalProfit) || 0,
       quantity: Number(row.quantity) || 0,
     }));
+    return mapped;
   } catch (error) {
     console.error("[Daily Sales] Error fetching daily sales:", error);
     return [];

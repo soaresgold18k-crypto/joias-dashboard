@@ -34,15 +34,24 @@ export default function ROI() {
   const roas = facebookSpend > 0 ? (totalSales / facebookSpend).toFixed(2) : 0;
   const profit = totalSales - facebookSpend;
 
-  const { data: dailySalesData, isLoading: dailySalesLoading } = trpc.sales.dailySales.useQuery(
+  const { data: dailySalesData, isLoading: dailySalesLoading, error: dailySalesError } = trpc.sales.dailySales.useQuery(
     queryParams,
     { enabled: isAuthenticated }
   );
 
-  const { data: dailyFacebookSpends } = trpc.facebook.dailySpends.useQuery(
+  const { data: dailyFacebookSpends, error: dailyFacebookError } = trpc.facebook.dailySpends.useQuery(
     queryParams,
     { enabled: isAuthenticated }
   );
+
+  // Debug logs
+  useEffect(() => {
+    console.log("[ROI] Query params:", queryParams);
+    console.log("[ROI] Daily sales data:", dailySalesData);
+    console.log("[ROI] Daily sales error:", dailySalesError);
+    console.log("[ROI] Daily Facebook spends:", dailyFacebookSpends);
+    console.log("[ROI] Daily Facebook error:", dailyFacebookError);
+  }, [queryParams, dailySalesData, dailySalesError, dailyFacebookSpends, dailyFacebookError]);
 
   // Combinar dados de vendas com gastos do Facebook
   const dailySales = useMemo(() => {
