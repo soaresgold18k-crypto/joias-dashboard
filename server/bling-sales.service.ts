@@ -30,6 +30,15 @@ export async function syncSalesFromBling(userId: number, startDate?: Date, endDa
       return 0;
     }
 
+    // DELETAR vendas antigas no período para evitar duplicação
+    console.log(`[Bling Sales] Deletando vendas antigas de ${start.toISOString().split('T')[0]} a ${end.toISOString().split('T')[0]}...`);
+    await db.delete(sales)
+      .where(and(
+        gte(sales.saleDate, start),
+        lte(sales.saleDate, end)
+      ));
+    console.log(`[Bling Sales] Vendas antigas deletadas`);
+
     // Agrupar vendas por dia
     const salesByDay: Record<string, number> = {};
 
