@@ -1,0 +1,15 @@
+{
+  "query": "DELETE FROM facebookSpends WHERE date < '2026-03-01' OR date > '2026-03-31';\n\nSELECT SUM(spend) as total_cents, COUNT(*) as dias, \n       ROUND(SUM(spend) / 100, 2) as total_reais FROM facebookSpends;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway05.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2c8KpxZVMpeMQJd.b3260d831ac4 --database jFJKfSD7LdNQCJXEBjx7oB --execute DELETE FROM facebookSpends WHERE date < '2026-03-01' OR date > '2026-03-31';\n\nSELECT SUM(spend) as total_cents, COUNT(*) as dias, \n       ROUND(SUM(spend) / 100, 2) as total_reais FROM facebookSpends;",
+  "rows": [
+    {
+      "total_cents": "608287",
+      "dias": "31",
+      "total_reais": "6082.87"
+    }
+  ],
+  "messages": [],
+  "stdout": "total_cents\tdias\ttotal_reais\n608287\t31\t6082.87\n",
+  "stderr": "",
+  "execution_time_ms": 439
+}

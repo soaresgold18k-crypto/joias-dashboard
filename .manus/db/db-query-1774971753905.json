@@ -1,0 +1,14 @@
+{
+  "query": "INSERT INTO facebookSpends (date, spend, impressions, clicks, conversions) VALUES \n('2026-03-26', 14373, 0, 0, 0),\n('2026-03-27', 12689, 0, 0, 0),\n('2026-03-28', 12934, 0, 0, 0),\n('2026-03-29', 14237, 0, 0, 0),\n('2026-03-30', 12105, 0, 0, 0),\n('2026-03-31', 7771, 0, 0, 0);\n\nSELECT SUM(spend) as total_cents, COUNT(*) as dias FROM facebookSpends;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway05.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2c8KpxZVMpeMQJd.b3260d831ac4 --database jFJKfSD7LdNQCJXEBjx7oB --execute INSERT INTO facebookSpends (date, spend, impressions, clicks, conversions) VALUES \n('2026-03-26', 14373, 0, 0, 0),\n('2026-03-27', 12689, 0, 0, 0),\n('2026-03-28', 12934, 0, 0, 0),\n('2026-03-29', 14237, 0, 0, 0),\n('2026-03-30', 12105, 0, 0, 0),\n('2026-03-31', 7771, 0, 0, 0);\n\nSELECT SUM(spend) as total_cents, COUNT(*) as dias FROM facebookSpends;",
+  "rows": [
+    {
+      "total_cents": "1289583",
+      "dias": "56"
+    }
+  ],
+  "messages": [],
+  "stdout": "total_cents\tdias\n1289583\t56\n",
+  "stderr": "",
+  "execution_time_ms": 464
+}

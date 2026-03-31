@@ -122,3 +122,10 @@
 - [ ] Corrigir cálculo de gastos totais - está mostrando acumulado em vez de período selecionado
 - [ ] Validar filtros de período (7d, 30d, 90d) estão funcionando corretamente
 - [ ] Testar com dados reais do Facebook Ads
+
+## Fase 13: Sincronização Automática (Nova)
+- [ ] Modificar sincronização para sincronizar apenas últimos 90 dias
+- [ ] Implementar sincronização automática ao carregar o dashboard (Home)
+- [ ] Implementar sincronização automática ao abrir página Facebook Ads
+- [ ] Testar se os valores ficam corretos (R$ 6.029,61 para 30 dias)
+- [ ] Validar que não há dados de períodos antigos sendo incluídos

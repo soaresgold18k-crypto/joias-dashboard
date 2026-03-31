@@ -350,11 +350,11 @@ export const appRouter = router({
       )
       .mutation(async ({ input }) => {
         try {
-          // Se não houver datas, sincronizar apenas os últimos 30 dias
+          // Se não houver datas, sincronizar apenas os últimos 90 dias
           const endDate = input.endDate ? new Date(input.endDate) : new Date();
           const startDate = input.startDate 
             ? new Date(input.startDate)
-            : new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000); // 30 dias atrás
+            : new Date(endDate.getTime() - 90 * 24 * 60 * 60 * 1000); // 90 dias atrás
           const accounts = await getFacebookAdAccounts();
           
           if (accounts.length === 0) {

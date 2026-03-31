@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Loader2, Sparkles, TrendingUp, Zap, DollarSign, Target, Link as LinkIcon } from "lucide-react";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
 
@@ -108,17 +108,43 @@ export default function Home() {
   const { mutate: syncFacebookSpends, isPending: facebookSyncPending } = trpc.facebook.syncSpends.useMutation({
     onSuccess: (result) => {
       if (result.success) {
-        alert(`✅ ${result.message}`);
-        // Recarregar métricas do Facebook
-        window.location.reload();
+        console.log(`✅ ${result.message}`);
+        // Recarregar página silenciosamente
+        setTimeout(() => window.location.reload(), 1000);
       } else {
-        alert(`❌ ${result.message}`);
+        console.error(`❌ ${result.message}`);
       }
     },
     onError: (error) => {
-      alert(`❌ Erro ao sincronizar gastos: ${error.message}`);
+      console.error(`❌ Erro ao sincronizar gastos: ${error.message}`);
     },
   });
+
+  // Sincronização automática de Facebook ao carregar
+  useEffect(() => {
+    if (isAuthenticated && !facebookSyncPending) {
+      syncFacebookSpends({ startDate: dateRange.startDate, endDate: dateRange.endDate });
+    }
+  }, [isAuthenticated]);
+
+  // Sincronização automática de Produtos ao carregar
+  useEffect(() => {
+    if (isAuthenticated && !syncPending) {
+      syncProducts();
+    }
+  }, [isAuthenticated]);
+
+  // Atualizar dados a cada 5 minutos
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    const interval = setInterval(() => {
+      syncFacebookSpends({ startDate: dateRange.startDate, endDate: dateRange.endDate });
+      syncProducts();
+    }, 5 * 60 * 1000); // 5 minutos
+
+    return () => clearInterval(interval);
+  }, [isAuthenticated, dateRange]);
 
   const { data: dailySpends } = trpc.facebook.dailySpends.useQuery(
     queryParams,
