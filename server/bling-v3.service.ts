@@ -128,13 +128,13 @@ export async function fetchOrdersFromBlingV3(
         await new Promise(resolve => setTimeout(resolve, 500));
       }
 
-      let url = `https://api.bling.com.br/Api/v3/pedidos/vendas?limite=100&pagina=${pagina}`;
+      let url = `https://api.bling.com.br/Api/v3/pedidos/vendas?limite=100&pagina=${pagina}&situacao=9`;
 
       if (dataInicio) {
-        url += `&dataInicio=${dataInicio}`;
+        url += `&dataInicial=${dataInicio}`;
       }
       if (dataFim) {
-        url += `&dataFim=${dataFim}`;
+        url += `&dataFinal=${dataFim}`;
       }
 
       console.log(`[Bling V3] Buscando pagina ${pagina}...`);
