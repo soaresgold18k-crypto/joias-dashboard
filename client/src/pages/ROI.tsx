@@ -6,6 +6,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 
 export default function ROI() {
   const { isAuthenticated } = useAuth();
+  const [activeTab, setActiveTab] = useState<'vendas' | 'gastos'>('vendas');
   
   const [dateRange, setDateRange] = useState({
     startDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime(),
@@ -213,7 +214,32 @@ export default function ROI() {
           </div>
         </Card>
 
+        {/* Tabs */}
+        <div className="flex gap-4 mb-8 border-b border-border">
+          <button
+            onClick={() => setActiveTab('vendas')}
+            className={`px-4 py-3 font-bold border-b-2 transition-colors ${
+              activeTab === 'vendas'
+                ? 'border-accent text-accent'
+                : 'border-transparent text-foreground/60 hover:text-foreground'
+            }`}
+          >
+            Vendas Diárias
+          </button>
+          <button
+            onClick={() => setActiveTab('gastos')}
+            className={`px-4 py-3 font-bold border-b-2 transition-colors ${
+              activeTab === 'gastos'
+                ? 'border-accent text-accent'
+                : 'border-transparent text-foreground/60 hover:text-foreground'
+            }`}
+          >
+            Gastos Diários
+          </button>
+        </div>
+
         {/* Tabela de Vendas Diárias */}
+        {activeTab === 'vendas' && (
         <Card className="bg-card border-border p-6 mb-8">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-xl font-bold text-foreground">Vendas Diárias - Bling</h3>
@@ -276,6 +302,58 @@ export default function ROI() {
             </table>
           </div>
         </Card>
+        )}
+
+        {/* Tabela de Gastos Diários */}
+        {activeTab === 'gastos' && (
+        <Card className="bg-card border-border p-6 mb-8">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-xl font-bold text-foreground">Gastos Diários - Facebook Ads</h3>
+            <div className="text-sm text-foreground/60">
+              Gasto de Hoje: <span className="text-orange-500 font-bold text-lg">R$ {dailyFacebookSpends && dailyFacebookSpends.length > 0 ? ((dailyFacebookSpends[dailyFacebookSpends.length - 1]?.spend || 0) / 100).toFixed(2) : '0,00'}</span>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border">
+                  <th className="text-left py-3 px-4 text-foreground/80">Data</th>
+                  <th className="text-right py-3 px-4 text-foreground/80">Gasto</th>
+                  <th className="text-right py-3 px-4 text-foreground/80">Impressões</th>
+                  <th className="text-right py-3 px-4 text-foreground/80">Cliques</th>
+                  <th className="text-right py-3 px-4 text-foreground/80">CPM</th>
+                </tr>
+              </thead>
+              <tbody>
+                {isLoading ? (
+                  <tr>
+                    <td colSpan={5} className="text-center py-8">
+                      <Loader2 className="w-6 h-6 animate-spin mx-auto text-accent" />
+                    </td>
+                  </tr>
+                ) : dailyFacebookSpends && dailyFacebookSpends.length > 0 ? (
+                  dailyFacebookSpends.map((spend: any, idx: number) => (
+                    <tr key={idx} className="border-b border-border/50 hover:bg-background/50">
+                      <td className="py-3 px-4 text-foreground">{spend.date}</td>
+                      <td className="text-right py-3 px-4 text-orange-500 font-bold">R$ {(spend.spend / 100).toFixed(2)}</td>
+                      <td className="text-right py-3 px-4 text-foreground/70">{spend.impressions?.toLocaleString('pt-BR') || '0'}</td>
+                      <td className="text-right py-3 px-4 text-foreground/70">{spend.clicks?.toLocaleString('pt-BR') || '0'}</td>
+                      <td className="text-right py-3 px-4 text-foreground/70">R$ {(spend.cpm / 100).toFixed(2)}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={5} className="text-center py-8 text-foreground/60">
+                      Nenhum gasto encontrado
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+        )}
 
         {/* Análise */}
         <Card className="bg-card border-border p-6">
