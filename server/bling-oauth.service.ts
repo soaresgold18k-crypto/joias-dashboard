@@ -69,38 +69,74 @@ export async function exchangeCodeForToken(
 }
 
 /**
- * Renova um access token usando o refresh token
+ * Renova um access token usando o refresh token com retry automático
  */
 export async function refreshAccessToken(
-  refreshToken: string
+  refreshToken: string,
+  retries = 3
 ): Promise<{
   access_token: string;
   refresh_token?: string;
   expires_in: number;
   token_type: string;
 }> {
-  const params = new URLSearchParams({
-    grant_type: "refresh_token",
-    refresh_token: refreshToken,
-    client_id: BLING_CLIENT_ID,
-    client_secret: ENV.blingClientSecret,
-  });
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const params = new URLSearchParams({
+        grant_type: "refresh_token",
+        refresh_token: refreshToken,
+        client_id: BLING_CLIENT_ID,
+        client_secret: ENV.blingClientSecret,
+      });
 
-  const response = await fetch(BLING_TOKEN_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: params.toString(),
-  });
+      const response = await fetch(BLING_TOKEN_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: params.toString(),
+      });
 
-  if (!response.ok) {
-    const error = await response.text();
-    console.error("[Bling OAuth] Token refresh failed:", error);
-    throw new Error(`Failed to refresh token: ${error}`);
+      if (!response.ok) {
+        const errorText = await response.text();
+        const errorData = tryParseJSON(errorText);
+        
+        console.error(`[Bling OAuth] Token refresh attempt ${attempt}/${retries} failed:`, errorData);
+        
+        // Se for invalid_grant, tenta novamente (pode ser erro temporário)
+        if (errorData?.error === "invalid_grant" && attempt < retries) {
+          console.log(`[Bling OAuth] Retrying token refresh (attempt ${attempt + 1}/${retries})...`);
+          await new Promise(resolve => setTimeout(resolve, 1000 * attempt)); // Backoff exponencial
+          continue;
+        }
+        
+        throw new Error(`Failed to refresh token: ${errorData?.error_description || errorText}`);
+      }
+
+      const result = await response.json();
+      console.log("[Bling OAuth] Token refreshed successfully");
+      return result;
+    } catch (error) {
+      if (attempt === retries) {
+        throw error;
+      }
+      console.log(`[Bling OAuth] Retry attempt ${attempt + 1}/${retries}...`);
+      await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+    }
   }
 
-  return response.json();
+  throw new Error("Failed to refresh token after all retries");
+}
+
+/**
+ * Tenta fazer parse de JSON, retorna null se falhar
+ */
+function tryParseJSON(text: string): any {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
 }
 
 /**
