@@ -1,5 +1,5 @@
-import { InsertProduct } from "../drizzle/schema";
 import { getBlingTokenByUserId } from "./db";
+import type { InsertProduct } from "../drizzle/schema";
 
 interface BlingV3Product {
   id: number;
@@ -27,11 +27,8 @@ interface BlingV3Response<T> {
 
 /**
  * Sincroniza produtos da API v3 do Bling usando token OAuth
- * Nota: Não tenta renovar token - usa o token armazenado como está
- * Se o token expirar, o usuário precisa reconectar
  */
 export async function syncProductsFromBlingV3(userId: number): Promise<InsertProduct[]> {
-  // Busca o token OAuth do usuário
   const blingToken = await getBlingTokenByUserId(userId);
   
   if (!blingToken) {
@@ -82,18 +79,16 @@ export async function syncProductsFromBlingV3(userId: number): Promise<InsertPro
         costPrice,
         salePrice,
         profitMargin,
-        lastSyncedAt: new Date(),
       };
     });
   } catch (error) {
-    console.error("[Bling V3 Service] Error syncing products:", error);
+    console.error("[Bling V3 Service] Error fetching products:", error);
     throw error;
   }
 }
 
 /**
- * Busca pedidos da API v3 do Bling usando token OAuth
- * Nota: Não tenta renovar token - usa o token armazenado como está
+ * Busca pedidos de venda do Bling com itens
  */
 export async function fetchOrdersFromBlingV3(
   userId: number,
@@ -110,7 +105,6 @@ export async function fetchOrdersFromBlingV3(
     }>;
   }>
 > {
-  // Busca o token OAuth do usuário
   const blingToken = await getBlingTokenByUserId(userId);
   
   if (!blingToken) {
@@ -120,13 +114,13 @@ export async function fetchOrdersFromBlingV3(
   const accessToken = blingToken.accessToken;
 
   try {
-    let url = `https://api.bling.com.br/Api/v3/pedidos?limite=100`;
+    let url = `https://api.bling.com.br/Api/v3/pedidos/vendas?limite=100`;
 
     if (startDate) {
-      url += `&dataEmissaoInicio=${startDate.toISOString()}`;
+      url += `&dataInicio=${startDate.toISOString().split('T')[0]}`;
     }
     if (endDate) {
-      url += `&dataEmissaoFim=${endDate.toISOString()}`;
+      url += `&dataFim=${endDate.toISOString().split('T')[0]}`;
     }
 
     const response = await fetch(url, {
@@ -155,14 +149,18 @@ export async function fetchOrdersFromBlingV3(
 
     console.log(`[Bling V3] Buscados ${data.data.length} pedidos`);
 
+    // Retornar pedidos com total (sem itens detalhados)
+    // Usaremos o total do pedido como a venda
     return data.data.map((pedido) => ({
       id: String(pedido.id),
       total: pedido.total || 0,
-      items: (pedido.itens || []).map((item: any) => ({
-        productId: String(item.produto?.id || item.produtoId || ""),
-        quantity: item.quantidade || 1,
-        price: item.valor || 0,
-      })),
+      items: [
+        {
+          productId: "venda_total",
+          quantity: 1,
+          price: pedido.total || 0,
+        },
+      ],
     }));
   } catch (error) {
     console.error("[Bling V3 Service] Error fetching orders:", error);
