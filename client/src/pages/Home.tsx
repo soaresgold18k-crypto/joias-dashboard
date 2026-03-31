@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Loader2, Sparkles, TrendingUp, Zap, DollarSign, Target, Link as LinkIcon } from "lucide-react";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
 
@@ -46,19 +46,12 @@ function BlingAuthorizationCard() {
           </p>
         </div>
         {isAuthorized ? (
-          <Button
-            onClick={() => disconnectBling()}
-            variant="outline"
-            className="border-red-500/30 text-red-500 hover:bg-red-500/10"
-          >
+          <Button onClick={() => disconnectBling()} variant="outline" className="border-red-500/30 text-red-500 hover:bg-red-500/10">
             <LinkIcon className="w-4 h-4 mr-2" />
             Desconectar Bling
           </Button>
         ) : (
-          <Button
-            onClick={handleBlingAuthorization}
-            className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold"
-          >
+          <Button onClick={handleBlingAuthorization} className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold">
             <LinkIcon className="w-4 h-4 mr-2" />
             Conectar Bling
           </Button>
@@ -68,13 +61,33 @@ function BlingAuthorizationCard() {
   );
 }
 
+const getPeriods = () => {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfWeek = new Date(today);
+  startOfWeek.setDate(today.getDate() - today.getDay());
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
+  return {
+    hoje:       { startDate: today.getTime(),            endDate: now.getTime(),            label: "Hoje" },
+    semana:     { startDate: startOfWeek.getTime(),      endDate: now.getTime(),            label: "Esta Semana" },
+    mes:        { startDate: startOfMonth.getTime(),     endDate: now.getTime(),            label: "Este Mês" },
+    mesPassado: { startDate: startOfLastMonth.getTime(), endDate: endOfLastMonth.getTime(), label: "Mês Passado" },
+  };
+};
+
 export default function Home() {
   const { user, loading, isAuthenticated, logout } = useAuth();
   const [, navigate] = useLocation();
-  
+  const utils = trpc.useUtils();
+  const initialSyncDone = useRef(false);
+
+  const periods = getPeriods();
+  const [activePeriod, setActivePeriod] = useState("mes");
   const [dateRange, setDateRange] = useState({
-    startDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime(),
-    endDate: new Date().getTime(),
+    startDate: periods.mes.startDate,
+    endDate: periods.mes.endDate,
   });
 
   const queryParams = useMemo(() => ({
@@ -82,102 +95,72 @@ export default function Home() {
     endDate: dateRange.endDate,
   }), [dateRange.startDate, dateRange.endDate]);
 
-  const { data: summary, isLoading: summaryLoading } = trpc.dashboard.summary.useQuery(
-    queryParams,
-    { enabled: isAuthenticated }
-  );
-
-  const { data: facebookMetrics, isLoading: facebookLoading } = trpc.facebook.metrics.useQuery(
-    queryParams,
-    { enabled: isAuthenticated }
-  );
+  const { data: summary, isLoading: summaryLoading } = trpc.dashboard.summary.useQuery(queryParams, { enabled: isAuthenticated });
+  const { data: facebookMetrics, isLoading: facebookLoading } = trpc.facebook.metrics.useQuery(queryParams, { enabled: isAuthenticated });
+  const { data: dailySpends } = trpc.facebook.dailySpends.useQuery(queryParams, { enabled: isAuthenticated });
 
   const { mutate: syncProducts, isPending: syncPending } = trpc.products.sync.useMutation({
     onSuccess: (result) => {
-      if (result.success) {
-        alert(`✅ ${result.message}`);
-      } else {
-        alert(`❌ ${result.message}`);
-      }
+      result.success ? alert(`✅ ${result.message}`) : alert(`❌ ${result.message}`);
     },
-    onError: (error) => {
-      alert(`❌ Erro ao sincronizar: ${error.message}`);
-    },
+    onError: (error) => alert(`❌ Erro ao sincronizar: ${error.message}`),
   });
 
   const { mutate: syncFacebookSpends, isPending: facebookSyncPending } = trpc.facebook.syncSpends.useMutation({
     onSuccess: (result) => {
       if (result.success) {
-        console.log(`✅ ${result.message}`);
-        // Recarregar página silenciosamente
-        setTimeout(() => window.location.reload(), 1000);
+        utils.facebook.metrics.invalidate();
+        utils.facebook.dailySpends.invalidate();
       } else {
         console.error(`❌ ${result.message}`);
       }
     },
-    onError: (error) => {
-      console.error(`❌ Erro ao sincronizar gastos: ${error.message}`);
-    },
+    onError: (error) => console.error(`❌ Erro ao sincronizar gastos: ${error.message}`),
   });
 
   const { mutate: syncSales, isPending: salesSyncPending } = trpc.products.syncSales.useMutation({
     onSuccess: (result) => {
       if (result.success) {
-        console.log(`✅ ${result.message}`);
+        utils.dashboard.summary.invalidate();
       } else {
         console.error(`❌ ${result.message}`);
       }
     },
-    onError: (error) => {
-      console.error(`❌ Erro ao sincronizar vendas: ${error.message}`);
-    },
+    onError: (error) => console.error(`❌ Erro ao sincronizar vendas: ${error.message}`),
   });
 
-  // Sincronização automática de Facebook ao carregar
+  // Sincronização inicial — roda uma única vez
   useEffect(() => {
-    if (isAuthenticated && !facebookSyncPending) {
+    if (isAuthenticated && !initialSyncDone.current) {
+      initialSyncDone.current = true;
       syncFacebookSpends({ startDate: dateRange.startDate, endDate: dateRange.endDate });
-    }
-  }, [isAuthenticated]);
-
-  // Sincronização automática de Produtos ao carregar (DESABILITADA)
-  // useEffect(() => {
-  //   if (isAuthenticated && !syncPending) {
-  //     syncProducts();
-  //   }
-  // }, [isAuthenticated]);
-
-  // Sincronização automática de Vendas ao carregar
-  useEffect(() => {
-    if (isAuthenticated && !salesSyncPending) {
       syncSales({ startDate: dateRange.startDate, endDate: dateRange.endDate });
     }
   }, [isAuthenticated]);
 
-  // Atualizar dados a cada 5 minutos
+  // Intervalo de 5 minutos com dependências corretas
+  const handleIntervalSync = useCallback(() => {
+    syncFacebookSpends({ startDate: dateRange.startDate, endDate: dateRange.endDate });
+    syncSales({ startDate: dateRange.startDate, endDate: dateRange.endDate });
+  }, [syncFacebookSpends, syncSales, dateRange]);
+
   useEffect(() => {
     if (!isAuthenticated) return;
-
-    const interval = setInterval(() => {
-      syncFacebookSpends({ startDate: dateRange.startDate, endDate: dateRange.endDate });
-      // syncProducts(); // DESABILITADA
-      syncSales({ startDate: dateRange.startDate, endDate: dateRange.endDate });
-    }, 5 * 60 * 1000); // 5 minutos
-
+    const interval = setInterval(handleIntervalSync, 5 * 60 * 1000);
     return () => clearInterval(interval);
-  }, [isAuthenticated, dateRange]);
+  }, [isAuthenticated, handleIntervalSync]);
 
-  const { data: dailySpends } = trpc.facebook.dailySpends.useQuery(
-    queryParams,
-    { enabled: isAuthenticated }
-  );
-
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat("pt-BR", {
-      style: "currency",
-      currency: "BRL",
-    }).format(value / 100);
+  // Trocar período e re-sincronizar imediatamente
+  const handlePeriodChange = (key: string) => {
+    const p = periods[key as keyof typeof periods];
+    setActivePeriod(key);
+    setDateRange({ startDate: p.startDate, endDate: p.endDate });
+    syncFacebookSpends({ startDate: p.startDate, endDate: p.endDate });
+    syncSales({ startDate: p.startDate, endDate: p.endDate });
   };
+
+  const formatCurrency = (value: number) =>
+    new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value / 100);
 
   if (loading) {
     return (
@@ -196,26 +179,16 @@ export default function Home() {
         <div className="max-w-md text-center space-y-8">
           <div className="space-y-4">
             <div className="flex justify-center">
-              <div className="relative">
-                <Sparkles className="w-16 h-16 text-accent animate-cinema-pulse" />
-              </div>
+              <Sparkles className="w-16 h-16 text-accent animate-cinema-pulse" />
             </div>
-            <h1 className="text-4xl font-bold text-foreground">
-              Dashboard de Lucro
-            </h1>
-            <p className="text-lg text-foreground/70">
-              Acompanhe seus lucros de joias em tempo real com integração ao Bling
-            </p>
+            <h1 className="text-4xl font-bold text-foreground">Dashboard de Lucro</h1>
+            <p className="text-lg text-foreground/70">Acompanhe seus lucros de joias em tempo real com integração ao Bling</p>
           </div>
-
-          <div className="space-y-4">
-            <a href={getLoginUrl()}>
-              <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-bold py-6 text-lg rounded-lg cinema-glow">
-                Entrar com Manus
-              </Button>
-            </a>
-          </div>
-
+          <a href={getLoginUrl()}>
+            <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-bold py-6 text-lg rounded-lg cinema-glow">
+              Entrar com Manus
+            </Button>
+          </a>
           <div className="grid grid-cols-1 gap-4 pt-8">
             <div className="cinema-card">
               <TrendingUp className="w-8 h-8 text-accent mb-2" />
@@ -235,7 +208,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
       <header className="border-b border-accent/20 bg-card/50 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -250,24 +222,44 @@ export default function Home() {
             <button onClick={() => navigate('/roi')} className="text-sm text-foreground/70 hover:text-accent transition-colors cursor-pointer">ROI</button>
             <button onClick={() => navigate('/bling')} className="text-sm text-foreground/70 hover:text-accent transition-colors cursor-pointer">Bling</button>
             <span className="text-sm text-foreground/70">{user?.name}</span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => logout()}
-              className="border-accent/30 text-foreground hover:bg-accent/10"
-            >
+            <Button variant="outline" size="sm" onClick={() => logout()} className="border-accent/30 text-foreground hover:bg-accent/10">
               Sair
             </Button>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="container mx-auto px-4 py-8 space-y-8">
-        {/* Bling Authorization Section */}
         <BlingAuthorizationCard />
 
-        {/* Sync Section */}
+        {/* Seletor de Período */}
+        <div className="cinema-card">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <h2 className="text-lg font-bold text-foreground mb-1">Período</h2>
+              <p className="text-xs text-foreground/50">
+                {facebookSyncPending || salesSyncPending ? "⏳ Sincronizando..." : "✅ Atualizado"}
+              </p>
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              {Object.entries(periods).map(([key, p]) => (
+                <button
+                  key={key}
+                  onClick={() => handlePeriodChange(key)}
+                  className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all border ${
+                    activePeriod === key
+                      ? "bg-accent text-accent-foreground border-accent"
+                      : "bg-transparent text-foreground/60 border-accent/20 hover:border-accent/50 hover:text-foreground"
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Sync */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="cinema-card">
             <div className="flex items-center justify-between">
@@ -275,22 +267,8 @@ export default function Home() {
                 <h2 className="text-xl font-bold text-foreground mb-1">Sincronizar Produtos</h2>
                 <p className="text-sm text-foreground/60">Atualize os dados do seu Bling</p>
               </div>
-              <Button
-                onClick={() => syncProducts()}
-                disabled={syncPending}
-                className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold"
-              >
-                {syncPending ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Sincronizando...
-                  </>
-                ) : (
-                  <>
-                    <Zap className="w-4 h-4 mr-2" />
-                    Sincronizar Agora
-                  </>
-                )}
+              <Button onClick={() => syncProducts()} disabled={syncPending} className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold">
+                {syncPending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sincronizando...</> : <><Zap className="w-4 h-4 mr-2" />Sincronizar Agora</>}
               </Button>
             </div>
           </div>
@@ -301,28 +279,14 @@ export default function Home() {
                 <h2 className="text-xl font-bold text-foreground mb-1">Sincronizar Facebook Ads</h2>
                 <p className="text-sm text-foreground/60">Atualize os gastos de campanhas</p>
               </div>
-              <Button
-                onClick={() => syncFacebookSpends({ startDate: dateRange.startDate, endDate: dateRange.endDate })}
-                disabled={facebookSyncPending}
-                className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold"
-              >
-                {facebookSyncPending ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Sincronizando...
-                  </>
-                ) : (
-                  <>
-                    <Zap className="w-4 h-4 mr-2" />
-                    Sincronizar Agora
-                  </>
-                )}
+              <Button onClick={() => syncFacebookSpends({ startDate: dateRange.startDate, endDate: dateRange.endDate })} disabled={facebookSyncPending} className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold">
+                {facebookSyncPending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sincronizando...</> : <><Zap className="w-4 h-4 mr-2" />Sincronizar Agora</>}
               </Button>
             </div>
           </div>
         </div>
 
-        {/* Metrics Cards */}
+        {/* Cards de Métricas */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
           <Card className="cinema-card">
             <div className="space-y-2">
@@ -387,7 +351,7 @@ export default function Home() {
           </Card>
         </div>
 
-        {/* Daily Facebook Spends */}
+        {/* Gastos Diários Facebook */}
         {dailySpends && dailySpends.length > 0 && (
           <div className="cinema-card">
             <h2 className="text-xl font-bold text-foreground mb-4">Gastos Diários - Facebook Ads</h2>
@@ -421,7 +385,7 @@ export default function Home() {
           </div>
         )}
 
-        {/* Top Products */}
+        {/* Top Produtos */}
         {summary?.topProducts && summary.topProducts.length > 0 && (
           <div className="cinema-card">
             <h2 className="text-xl font-bold text-foreground mb-4">Top 5 Produtos Mais Lucrativos</h2>
