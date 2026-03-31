@@ -403,6 +403,7 @@ export default function Home() {
                     <th className="text-right py-3 px-4 text-foreground/70">Pedidos</th>
                     <th className="text-left py-3 px-4 text-foreground/70">Valores Individuais</th>
                     <th className="text-right py-3 px-4 text-foreground/70">Total do Dia</th>
+                    <th className="text-right py-3 px-4 text-foreground/70">Ticket Médio</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -421,6 +422,9 @@ export default function Home() {
                       </td>
                       <td className="text-right py-3 px-4 text-accent font-bold">
                         {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(day.total)}
+                      </td>
+                      <td className="text-right py-3 px-4 text-foreground/70">
+                        {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(day.total / day.count)}
                       </td>
                     </tr>
                   ))}
