@@ -4,6 +4,7 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { SyncProvider } from "./contexts/SyncContext";
 import Home from "./pages/Home";
 import Products from "./pages/Products";
 import Instagram from "./pages/Instagram";
@@ -42,10 +43,12 @@ function App() {
         defaultTheme="dark"
         // switchable
       >
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
+        <SyncProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Router />
+          </TooltipProvider>
+        </SyncProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );

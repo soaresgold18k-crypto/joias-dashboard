@@ -122,6 +122,9 @@ export default function Home() {
     onSuccess: (result) => {
       if (result.success) {
         utils.dashboard.summary.invalidate();
+        utils.dashboard.summary.refetch();
+        utils.sales.dailySales.invalidate();
+        console.log('[Sync] Vendas sincronizadas com sucesso');
       } else {
         console.error(`❌ ${result.message}`);
       }

@@ -88,7 +88,7 @@ export async function syncProductsFromBlingV3(userId: number): Promise<InsertPro
 }
 
 /**
- * Busca pedidos de venda do Bling com itens
+ * Busca pedidos de venda do Bling com paginacao completa
  */
 export async function fetchOrdersFromBlingV3(
   userId: number,
@@ -114,44 +114,65 @@ export async function fetchOrdersFromBlingV3(
   const accessToken = blingToken.accessToken;
 
   try {
-    let url = `https://api.bling.com.br/Api/v3/pedidos/vendas?limite=100`;
+    let todosPedidos: any[] = [];
+    let pagina = 1;
+    let temMais = true;
 
-    if (startDate) {
-      url += `&dataInicio=${startDate.toISOString().split('T')[0]}`;
+    const dataInicio = startDate ? startDate.toISOString().split('T')[0] : undefined;
+    const dataFim = endDate ? endDate.toISOString().split('T')[0] : undefined;
+
+    // Loop de paginacao para buscar TODOS os pedidos
+    while (temMais) {
+      let url = `https://api.bling.com.br/Api/v3/pedidos/vendas?limite=100&pagina=${pagina}`;
+
+      if (dataInicio) {
+        url += `&dataInicio=${dataInicio}`;
+      }
+      if (dataFim) {
+        url += `&dataFim=${dataFim}`;
+      }
+
+      console.log(`[Bling V3] Buscando pagina ${pagina}...`);
+
+      const response = await fetch(url, {
+        headers: {
+          "Authorization": `Bearer ${accessToken}`,
+          "Accept": "application/json",
+        },
+      });
+
+      if (response.status === 401) {
+        console.error("[Bling V3] Token expirado ou inválido (401)");
+        throw new Error("Token do Bling expirou. Por favor, reconecte sua conta.");
+      }
+
+      if (!response.ok) {
+        const errorData = await response.text();
+        console.error("[Bling V3] API Error:", errorData);
+        throw new Error(`Bling API v3 Error: ${response.status} ${response.statusText}`);
+      }
+
+      const data = (await response.json()) as BlingV3Response<any>;
+      const pedidos = data.data || [];
+
+      if (pedidos.length === 0) {
+        temMais = false;
+        break;
+      }
+
+      todosPedidos = [...todosPedidos, ...pedidos];
+      temMais = pedidos.length === 100;
+      pagina++;
     }
-    if (endDate) {
-      url += `&dataFim=${endDate.toISOString().split('T')[0]}`;
-    }
 
-    const response = await fetch(url, {
-      headers: {
-        "Authorization": `Bearer ${accessToken}`,
-        "Accept": "application/json",
-      },
-    });
+    console.log(`[Bling V3] Total de ${todosPedidos.length} pedidos buscados com paginacao`);
 
-    if (response.status === 401) {
-      console.error("[Bling V3] Token expirado ou inválido (401)");
-      throw new Error("Token do Bling expirou. Por favor, reconecte sua conta.");
-    }
-
-    if (!response.ok) {
-      const errorData = await response.text();
-      console.error("[Bling V3] API Error:", errorData);
-      throw new Error(`Bling API v3 Error: ${response.status} ${response.statusText}`);
-    }
-
-    const data = (await response.json()) as BlingV3Response<any>;
-
-    if (!data.data || data.data.length === 0) {
+    if (todosPedidos.length === 0) {
       return [];
     }
 
-    console.log(`[Bling V3] Buscados ${data.data.length} pedidos`);
-
-    // Retornar pedidos com total (sem itens detalhados)
-    // Usaremos o total do pedido como a venda
-    return data.data.map((pedido: any) => ({
+    // Retornar pedidos com total
+    return todosPedidos.map((pedido: any) => ({
       id: String(pedido.id),
       total: pedido.total || 0,
       date: pedido.dataEmissao || pedido.data || new Date().toISOString().split('T')[0],
