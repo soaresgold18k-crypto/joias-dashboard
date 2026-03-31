@@ -21,12 +21,6 @@ interface Metrics {
 }
 
 export default function BlingDashboard() {
-  const [metrics, setMetrics] = useState<Metrics>({
-    totalOrders: 0,
-    totalValue: 0,
-    avgTicket: 0,
-    maxOrder: 0,
-  });
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [sortBy, setSortBy] = useState<'numero' | 'data' | 'cliente' | 'total'>('data');
@@ -69,19 +63,19 @@ export default function BlingDashboard() {
     });
   }, [dailySales]);
 
-  // Atualizar métricas
-  useEffect(() => {
+  // Calcular métricas com useMemo para evitar loop infinito
+  const metrics = useMemo(() => {
     const total = orders.length;
     const sum = orders.reduce((acc, order) => acc + (order.total || 0), 0);
     const avg = total > 0 ? sum / total : 0;
     const max = total > 0 ? Math.max(...orders.map(o => o.total || 0)) : 0;
 
-    setMetrics({
+    return {
       totalOrders: total,
       totalValue: sum,
       avgTicket: avg,
       maxOrder: max,
-    });
+    };
   }, [orders]);
 
   // Ordenar pedidos
