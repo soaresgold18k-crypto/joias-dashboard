@@ -277,17 +277,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="cinema-card">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-xl font-bold text-foreground mb-1">Sincronizar Facebook Ads</h2>
-                <p className="text-sm text-foreground/60">Atualize os gastos de campanhas</p>
-              </div>
-              <Button onClick={() => syncFacebookSpends({ startDate: dateRange.startDate, endDate: dateRange.endDate })} disabled={facebookSyncPending} className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold">
-                {facebookSyncPending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sincronizando...</> : <><Zap className="w-4 h-4 mr-2" />Sincronizar Agora</>}
-              </Button>
-            </div>
-          </div>
+
         </div>
 
         {/* Cards de Métricas */}
