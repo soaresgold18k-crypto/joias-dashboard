@@ -148,3 +148,8 @@
 ## BUG FIX: NotFoundError insertBefore
 - [x] Remover nested anchor tag no botão de login
 - [x] Usar Button asChild para evitar HTML inválido
+
+## BUG FIX: NotFoundError removeChild
+- [x] Corrigir chaves instáveis em listas (ROI.tsx) - usar day.date/spend.date em vez de índice
+- [x] Remover sincronização duplicada - consolidar em um único useEffect
+- [x] Adicionar dependências corretas ao useEffect (syncSales)

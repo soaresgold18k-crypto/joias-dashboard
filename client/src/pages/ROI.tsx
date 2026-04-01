@@ -36,7 +36,7 @@ export default function ROI() {
   const roas = facebookSpend > 0 ? (totalSales / facebookSpend).toFixed(2) : 0;
   const profit = totalSales - facebookSpend;
 
-  const { data: dailySalesData, isLoading: dailySalesLoading, error: dailySalesError } = trpc.sales.dailySales.useQuery(
+  const { data: dailySalesData, isLoading: dailySalesLoading, error: dailySalesError } = trpc.dashboard.dailySales.useQuery(
     queryParams,
     { enabled: isAuthenticated }
   );
@@ -61,16 +61,17 @@ export default function ROI() {
     
     return dailySalesData.map(sale => {
       const facebookSpend = dailyFacebookSpends?.find(spend => spend.date === sale.date)?.spend || 0;
-      const dayProfit = sale.totalSales - facebookSpend;
+      const dayProfit = sale.total - facebookSpend;
       const dayROI = facebookSpend > 0 ? ((dayProfit / facebookSpend) * 100) : 0;
       return {
         date: sale.date,
-        sales: sale.totalSales,
+        sales: sale.total,
         facebookSpend,
         roi: dayROI,
       };
     });
   }, [dailySalesData, dailyFacebookSpends]);
+
 
   const { mutate: syncSales, isPending: syncSalesPending } = trpc.products.syncSales.useMutation({
     onSuccess: () => {
@@ -81,14 +82,7 @@ export default function ROI() {
     },
   });
 
-  // Sincronização automática ao carregar
-  useEffect(() => {
-    if (isAuthenticated && !syncSalesPending) {
-      syncSales({ startDate: dateRange.startDate, endDate: dateRange.endDate });
-    }
-  }, [isAuthenticated]);
-
-  // Sincronização automática a cada 5 minutos
+  // Sincronização automática a cada 5 minutos (apenas na página ROI)
   useEffect(() => {
     if (!isAuthenticated) return;
 
@@ -97,7 +91,8 @@ export default function ROI() {
     }, 5 * 60 * 1000); // 5 minutos
 
     return () => clearInterval(interval);
-  }, [isAuthenticated, dateRange]);
+  }, [isAuthenticated, dateRange, syncSales]);
+
 
   const isLoading = summaryLoading || facebookLoading || dailySalesLoading || !dailyFacebookSpends;
 
@@ -329,11 +324,11 @@ export default function ROI() {
                     </td>
                   </tr>
                 ) : dailySales.length > 0 ? (
-                  dailySales.map((day: any, idx: number) => {
+                  dailySales.map((day: any) => {
                     const dayProfit = day.sales - day.facebookSpend;
                     const dayROI = day.facebookSpend > 0 ? ((dayProfit / day.facebookSpend) * 100).toFixed(1) : 0;
                     return (
-                      <tr key={idx} className="border-b border-border/50 hover:bg-background/50">
+                      <tr key={day.date} className="border-b border-border/50 hover:bg-background/50">
                         <td className="py-3 px-4 text-foreground">{day.date}</td>
                         <td className="text-right py-3 px-4 text-accent font-bold">R$ {(day.sales / 100).toFixed(2)}</td>
                         <td className="text-right py-3 px-4 text-orange-500">R$ {(day.facebookSpend / 100).toFixed(2)}</td>
@@ -377,10 +372,10 @@ export default function ROI() {
                   </tr>
                 ) : dailySalesData && dailySalesData.length > 0 ? (
                   dailySalesData.flatMap((day: any) => 
-                    day.orders && day.orders.length > 0 ? day.orders.map((order: any, idx: number) => (
-                      <tr key={`${day.date}-${idx}`} className="border-b border-border/50 hover:bg-background/50">
+                    day.orders && day.orders.length > 0 ? day.orders.map((order: any) => (
+                      <tr key={order.id || `${day.date}-${order.value}`} className="border-b border-border/50 hover:bg-background/50">
                         <td className="py-3 px-4 text-foreground">{day.date}</td>
-                        <td className="py-3 px-4 text-foreground/70">{order.blingOrderId || `Pedido ${idx + 1}`}</td>
+                        <td className="py-3 px-4 text-foreground/70">{order.id || order.blingOrderId || 'Pedido'}</td>
                         <td className="text-right py-3 px-4 text-accent font-bold">R$ {(order.salePrice / 100).toFixed(2)}</td>
                       </tr>
                     )) : []
@@ -427,8 +422,8 @@ export default function ROI() {
                     </td>
                   </tr>
                 ) : dailyFacebookSpends && dailyFacebookSpends.length > 0 ? (
-                  dailyFacebookSpends.map((spend: any, idx: number) => (
-                    <tr key={idx} className="border-b border-border/50 hover:bg-background/50">
+                  dailyFacebookSpends.map((spend: any) => (
+                    <tr key={spend.date} className="border-b border-border/50 hover:bg-background/50">
                       <td className="py-3 px-4 text-foreground">{spend.date}</td>
                       <td className="text-right py-3 px-4 text-orange-500 font-bold">R$ {(spend.spend / 100).toFixed(2)}</td>
                       <td className="text-right py-3 px-4 text-foreground/70">{spend.impressions?.toLocaleString('pt-BR') || '0'}</td>
