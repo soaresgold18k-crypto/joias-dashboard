@@ -144,3 +144,7 @@
 - [x] Integrar com scheduler automático (5 minutos para hoje, 30 minutos para histórico)
 - [ ] Testar sincronização contínua por 24 horas
 - [ ] Validar que os valores se atualizam conforme novos gastos chegam
+
+## BUG FIX: NotFoundError insertBefore
+- [x] Remover nested anchor tag no botão de login
+- [x] Usar Button asChild para evitar HTML inválido

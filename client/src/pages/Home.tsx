@@ -188,11 +188,11 @@ export default function Home() {
             <h1 className="text-4xl font-bold text-foreground">Dashboard de Lucro</h1>
             <p className="text-lg text-foreground/70">Acompanhe seus lucros de joias em tempo real com integração ao Bling</p>
           </div>
-          <a href={getLoginUrl()}>
-            <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-bold py-6 text-lg rounded-lg cinema-glow">
+          <Button asChild className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-bold py-6 text-lg rounded-lg cinema-glow">
+            <a href={getLoginUrl()}>
               Entrar com Manus
-            </Button>
-          </a>
+            </a>
+          </Button>
           <div className="grid grid-cols-1 gap-4 pt-8">
             <div className="cinema-card">
               <TrendingUp className="w-8 h-8 text-accent mb-2" />
