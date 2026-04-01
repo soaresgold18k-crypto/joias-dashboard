@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { TrendingUp, DollarSign, Target, BarChart3, Loader2 } from "lucide-react";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { trpc } from "@/lib/trpc";
 import { useState, useMemo, useEffect } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -60,10 +61,13 @@ export default function ROI() {
     
     return dailySalesData.map(sale => {
       const facebookSpend = dailyFacebookSpends?.find(spend => spend.date === sale.date)?.spend || 0;
+      const dayProfit = sale.totalSales - facebookSpend;
+      const dayROI = facebookSpend > 0 ? ((dayProfit / facebookSpend) * 100) : 0;
       return {
         date: sale.date,
         sales: sale.totalSales,
         facebookSpend,
+        roi: dayROI,
       };
     });
   }, [dailySalesData, dailyFacebookSpends]);
@@ -164,6 +168,53 @@ export default function ROI() {
             </div>
           </Card>
         </div>
+
+        {/* Gráfico de Vendas x ROI */}
+        <Card className="bg-card border-border p-6 mb-8">
+          <h3 className="text-xl font-bold text-foreground mb-6">Vendas Diárias x ROI</h3>
+          {isLoading || !dailySales || dailySales.length === 0 ? (
+            <div className="flex items-center justify-center h-80">
+              <Loader2 className="w-6 h-6 animate-spin text-accent" />
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height={400}>
+              <LineChart data={dailySales}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#333" />
+                <XAxis dataKey="date" stroke="#888" />
+                <YAxis yAxisId="left" stroke="#0ea5e9" />
+                <YAxis yAxisId="right" orientation="right" stroke="#10b981" />
+                <Tooltip 
+                  contentStyle={{ backgroundColor: "#1a1a1a", border: "1px solid #333" }}
+                  formatter={(value: any) => {
+                    if (typeof value === 'number') {
+                      return (value / 100).toFixed(2);
+                    }
+                    return value;
+                  }}
+                />
+                <Legend />
+                <Line 
+                  yAxisId="left"
+                  type="monotone" 
+                  dataKey="sales" 
+                  stroke="#0ea5e9" 
+                  name="Vendas (R$)" 
+                  strokeWidth={2}
+                  dot={{ fill: "#0ea5e9", r: 4 }}
+                />
+                <Line 
+                  yAxisId="right"
+                  type="monotone" 
+                  dataKey="roi" 
+                  stroke="#10b981" 
+                  name="ROI (%)" 
+                  strokeWidth={2}
+                  dot={{ fill: "#10b981", r: 4 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          )}
+        </Card>
 
         {/* Comparativo Detalhado */}
         <Card className="bg-card border-border p-6 mb-8">
