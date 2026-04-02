@@ -205,7 +205,7 @@ export default function ROI() {
                     <th className="text-right py-3 px-4 text-foreground/80">ROI</th>
                   </tr>
                 </thead>
-                <tbody key={isLoading ? 'loading' : 'loaded'}>
+                <tbody>
                   {isLoading ? (
                     <tr><td colSpan={5} className="text-center py-8"><Loader2 className="w-6 h-6 animate-spin mx-auto text-accent" /></td></tr>
                   ) : dailySales.length > 0 ? (
@@ -243,17 +243,17 @@ export default function ROI() {
                     <th className="text-right py-3 px-4 text-foreground/80">Valor</th>
                   </tr>
                 </thead>
-                <tbody key={isLoading ? 'loading' : 'loaded'}>
+                <tbody>
                   {isLoading ? (
                     <tr><td colSpan={3} className="text-center py-8"><Loader2 className="w-6 h-6 animate-spin mx-auto text-accent" /></td></tr>
                   ) : dailySalesData && dailySalesData.length > 0 ? (
                     dailySalesData.flatMap((day: any) =>
                       day.orders && day.orders.length > 0
-                        ? day.orders.map((order: any) => (
-                          <tr key={order.id || `${day.date}-${order.salePrice}`} className="border-b border-border/50 hover:bg-background/50">
+                        ? day.orders.map((order: any, idx: number) => (
+                          <tr key={`${day.date}-${order.blingOrderId || order.id || idx}`} className="border-b border-border/50 hover:bg-background/50">
                             <td className="py-3 px-4 text-foreground">{day.date}</td>
-                            <td className="py-3 px-4 text-foreground/70">{order.id || order.blingOrderId || 'Pedido'}</td>
-                            <td className="text-right py-3 px-4 text-accent font-bold">R$ {(order.salePrice / 100).toFixed(2)}</td>
+                            <td className="py-3 px-4 text-foreground/70">{order.blingOrderId || order.id || 'Pedido'}</td>
+                            <td className="text-right py-3 px-4 text-accent font-bold">R$ {((order.value || order.salePrice || 0) / 100).toFixed(2)}</td>
                           </tr>
                         ))
                         : []
@@ -289,7 +289,7 @@ export default function ROI() {
                     <th className="text-right py-3 px-4 text-foreground/80">CPM</th>
                   </tr>
                 </thead>
-                <tbody key={isLoading ? 'loading' : 'loaded'}>
+                <tbody>
                   {isLoading ? (
                     <tr><td colSpan={5} className="text-center py-8"><Loader2 className="w-6 h-6 animate-spin mx-auto text-accent" /></td></tr>
                   ) : dailyFacebookSpends && dailyFacebookSpends.length > 0 ? (
