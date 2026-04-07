@@ -339,9 +339,9 @@ export default function BlingDashboard() {
                   </td>
                 </tr>
               ) : (
-                sortedOrders.map((order, index) => (
+                sortedOrders.map((order) => (
                   <tr
-                    key={index}
+                    key={`${order.numero}-${order.dataEmissao}`}
                     className="border-b border-accent/10 hover:bg-accent/5 transition-colors"
                   >
                     <td className="px-6 py-4 text-sm text-foreground">{order.numero}</td>

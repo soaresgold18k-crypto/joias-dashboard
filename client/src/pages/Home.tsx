@@ -370,10 +370,10 @@ export default function Home() {
                   </tr>
                 </thead>
                 <tbody>
-                  {dailySpends.map((spend, index) => {
+                  {dailySpends.map((spend) => {
                     const cpm = spend.impressions > 0 ? (spend.spend / spend.impressions) * 1000 : 0;
                     return (
-                      <tr key={index} className="border-b border-accent/10 hover:bg-accent/5 transition-colors">
+                      <tr key={spend.date} className="border-b border-accent/10 hover:bg-accent/5 transition-colors">
                         <td className="py-3 px-4 text-foreground">{spend.date}</td>
                         <td className="text-right py-3 px-4 text-accent font-bold">{formatCurrency(spend.spend)}</td>
                         <td className="text-right py-3 px-4 text-foreground/70">{spend.impressions.toLocaleString()}</td>
@@ -438,8 +438,8 @@ export default function Home() {
           <div className="cinema-card">
             <h2 className="text-xl font-bold text-foreground mb-4">Top 5 Produtos Mais Lucrativos</h2>
             <div className="space-y-3">
-              {summary.topProducts.map((product, index) => (
-                <div key={index} className="flex items-center justify-between p-3 bg-background/50 rounded-lg">
+              {summary.topProducts.map((product) => (
+                <div key={product.name} className="flex items-center justify-between p-3 bg-background/50 rounded-lg">
                   <div className="flex-1">
                     <p className="font-bold text-foreground">{product.name}</p>
                     <p className="text-sm text-foreground/60">Lucro: {formatCurrency(product.profit)}</p>

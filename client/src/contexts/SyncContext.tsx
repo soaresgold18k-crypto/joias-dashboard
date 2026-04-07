@@ -20,7 +20,7 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
   const { mutate: syncSales } = trpc.products.syncSales.useMutation({
     onSuccess: () => {
       utils.dashboard.summary.invalidate();
-      utils.sales.dailySales.invalidate();
+      utils.dashboard.dailySales.invalidate();
     },
   });
 
