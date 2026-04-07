@@ -213,7 +213,7 @@ export default function ROI() {
                     const dayProfit = day.sales - day.facebookSpend;
                     const dayROI = day.facebookSpend > 0 ? ((dayProfit / day.facebookSpend) * 100).toFixed(1) : 0;
                     return (
-                      <tr key={day.date} className="border-b border-border/50 hover:bg-background/50">
+                      <tr key={`sales-${day.date}`} className="border-b border-border/50 hover:bg-background/50">
                         <td className="py-3 px-4 text-foreground">{day.date}</td>
                         <td className="text-right py-3 px-4 text-accent font-bold">R$ {(day.sales / 100).toFixed(2)}</td>
                         <td className="text-right py-3 px-4 text-orange-500">R$ {(day.facebookSpend / 100).toFixed(2)}</td>
@@ -294,7 +294,7 @@ export default function ROI() {
                     <tr><td colSpan={5} className="text-center py-8"><Loader2 className="w-6 h-6 animate-spin mx-auto text-accent" /></td></tr>
                   )}
                   {!isLoading && dailyFacebookSpends && dailyFacebookSpends.length > 0 && dailyFacebookSpends.map((spend: any) => (
-                    <tr key={spend.date} className="border-b border-border/50 hover:bg-background/50">
+                      <tr key={`facebook-${spend.date}`} className="border-b border-border/50 hover:bg-background/50">
                       <td className="py-3 px-4 text-foreground">{spend.date}</td>
                       <td className="text-right py-3 px-4 text-orange-500 font-bold">R$ {(spend.spend / 100).toFixed(2)}</td>
                       <td className="text-right py-3 px-4 text-foreground/70">{spend.impressions?.toLocaleString('pt-BR') || '0'}</td>

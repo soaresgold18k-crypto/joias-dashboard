@@ -395,7 +395,7 @@ export default function FacebookAds() {
                     const cpc = spend.clicks > 0 ? spend.spend / spend.clicks : 0;
                     const ctr = spend.impressions > 0 ? (spend.clicks / spend.impressions) * 100 : 0;
                     return (
-                      <tr key={spend.date} className="border-b border-accent/10 hover:bg-accent/5 transition-colors">
+                      <tr key={`facebook-${spend.date}`} className="border-b border-accent/10 hover:bg-accent/5 transition-colors">
                         <td className="py-3 px-4 text-foreground">{spend.date}</td>
                         <td className="text-right py-3 px-4 text-accent font-bold">{formatCurrency(spend.spend)}</td>
                         <td className="text-right py-3 px-4 text-foreground/70">{spend.impressions.toLocaleString()}</td>
