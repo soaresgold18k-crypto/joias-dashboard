@@ -153,3 +153,16 @@
 - [x] Corrigir chaves instáveis em listas (ROI.tsx) - usar day.date/spend.date em vez de índice
 - [x] Remover sincronização duplicada - consolidar em um único useEffect
 - [x] Adicionar dependências corretas ao useEffect (syncSales)
+
+## BUG: Vendas Bling não aparecem na aba ROI
+- [ ] Investigar por que vendas do Bling não são sincronizadas
+- [ ] Verificar se o token do Bling está válido
+- [ ] Verificar se os dados estão sendo salvos no banco de dados
+- [ ] Testar sincronização manual
+
+
+## CRITICAL BUG: insertBefore Error Persists in Production
+- [ ] Fix NotFoundError: insertBefore in production build
+- [ ] Rebuild and redeploy to fix minified code issues
+- [ ] Remove all conditional rendering in tables (use separate components)
+- [ ] Ensure all table rows have stable, unique keys
