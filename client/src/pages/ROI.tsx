@@ -206,23 +206,23 @@ export default function ROI() {
                   </tr>
                 </thead>
                 <tbody>
-                  {isLoading ? (
+                  {isLoading && (
                     <tr><td colSpan={5} className="text-center py-8"><Loader2 className="w-6 h-6 animate-spin mx-auto text-accent" /></td></tr>
-                  ) : dailySales.length > 0 ? (
-                    dailySales.map((day: any) => {
-                      const dayProfit = day.sales - day.facebookSpend;
-                      const dayROI = day.facebookSpend > 0 ? ((dayProfit / day.facebookSpend) * 100).toFixed(1) : 0;
-                      return (
-                        <tr key={day.date} className="border-b border-border/50 hover:bg-background/50">
-                          <td className="py-3 px-4 text-foreground">{day.date}</td>
-                          <td className="text-right py-3 px-4 text-accent font-bold">R$ {(day.sales / 100).toFixed(2)}</td>
-                          <td className="text-right py-3 px-4 text-orange-500">R$ {(day.facebookSpend / 100).toFixed(2)}</td>
-                          <td className="text-right py-3 px-4 text-green-500 font-bold">R$ {(dayProfit / 100).toFixed(2)}</td>
-                          <td className="text-right py-3 px-4 text-blue-500 font-bold">{dayROI}%</td>
-                        </tr>
-                      );
-                    })
-                  ) : (
+                  )}
+                  {!isLoading && dailySales.length > 0 && dailySales.map((day: any) => {
+                    const dayProfit = day.sales - day.facebookSpend;
+                    const dayROI = day.facebookSpend > 0 ? ((dayProfit / day.facebookSpend) * 100).toFixed(1) : 0;
+                    return (
+                      <tr key={day.date} className="border-b border-border/50 hover:bg-background/50">
+                        <td className="py-3 px-4 text-foreground">{day.date}</td>
+                        <td className="text-right py-3 px-4 text-accent font-bold">R$ {(day.sales / 100).toFixed(2)}</td>
+                        <td className="text-right py-3 px-4 text-orange-500">R$ {(day.facebookSpend / 100).toFixed(2)}</td>
+                        <td className="text-right py-3 px-4 text-green-500 font-bold">R$ {(dayProfit / 100).toFixed(2)}</td>
+                        <td className="text-right py-3 px-4 text-blue-500 font-bold">{dayROI}%</td>
+                      </tr>
+                    );
+                  })}
+                  {!isLoading && dailySales.length === 0 && (
                     <tr><td colSpan={5} className="text-center py-8 text-foreground/60">Nenhuma venda encontrada</td></tr>
                   )}
                 </tbody>
@@ -244,21 +244,21 @@ export default function ROI() {
                   </tr>
                 </thead>
                 <tbody>
-                  {isLoading ? (
+                  {isLoading && (
                     <tr><td colSpan={3} className="text-center py-8"><Loader2 className="w-6 h-6 animate-spin mx-auto text-accent" /></td></tr>
-                  ) : dailySalesData && dailySalesData.length > 0 ? (
-                    dailySalesData.flatMap((day: any) =>
-                      day.orders && day.orders.length > 0
-                        ? day.orders.map((order: any, idx: number) => (
+                  )}
+                  {!isLoading && dailySalesData && dailySalesData.length > 0 && dailySalesData.flatMap((day: any) =>
+                    day.orders && day.orders.length > 0
+                      ? day.orders.map((order: any, idx: number) => (
                           <tr key={`${day.date}-${order.blingOrderId || order.id || idx}`} className="border-b border-border/50 hover:bg-background/50">
                             <td className="py-3 px-4 text-foreground">{day.date}</td>
                             <td className="py-3 px-4 text-foreground/70">{order.blingOrderId || order.id || 'Pedido'}</td>
                             <td className="text-right py-3 px-4 text-accent font-bold">R$ {((order.value || order.salePrice || 0) / 100).toFixed(2)}</td>
                           </tr>
                         ))
-                        : []
-                    )
-                  ) : (
+                      : []
+                  )}
+                  {!isLoading && (!dailySalesData || dailySalesData.length === 0) && (
                     <tr><td colSpan={3} className="text-center py-8 text-foreground/60">Nenhuma venda encontrada</td></tr>
                   )}
                 </tbody>
@@ -290,19 +290,19 @@ export default function ROI() {
                   </tr>
                 </thead>
                 <tbody>
-                  {isLoading ? (
+                  {isLoading && (
                     <tr><td colSpan={5} className="text-center py-8"><Loader2 className="w-6 h-6 animate-spin mx-auto text-accent" /></td></tr>
-                  ) : dailyFacebookSpends && dailyFacebookSpends.length > 0 ? (
-                    dailyFacebookSpends.map((spend: any) => (
-                      <tr key={spend.date} className="border-b border-border/50 hover:bg-background/50">
-                        <td className="py-3 px-4 text-foreground">{spend.date}</td>
-                        <td className="text-right py-3 px-4 text-orange-500 font-bold">R$ {(spend.spend / 100).toFixed(2)}</td>
-                        <td className="text-right py-3 px-4 text-foreground/70">{spend.impressions?.toLocaleString('pt-BR') || '0'}</td>
-                        <td className="text-right py-3 px-4 text-foreground/70">{spend.clicks?.toLocaleString('pt-BR') || '0'}</td>
-                        <td className="text-right py-3 px-4 text-foreground/70">R$ {(spend.cpm / 100).toFixed(2)}</td>
-                      </tr>
-                    ))
-                  ) : (
+                  )}
+                  {!isLoading && dailyFacebookSpends && dailyFacebookSpends.length > 0 && dailyFacebookSpends.map((spend: any) => (
+                    <tr key={spend.date} className="border-b border-border/50 hover:bg-background/50">
+                      <td className="py-3 px-4 text-foreground">{spend.date}</td>
+                      <td className="text-right py-3 px-4 text-orange-500 font-bold">R$ {(spend.spend / 100).toFixed(2)}</td>
+                      <td className="text-right py-3 px-4 text-foreground/70">{spend.impressions?.toLocaleString('pt-BR') || '0'}</td>
+                      <td className="text-right py-3 px-4 text-foreground/70">{spend.clicks?.toLocaleString('pt-BR') || '0'}</td>
+                      <td className="text-right py-3 px-4 text-foreground/70">R$ {(spend.cpm / 100).toFixed(2)}</td>
+                    </tr>
+                  ))}
+                  {!isLoading && (!dailyFacebookSpends || dailyFacebookSpends.length === 0) && (
                     <tr><td colSpan={5} className="text-center py-8 text-foreground/60">Nenhum gasto encontrado</td></tr>
                   )}
                 </tbody>
