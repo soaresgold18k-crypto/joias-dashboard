@@ -2004,7 +2004,7 @@ var appRouter = router({
           for (const spend of dailySpends) {
             await upsertFacebookSpend({
               date: spend.date,
-              spend: Math.round(spend.spend),
+              spend: Math.round(spend.spend * 100),
               impressions: spend.impressions,
               clicks: spend.clicks,
               conversions: spend.conversions
