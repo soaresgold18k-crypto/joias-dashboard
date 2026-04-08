@@ -478,7 +478,7 @@ export const appRouter = router({
             for (const spend of dailySpends) {
               await upsertFacebookSpend({
                 date: spend.date,
-                spend: Math.round(spend.spend * 100),
+                spend: Math.round(spend.spend),
                 impressions: spend.impressions,
                 clicks: spend.clicks,
                 conversions: spend.conversions,
