@@ -170,3 +170,8 @@
 ## BUG: Duplicate Facebook Keys
 - [ ] Fix duplicate key `facebook-2026-04-02` - add index to make unique
 - [ ] Token Bling expirado - user needs to reconnect
+
+## BUG: Rate Limit 429 Too Many Requests
+- [ ] Add rate limiter to prevent multiple simultaneous sync requests
+- [ ] Disable sync button during sync operation
+- [ ] Show cooldown timer on sync button

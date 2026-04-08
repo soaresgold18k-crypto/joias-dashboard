@@ -100,6 +100,21 @@ export default function Home() {
   const { data: dailySpends } = trpc.facebook.dailySpends.useQuery(queryParams, { enabled: isAuthenticated });
   const { data: dailySales } = trpc.dashboard.dailySales.useQuery(queryParams, { enabled: isAuthenticated });
 
+  // Cooldown para evitar rate limiting
+  const lastSyncRef = useRef<number>(0);
+  const SYNC_COOLDOWN_MS = 30000; // 30 segundos
+
+  const canSync = useCallback(() => {
+    const now = Date.now();
+    if (now - lastSyncRef.current < SYNC_COOLDOWN_MS) {
+      const remaining = Math.ceil((SYNC_COOLDOWN_MS - (now - lastSyncRef.current)) / 1000);
+      alert(`⏳ Aguarde ${remaining}s antes de sincronizar novamente`);
+      return false;
+    }
+    lastSyncRef.current = now;
+    return true;
+  }, []);
+
   const { mutate: syncProducts, isPending: syncPending } = trpc.products.sync.useMutation({
     onSuccess: (result) => {
       result.success ? alert(`✅ ${result.message}`) : alert(`❌ ${result.message}`);
@@ -270,7 +285,7 @@ export default function Home() {
                 <h2 className="text-xl font-bold text-foreground mb-1">Sincronizar Produtos</h2>
                 <p className="text-sm text-foreground/60">Atualize os dados do seu Bling</p>
               </div>
-              <Button onClick={() => syncProducts()} disabled={syncPending} className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold">
+              <Button onClick={() => canSync() && syncProducts()} disabled={syncPending} className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold">
                 {syncPending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sincronizando...</> : <><Zap className="w-4 h-4 mr-2" />Sincronizar Agora</>}
               </Button>
             </div>
@@ -282,7 +297,7 @@ export default function Home() {
                 <h2 className="text-xl font-bold text-foreground mb-1">Sincronizar Facebook Ads</h2>
                 <p className="text-sm text-foreground/60">Atualize os gastos de campanhas</p>
               </div>
-              <Button onClick={() => syncFacebookSpends({ startDate: dateRange.startDate, endDate: dateRange.endDate })} disabled={facebookSyncPending} className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold">
+              <Button onClick={() => canSync() && syncFacebookSpends({ startDate: dateRange.startDate, endDate: dateRange.endDate })} disabled={facebookSyncPending} className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold">
                 {facebookSyncPending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sincronizando...</> : <><Zap className="w-4 h-4 mr-2" />Sincronizar Agora</>}
               </Button>
             </div>
