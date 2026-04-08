@@ -175,3 +175,8 @@
 - [ ] Add rate limiter to prevent multiple simultaneous sync requests
 - [ ] Disable sync button during sync operation
 - [ ] Show cooldown timer on sync button
+
+## BUG: Sales Values Too Small (Double Division)
+- [ ] Fix double division by 100 in ROI.tsx - values divided twice
+- [ ] Check if server returns values in cents or reais
+- [ ] Verify all sales display calculations

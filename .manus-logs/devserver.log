@@ -15041,3 +15041,1043 @@
 [2026-04-08T18:11:33.576Z] }
 [2026-04-08T18:11:33.576Z] ]
 [2026-04-08T18:11:46.808Z] 2:11:46 PM [vite] (client) hmr update /src/index.css
+[2026-04-08T18:11:47.028Z] [vite:css][postcss] @import must precede all other statements (besides @charset or empty @layer)
+[2026-04-08T18:11:47.029Z] 5467 |    initial-value: 0;
+[2026-04-08T18:11:47.029Z] 5468 |  }
+[2026-04-08T18:11:47.030Z] 5469 |  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+[2026-04-08T18:11:47.030Z] |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-04-08T18:11:47.030Z] 5470 |  :root {
+[2026-04-08T18:11:47.030Z] 5471 |    --primary: oklch(0.45 0.18 260);
+[2026-04-08T18:12:14.456Z] [ROI] Daily Facebook spends mapped: [
+[2026-04-08T18:12:14.457Z] {
+[2026-04-08T18:12:14.457Z] date: '2026-04-01',
+[2026-04-08T18:12:14.457Z] spend: 14095,
+[2026-04-08T18:12:14.458Z] impressions: 12966,
+[2026-04-08T18:12:14.458Z] clicks: 196,
+[2026-04-08T18:12:14.458Z] conversions: 0
+[2026-04-08T18:12:14.458Z] },
+[2026-04-08T18:12:14.459Z] {
+[2026-04-08T18:12:14.459Z] date: '2026-04-02',
+[2026-04-08T18:12:14.459Z] spend: 11871,
+[2026-04-08T18:12:14.459Z] impressions: 9539,
+[2026-04-08T18:12:14.460Z] clicks: 162,
+[2026-04-08T18:12:14.460Z] conversions: 0
+[2026-04-08T18:12:14.461Z] },
+[2026-04-08T18:12:14.462Z] {
+[2026-04-08T18:12:14.463Z] date: '2026-04-02',
+[2026-04-08T18:12:14.464Z] spend: 11871,
+[2026-04-08T18:12:14.464Z] impressions: 9539,
+[2026-04-08T18:12:14.465Z] clicks: 162,
+[2026-04-08T18:12:14.465Z] conversions: 0
+[2026-04-08T18:12:14.465Z] },
+[2026-04-08T18:12:14.465Z] {
+[2026-04-08T18:12:14.466Z] date: '2026-04-03',
+[2026-04-08T18:12:14.466Z] spend: 12847,
+[2026-04-08T18:12:14.466Z] impressions: 12308,
+[2026-04-08T18:12:14.466Z] clicks: 134,
+[2026-04-08T18:12:14.467Z] conversions: 0
+[2026-04-08T18:12:14.467Z] },
+[2026-04-08T18:12:14.467Z] {
+[2026-04-08T18:12:14.468Z] date: '2026-04-04',
+[2026-04-08T18:12:14.468Z] spend: 12931,
+[2026-04-08T18:12:14.468Z] impressions: 13240,
+[2026-04-08T18:12:14.468Z] clicks: 134,
+[2026-04-08T18:12:14.468Z] conversions: 0
+[2026-04-08T18:12:14.469Z] },
+[2026-04-08T18:12:14.469Z] {
+[2026-04-08T18:12:14.469Z] date: '2026-04-05',
+[2026-04-08T18:12:14.469Z] spend: 16282,
+[2026-04-08T18:12:14.470Z] impressions: 17682,
+[2026-04-08T18:12:14.470Z] clicks: 178,
+[2026-04-08T18:12:14.470Z] conversions: 0
+[2026-04-08T18:12:14.471Z] },
+[2026-04-08T18:12:14.471Z] {
+[2026-04-08T18:12:14.472Z] date: '2026-04-06',
+[2026-04-08T18:12:14.472Z] spend: 21970,
+[2026-04-08T18:12:14.472Z] impressions: 18002,
+[2026-04-08T18:12:14.473Z] clicks: 171,
+[2026-04-08T18:12:14.473Z] conversions: 0
+[2026-04-08T18:12:14.474Z] },
+[2026-04-08T18:12:14.474Z] {
+[2026-04-08T18:12:14.474Z] date: '2026-04-07',
+[2026-04-08T18:12:14.475Z] spend: 27430,
+[2026-04-08T18:12:14.475Z] impressions: 23446,
+[2026-04-08T18:12:14.476Z] clicks: 258,
+[2026-04-08T18:12:14.476Z] conversions: 0
+[2026-04-08T18:12:14.477Z] },
+[2026-04-08T18:12:14.477Z] {
+[2026-04-08T18:12:14.477Z] date: '2026-04-08',
+[2026-04-08T18:12:14.477Z] spend: 12592,
+[2026-04-08T18:12:14.478Z] impressions: 11722,
+[2026-04-08T18:12:14.478Z] clicks: 139,
+[2026-04-08T18:12:14.478Z] conversions: 0
+[2026-04-08T18:12:14.479Z] }
+[2026-04-08T18:12:14.479Z] ]
+[2026-04-08T18:12:14.479Z] [Bling V3] Buscando pagina 1...
+[2026-04-08T18:12:14.480Z] [Bling V3] Buscando pagina 1...
+[2026-04-08T18:12:14.678Z] [Facebook] Fetching TODAY's data (real-time)
+[2026-04-08T18:12:14.782Z] [Facebook] Fetching TODAY's data (real-time)
+[2026-04-08T18:12:14.937Z] [Facebook] Today API returned 1 entries
+[2026-04-08T18:12:14.938Z] [Facebook] Today's spend data: [
+[2026-04-08T18:12:14.938Z] {
+[2026-04-08T18:12:14.938Z] spend: '125.92',
+[2026-04-08T18:12:14.939Z] impressions: '11722',
+[2026-04-08T18:12:14.939Z] clicks: '139',
+[2026-04-08T18:12:14.939Z] date_start: '2026-04-08',
+[2026-04-08T18:12:14.939Z] date_stop: '2026-04-08'
+[2026-04-08T18:12:14.940Z] }
+[2026-04-08T18:12:14.940Z] ]
+[2026-04-08T18:12:14.940Z] [Facebook] Fetching historical data from 2026-04-01 to 2026-04-07
+[2026-04-08T18:12:15.044Z] [Facebook] Today API returned 1 entries
+[2026-04-08T18:12:15.045Z] [Facebook] Today's spend data: [
+[2026-04-08T18:12:15.046Z] {
+[2026-04-08T18:12:15.046Z] spend: '125.42',
+[2026-04-08T18:12:15.047Z] impressions: '11688',
+[2026-04-08T18:12:15.047Z] clicks: '139',
+[2026-04-08T18:12:15.047Z] date_start: '2026-04-08',
+[2026-04-08T18:12:15.047Z] date_stop: '2026-04-08'
+[2026-04-08T18:12:15.048Z] }
+[2026-04-08T18:12:15.048Z] ]
+[2026-04-08T18:12:15.048Z] [Facebook] Fetching historical data from 2026-04-01 to 2026-04-07
+[2026-04-08T18:12:15.194Z] [Facebook] Historical API returned 7 days
+[2026-04-08T18:12:15.195Z] [Facebook] Historical data - First day: 2026-04-01, Last day: 2026-04-07
+[2026-04-08T18:12:15.269Z] [Bling V3] Total de 17 pedidos buscados com paginacao
+[2026-04-08T18:12:15.315Z] [Bling V3] Total de 17 pedidos buscados com paginacao
+[2026-04-08T18:12:15.617Z] [Facebook] Historical API returned 7 days
+[2026-04-08T18:12:15.618Z] [Facebook] Historical data - First day: 2026-04-01, Last day: 2026-04-07
+[2026-04-08T18:12:15.725Z] [ROI] Daily Facebook spends mapped: [
+[2026-04-08T18:12:15.726Z] {
+[2026-04-08T18:12:15.727Z] date: '2026-04-01',
+[2026-04-08T18:12:15.727Z] spend: 14095,
+[2026-04-08T18:12:15.727Z] impressions: 12966,
+[2026-04-08T18:12:15.727Z] clicks: 196,
+[2026-04-08T18:12:15.728Z] conversions: 0
+[2026-04-08T18:12:15.728Z] },
+[2026-04-08T18:12:15.728Z] {
+[2026-04-08T18:12:15.728Z] date: '2026-04-02',
+[2026-04-08T18:12:15.729Z] spend: 11871,
+[2026-04-08T18:12:15.729Z] impressions: 9539,
+[2026-04-08T18:12:15.729Z] clicks: 162,
+[2026-04-08T18:12:15.729Z] conversions: 0
+[2026-04-08T18:12:15.730Z] },
+[2026-04-08T18:12:15.730Z] {
+[2026-04-08T18:12:15.730Z] date: '2026-04-02',
+[2026-04-08T18:12:15.731Z] spend: 11871,
+[2026-04-08T18:12:15.731Z] impressions: 9539,
+[2026-04-08T18:12:15.731Z] clicks: 162,
+[2026-04-08T18:12:15.731Z] conversions: 0
+[2026-04-08T18:12:15.732Z] },
+[2026-04-08T18:12:15.732Z] {
+[2026-04-08T18:12:15.732Z] date: '2026-04-03',
+[2026-04-08T18:12:15.732Z] spend: 12847,
+[2026-04-08T18:12:15.733Z] impressions: 12308,
+[2026-04-08T18:12:15.733Z] clicks: 134,
+[2026-04-08T18:12:15.733Z] conversions: 0
+[2026-04-08T18:12:15.733Z] },
+[2026-04-08T18:12:15.734Z] {
+[2026-04-08T18:12:15.734Z] date: '2026-04-04',
+[2026-04-08T18:12:15.734Z] spend: 12931,
+[2026-04-08T18:12:15.734Z] impressions: 13240,
+[2026-04-08T18:12:15.735Z] clicks: 134,
+[2026-04-08T18:12:15.735Z] conversions: 0
+[2026-04-08T18:12:15.735Z] },
+[2026-04-08T18:12:15.735Z] {
+[2026-04-08T18:12:15.736Z] date: '2026-04-05',
+[2026-04-08T18:12:15.736Z] spend: 16282,
+[2026-04-08T18:12:15.736Z] impressions: 17682,
+[2026-04-08T18:12:15.736Z] clicks: 178,
+[2026-04-08T18:12:15.737Z] conversions: 0
+[2026-04-08T18:12:15.737Z] },
+[2026-04-08T18:12:15.737Z] {
+[2026-04-08T18:12:15.737Z] date: '2026-04-06',
+[2026-04-08T18:12:15.738Z] spend: 21970,
+[2026-04-08T18:12:15.738Z] impressions: 18002,
+[2026-04-08T18:12:15.738Z] clicks: 171,
+[2026-04-08T18:12:15.739Z] conversions: 0
+[2026-04-08T18:12:15.739Z] },
+[2026-04-08T18:12:15.739Z] {
+[2026-04-08T18:12:15.740Z] date: '2026-04-07',
+[2026-04-08T18:12:15.740Z] spend: 27430,
+[2026-04-08T18:12:15.740Z] impressions: 23446,
+[2026-04-08T18:12:15.741Z] clicks: 258,
+[2026-04-08T18:12:15.741Z] conversions: 0
+[2026-04-08T18:12:15.742Z] },
+[2026-04-08T18:12:15.742Z] {
+[2026-04-08T18:12:15.742Z] date: '2026-04-08',
+[2026-04-08T18:12:15.743Z] spend: 12542,
+[2026-04-08T18:12:15.743Z] impressions: 11688,
+[2026-04-08T18:12:15.743Z] clicks: 139,
+[2026-04-08T18:12:15.743Z] conversions: 0
+[2026-04-08T18:12:15.744Z] }
+[2026-04-08T18:12:15.744Z] ]
+[2026-04-08T18:12:15.744Z] [ROI] Daily Facebook spends mapped: [
+[2026-04-08T18:12:15.744Z] {
+[2026-04-08T18:12:15.745Z] date: '2026-04-01',
+[2026-04-08T18:12:15.745Z] spend: 14095,
+[2026-04-08T18:12:15.745Z] impressions: 12966,
+[2026-04-08T18:12:15.745Z] clicks: 196,
+[2026-04-08T18:12:15.746Z] conversions: 0
+[2026-04-08T18:12:15.746Z] },
+[2026-04-08T18:12:15.746Z] {
+[2026-04-08T18:12:15.746Z] date: '2026-04-02',
+[2026-04-08T18:12:15.747Z] spend: 11871,
+[2026-04-08T18:12:15.747Z] impressions: 9539,
+[2026-04-08T18:12:15.747Z] clicks: 162,
+[2026-04-08T18:12:15.747Z] conversions: 0
+[2026-04-08T18:12:15.748Z] },
+[2026-04-08T18:12:15.748Z] {
+[2026-04-08T18:12:15.748Z] date: '2026-04-02',
+[2026-04-08T18:12:15.748Z] spend: 11871,
+[2026-04-08T18:12:15.749Z] impressions: 9539,
+[2026-04-08T18:12:15.749Z] clicks: 162,
+[2026-04-08T18:12:15.749Z] conversions: 0
+[2026-04-08T18:12:15.749Z] },
+[2026-04-08T18:12:15.750Z] {
+[2026-04-08T18:12:15.750Z] date: '2026-04-03',
+[2026-04-08T18:12:15.750Z] spend: 12847,
+[2026-04-08T18:12:15.750Z] impressions: 12308,
+[2026-04-08T18:12:15.751Z] clicks: 134,
+[2026-04-08T18:12:15.751Z] conversions: 0
+[2026-04-08T18:12:15.751Z] },
+[2026-04-08T18:12:15.751Z] {
+[2026-04-08T18:12:15.751Z] date: '2026-04-04',
+[2026-04-08T18:12:15.752Z] spend: 12931,
+[2026-04-08T18:12:15.752Z] impressions: 13240,
+[2026-04-08T18:12:15.752Z] clicks: 134,
+[2026-04-08T18:12:15.752Z] conversions: 0
+[2026-04-08T18:12:15.753Z] },
+[2026-04-08T18:12:15.753Z] {
+[2026-04-08T18:12:15.753Z] date: '2026-04-05',
+[2026-04-08T18:12:15.753Z] spend: 16282,
+[2026-04-08T18:12:15.754Z] impressions: 17682,
+[2026-04-08T18:12:15.754Z] clicks: 178,
+[2026-04-08T18:12:15.754Z] conversions: 0
+[2026-04-08T18:12:15.754Z] },
+[2026-04-08T18:12:15.755Z] {
+[2026-04-08T18:12:15.755Z] date: '2026-04-06',
+[2026-04-08T18:12:15.755Z] spend: 21970,
+[2026-04-08T18:12:15.755Z] impressions: 18002,
+[2026-04-08T18:12:15.756Z] clicks: 171,
+[2026-04-08T18:12:15.756Z] conversions: 0
+[2026-04-08T18:12:15.756Z] },
+[2026-04-08T18:12:15.756Z] {
+[2026-04-08T18:12:15.757Z] date: '2026-04-07',
+[2026-04-08T18:12:15.757Z] spend: 27430,
+[2026-04-08T18:12:15.757Z] impressions: 23446,
+[2026-04-08T18:12:15.757Z] clicks: 258,
+[2026-04-08T18:12:15.758Z] conversions: 0
+[2026-04-08T18:12:15.758Z] },
+[2026-04-08T18:12:15.758Z] {
+[2026-04-08T18:12:15.758Z] date: '2026-04-08',
+[2026-04-08T18:12:15.759Z] spend: 12542,
+[2026-04-08T18:12:15.759Z] impressions: 11688,
+[2026-04-08T18:12:15.759Z] clicks: 139,
+[2026-04-08T18:12:15.759Z] conversions: 0
+[2026-04-08T18:12:15.760Z] }
+[2026-04-08T18:12:15.760Z] ]
+[2026-04-08T18:13:08.551Z] [ROI] Daily Facebook spends mapped: [
+[2026-04-08T18:13:08.552Z] {
+[2026-04-08T18:13:08.552Z] date: '2026-04-01',
+[2026-04-08T18:13:08.553Z] spend: 14095,
+[2026-04-08T18:13:08.553Z] impressions: 12966,
+[2026-04-08T18:13:08.553Z] clicks: 196,
+[2026-04-08T18:13:08.553Z] conversions: 0
+[2026-04-08T18:13:08.554Z] },
+[2026-04-08T18:13:08.554Z] {
+[2026-04-08T18:13:08.554Z] date: '2026-04-02',
+[2026-04-08T18:13:08.554Z] spend: 11871,
+[2026-04-08T18:13:08.555Z] impressions: 9539,
+[2026-04-08T18:13:08.555Z] clicks: 162,
+[2026-04-08T18:13:08.555Z] conversions: 0
+[2026-04-08T18:13:08.555Z] },
+[2026-04-08T18:13:08.556Z] {
+[2026-04-08T18:13:08.556Z] date: '2026-04-02',
+[2026-04-08T18:13:08.556Z] spend: 11871,
+[2026-04-08T18:13:08.556Z] impressions: 9539,
+[2026-04-08T18:13:08.557Z] clicks: 162,
+[2026-04-08T18:13:08.557Z] conversions: 0
+[2026-04-08T18:13:08.557Z] },
+[2026-04-08T18:13:08.557Z] {
+[2026-04-08T18:13:08.558Z] date: '2026-04-03',
+[2026-04-08T18:13:08.558Z] spend: 12847,
+[2026-04-08T18:13:08.558Z] impressions: 12308,
+[2026-04-08T18:13:08.558Z] clicks: 134,
+[2026-04-08T18:13:08.559Z] conversions: 0
+[2026-04-08T18:13:08.559Z] },
+[2026-04-08T18:13:08.559Z] {
+[2026-04-08T18:13:08.559Z] date: '2026-04-04',
+[2026-04-08T18:13:08.560Z] spend: 12931,
+[2026-04-08T18:13:08.560Z] impressions: 13240,
+[2026-04-08T18:13:08.560Z] clicks: 134,
+[2026-04-08T18:13:08.560Z] conversions: 0
+[2026-04-08T18:13:08.560Z] },
+[2026-04-08T18:13:08.561Z] {
+[2026-04-08T18:13:08.561Z] date: '2026-04-05',
+[2026-04-08T18:13:08.561Z] spend: 16282,
+[2026-04-08T18:13:08.561Z] impressions: 17682,
+[2026-04-08T18:13:08.562Z] clicks: 178,
+[2026-04-08T18:13:08.562Z] conversions: 0
+[2026-04-08T18:13:08.562Z] },
+[2026-04-08T18:13:08.562Z] {
+[2026-04-08T18:13:08.563Z] date: '2026-04-06',
+[2026-04-08T18:13:08.563Z] spend: 21970,
+[2026-04-08T18:13:08.563Z] impressions: 18002,
+[2026-04-08T18:13:08.563Z] clicks: 171,
+[2026-04-08T18:13:08.564Z] conversions: 0
+[2026-04-08T18:13:08.564Z] },
+[2026-04-08T18:13:08.564Z] {
+[2026-04-08T18:13:08.564Z] date: '2026-04-07',
+[2026-04-08T18:13:08.565Z] spend: 27430,
+[2026-04-08T18:13:08.565Z] impressions: 23446,
+[2026-04-08T18:13:08.565Z] clicks: 258,
+[2026-04-08T18:13:08.565Z] conversions: 0
+[2026-04-08T18:13:08.566Z] },
+[2026-04-08T18:13:08.566Z] {
+[2026-04-08T18:13:08.566Z] date: '2026-04-08',
+[2026-04-08T18:13:08.566Z] spend: 12542,
+[2026-04-08T18:13:08.567Z] impressions: 11688,
+[2026-04-08T18:13:08.567Z] clicks: 139,
+[2026-04-08T18:13:08.567Z] conversions: 0
+[2026-04-08T18:13:08.567Z] }
+[2026-04-08T18:13:08.568Z] ]
+[2026-04-08T18:13:08.568Z] [Bling V3] Buscando pagina 1...
+[2026-04-08T18:13:08.568Z] [Bling V3] Buscando pagina 1...
+[2026-04-08T18:13:08.729Z] [Facebook] Fetching TODAY's data (real-time)
+[2026-04-08T18:13:08.927Z] [Facebook] Fetching TODAY's data (real-time)
+[2026-04-08T18:13:08.949Z] [Facebook] Today API returned 1 entries
+[2026-04-08T18:13:08.950Z] [Facebook] Today's spend data: [
+[2026-04-08T18:13:08.950Z] {
+[2026-04-08T18:13:08.951Z] spend: '125.92',
+[2026-04-08T18:13:08.951Z] impressions: '11722',
+[2026-04-08T18:13:08.951Z] clicks: '139',
+[2026-04-08T18:13:08.951Z] date_start: '2026-04-08',
+[2026-04-08T18:13:08.952Z] date_stop: '2026-04-08'
+[2026-04-08T18:13:08.952Z] }
+[2026-04-08T18:13:08.952Z] ]
+[2026-04-08T18:13:08.952Z] [Facebook] Fetching historical data from 2026-04-01 to 2026-04-07
+[2026-04-08T18:13:09.140Z] [Facebook] Today API returned 1 entries
+[2026-04-08T18:13:09.140Z] [Facebook] Today's spend data: [
+[2026-04-08T18:13:09.141Z] {
+[2026-04-08T18:13:09.141Z] spend: '125.92',
+[2026-04-08T18:13:09.141Z] impressions: '11722',
+[2026-04-08T18:13:09.142Z] clicks: '139',
+[2026-04-08T18:13:09.142Z] date_start: '2026-04-08',
+[2026-04-08T18:13:09.142Z] date_stop: '2026-04-08'
+[2026-04-08T18:13:09.142Z] }
+[2026-04-08T18:13:09.143Z] ]
+[2026-04-08T18:13:09.143Z] [Facebook] Fetching historical data from 2026-04-01 to 2026-04-07
+[2026-04-08T18:13:09.179Z] [Facebook] Historical API returned 7 days
+[2026-04-08T18:13:09.180Z] [Facebook] Historical data - First day: 2026-04-01, Last day: 2026-04-07
+[2026-04-08T18:13:09.301Z] [Bling V3] Total de 17 pedidos buscados com paginacao
+[2026-04-08T18:13:09.327Z] [Bling V3] Total de 17 pedidos buscados com paginacao
+[2026-04-08T18:13:09.350Z] [Facebook] Historical API returned 7 days
+[2026-04-08T18:13:09.351Z] [Facebook] Historical data - First day: 2026-04-01, Last day: 2026-04-07
+[2026-04-08T18:13:09.699Z] [ROI] Daily Facebook spends mapped: [
+[2026-04-08T18:13:09.700Z] {
+[2026-04-08T18:13:09.701Z] date: '2026-04-01',
+[2026-04-08T18:13:09.701Z] spend: 14095,
+[2026-04-08T18:13:09.701Z] impressions: 12966,
+[2026-04-08T18:13:09.702Z] clicks: 196,
+[2026-04-08T18:13:09.702Z] conversions: 0
+[2026-04-08T18:13:09.702Z] },
+[2026-04-08T18:13:09.702Z] {
+[2026-04-08T18:13:09.703Z] date: '2026-04-02',
+[2026-04-08T18:13:09.703Z] spend: 11871,
+[2026-04-08T18:13:09.703Z] impressions: 9539,
+[2026-04-08T18:13:09.703Z] clicks: 162,
+[2026-04-08T18:13:09.704Z] conversions: 0
+[2026-04-08T18:13:09.704Z] },
+[2026-04-08T18:13:09.704Z] {
+[2026-04-08T18:13:09.704Z] date: '2026-04-02',
+[2026-04-08T18:13:09.705Z] spend: 11871,
+[2026-04-08T18:13:09.705Z] impressions: 9539,
+[2026-04-08T18:13:09.705Z] clicks: 162,
+[2026-04-08T18:13:09.705Z] conversions: 0
+[2026-04-08T18:13:09.705Z] },
+[2026-04-08T18:13:09.706Z] {
+[2026-04-08T18:13:09.706Z] date: '2026-04-03',
+[2026-04-08T18:13:09.706Z] spend: 12847,
+[2026-04-08T18:13:09.706Z] impressions: 12308,
+[2026-04-08T18:13:09.707Z] clicks: 134,
+[2026-04-08T18:13:09.707Z] conversions: 0
+[2026-04-08T18:13:09.707Z] },
+[2026-04-08T18:13:09.707Z] {
+[2026-04-08T18:13:09.708Z] date: '2026-04-04',
+[2026-04-08T18:13:09.708Z] spend: 12931,
+[2026-04-08T18:13:09.708Z] impressions: 13240,
+[2026-04-08T18:13:09.708Z] clicks: 134,
+[2026-04-08T18:13:09.709Z] conversions: 0
+[2026-04-08T18:13:09.709Z] },
+[2026-04-08T18:13:09.709Z] {
+[2026-04-08T18:13:09.709Z] date: '2026-04-05',
+[2026-04-08T18:13:09.710Z] spend: 16282,
+[2026-04-08T18:13:09.710Z] impressions: 17682,
+[2026-04-08T18:13:09.710Z] clicks: 178,
+[2026-04-08T18:13:09.710Z] conversions: 0
+[2026-04-08T18:13:09.711Z] },
+[2026-04-08T18:13:09.711Z] {
+[2026-04-08T18:13:09.711Z] date: '2026-04-06',
+[2026-04-08T18:13:09.711Z] spend: 21970,
+[2026-04-08T18:13:09.712Z] impressions: 18002,
+[2026-04-08T18:13:09.712Z] clicks: 171,
+[2026-04-08T18:13:09.712Z] conversions: 0
+[2026-04-08T18:13:09.712Z] },
+[2026-04-08T18:13:09.713Z] {
+[2026-04-08T18:13:09.713Z] date: '2026-04-07',
+[2026-04-08T18:13:09.713Z] spend: 27430,
+[2026-04-08T18:13:09.714Z] impressions: 23446,
+[2026-04-08T18:13:09.714Z] clicks: 258,
+[2026-04-08T18:13:09.714Z] conversions: 0
+[2026-04-08T18:13:09.715Z] },
+[2026-04-08T18:13:09.715Z] {
+[2026-04-08T18:13:09.715Z] date: '2026-04-08',
+[2026-04-08T18:13:09.715Z] spend: 12592,
+[2026-04-08T18:13:09.716Z] impressions: 11722,
+[2026-04-08T18:13:09.716Z] clicks: 139,
+[2026-04-08T18:13:09.716Z] conversions: 0
+[2026-04-08T18:13:09.716Z] }
+[2026-04-08T18:13:09.717Z] ]
+[2026-04-08T18:13:09.717Z] [ROI] Daily Facebook spends mapped: [
+[2026-04-08T18:13:09.717Z] {
+[2026-04-08T18:13:09.717Z] date: '2026-04-01',
+[2026-04-08T18:13:09.718Z] spend: 14095,
+[2026-04-08T18:13:09.718Z] impressions: 12966,
+[2026-04-08T18:13:09.718Z] clicks: 196,
+[2026-04-08T18:13:09.718Z] conversions: 0
+[2026-04-08T18:13:09.719Z] },
+[2026-04-08T18:13:09.719Z] {
+[2026-04-08T18:13:09.719Z] date: '2026-04-02',
+[2026-04-08T18:13:09.719Z] spend: 11871,
+[2026-04-08T18:13:09.720Z] impressions: 9539,
+[2026-04-08T18:13:09.720Z] clicks: 162,
+[2026-04-08T18:13:09.720Z] conversions: 0
+[2026-04-08T18:13:09.720Z] },
+[2026-04-08T18:13:09.721Z] {
+[2026-04-08T18:13:09.721Z] date: '2026-04-02',
+[2026-04-08T18:13:09.721Z] spend: 11871,
+[2026-04-08T18:13:09.721Z] impressions: 9539,
+[2026-04-08T18:13:09.722Z] clicks: 162,
+[2026-04-08T18:13:09.722Z] conversions: 0
+[2026-04-08T18:13:09.722Z] },
+[2026-04-08T18:13:09.722Z] {
+[2026-04-08T18:13:09.723Z] date: '2026-04-03',
+[2026-04-08T18:13:09.723Z] spend: 12847,
+[2026-04-08T18:13:09.723Z] impressions: 12308,
+[2026-04-08T18:13:09.723Z] clicks: 134,
+[2026-04-08T18:13:09.724Z] conversions: 0
+[2026-04-08T18:13:09.724Z] },
+[2026-04-08T18:13:09.724Z] {
+[2026-04-08T18:13:09.724Z] date: '2026-04-04',
+[2026-04-08T18:13:09.724Z] spend: 12931,
+[2026-04-08T18:13:09.725Z] impressions: 13240,
+[2026-04-08T18:13:09.725Z] clicks: 134,
+[2026-04-08T18:13:09.725Z] conversions: 0
+[2026-04-08T18:13:09.725Z] },
+[2026-04-08T18:13:09.726Z] {
+[2026-04-08T18:13:09.726Z] date: '2026-04-05',
+[2026-04-08T18:13:09.726Z] spend: 16282,
+[2026-04-08T18:13:09.726Z] impressions: 17682,
+[2026-04-08T18:13:09.727Z] clicks: 178,
+[2026-04-08T18:13:09.727Z] conversions: 0
+[2026-04-08T18:13:09.727Z] },
+[2026-04-08T18:13:09.727Z] {
+[2026-04-08T18:13:09.728Z] date: '2026-04-06',
+[2026-04-08T18:13:09.728Z] spend: 21970,
+[2026-04-08T18:13:09.728Z] impressions: 18002,
+[2026-04-08T18:13:09.728Z] clicks: 171,
+[2026-04-08T18:13:09.729Z] conversions: 0
+[2026-04-08T18:13:09.729Z] },
+[2026-04-08T18:13:09.729Z] {
+[2026-04-08T18:13:09.729Z] date: '2026-04-07',
+[2026-04-08T18:13:09.730Z] spend: 27430,
+[2026-04-08T18:13:09.730Z] impressions: 23446,
+[2026-04-08T18:13:09.730Z] clicks: 258,
+[2026-04-08T18:13:09.730Z] conversions: 0
+[2026-04-08T18:13:09.731Z] },
+[2026-04-08T18:13:09.731Z] {
+[2026-04-08T18:13:09.731Z] date: '2026-04-08',
+[2026-04-08T18:13:09.731Z] spend: 12592,
+[2026-04-08T18:13:09.732Z] impressions: 11722,
+[2026-04-08T18:13:09.732Z] clicks: 139,
+[2026-04-08T18:13:09.732Z] conversions: 0
+[2026-04-08T18:13:09.732Z] }
+[2026-04-08T18:13:09.733Z] ]
+[2026-04-08T18:13:10.826Z] [ROI] Daily Facebook spends mapped: [
+[2026-04-08T18:13:10.827Z] {
+[2026-04-08T18:13:10.827Z] date: '2026-04-01',
+[2026-04-08T18:13:10.828Z] spend: 14095,
+[2026-04-08T18:13:10.828Z] impressions: 12966,
+[2026-04-08T18:13:10.828Z] clicks: 196,
+[2026-04-08T18:13:10.829Z] conversions: 0
+[2026-04-08T18:13:10.829Z] },
+[2026-04-08T18:13:10.829Z] {
+[2026-04-08T18:13:10.829Z] date: '2026-04-02',
+[2026-04-08T18:13:10.830Z] spend: 11871,
+[2026-04-08T18:13:10.830Z] impressions: 9539,
+[2026-04-08T18:13:10.830Z] clicks: 162,
+[2026-04-08T18:13:10.830Z] conversions: 0
+[2026-04-08T18:13:10.831Z] },
+[2026-04-08T18:13:10.831Z] {
+[2026-04-08T18:13:10.831Z] date: '2026-04-02',
+[2026-04-08T18:13:10.831Z] spend: 11871,
+[2026-04-08T18:13:10.832Z] impressions: 9539,
+[2026-04-08T18:13:10.832Z] clicks: 162,
+[2026-04-08T18:13:10.832Z] conversions: 0
+[2026-04-08T18:13:10.832Z] },
+[2026-04-08T18:13:10.833Z] {
+[2026-04-08T18:13:10.833Z] date: '2026-04-03',
+[2026-04-08T18:13:10.833Z] spend: 12847,
+[2026-04-08T18:13:10.833Z] impressions: 12308,
+[2026-04-08T18:13:10.834Z] clicks: 134,
+[2026-04-08T18:13:10.834Z] conversions: 0
+[2026-04-08T18:13:10.834Z] },
+[2026-04-08T18:13:10.834Z] {
+[2026-04-08T18:13:10.835Z] date: '2026-04-04',
+[2026-04-08T18:13:10.835Z] spend: 12931,
+[2026-04-08T18:13:10.835Z] impressions: 13240,
+[2026-04-08T18:13:10.835Z] clicks: 134,
+[2026-04-08T18:13:10.836Z] conversions: 0
+[2026-04-08T18:13:10.836Z] },
+[2026-04-08T18:13:10.836Z] {
+[2026-04-08T18:13:10.836Z] date: '2026-04-05',
+[2026-04-08T18:13:10.837Z] spend: 16282,
+[2026-04-08T18:13:10.837Z] impressions: 17682,
+[2026-04-08T18:13:10.837Z] clicks: 178,
+[2026-04-08T18:13:10.837Z] conversions: 0
+[2026-04-08T18:13:10.838Z] },
+[2026-04-08T18:13:10.838Z] {
+[2026-04-08T18:13:10.838Z] date: '2026-04-06',
+[2026-04-08T18:13:10.838Z] spend: 21970,
+[2026-04-08T18:13:10.839Z] impressions: 18002,
+[2026-04-08T18:13:10.839Z] clicks: 171,
+[2026-04-08T18:13:10.839Z] conversions: 0
+[2026-04-08T18:13:10.839Z] },
+[2026-04-08T18:13:10.840Z] {
+[2026-04-08T18:13:10.840Z] date: '2026-04-07',
+[2026-04-08T18:13:10.840Z] spend: 27430,
+[2026-04-08T18:13:10.840Z] impressions: 23446,
+[2026-04-08T18:13:10.841Z] clicks: 258,
+[2026-04-08T18:13:10.841Z] conversions: 0
+[2026-04-08T18:13:10.841Z] },
+[2026-04-08T18:13:10.841Z] {
+[2026-04-08T18:13:10.841Z] date: '2026-04-08',
+[2026-04-08T18:13:10.842Z] spend: 12592,
+[2026-04-08T18:13:10.842Z] impressions: 11722,
+[2026-04-08T18:13:10.842Z] clicks: 139,
+[2026-04-08T18:13:10.842Z] conversions: 0
+[2026-04-08T18:13:10.843Z] }
+[2026-04-08T18:13:10.843Z] ]
+[2026-04-08T18:14:02.719Z] 2:14:02 PM [vite] (client) hmr update /src/pages/ROI.tsx, /src/index.css
+[2026-04-08T18:14:02.969Z] [vite:css][postcss] @import must precede all other statements (besides @charset or empty @layer)
+[2026-04-08T18:14:02.970Z] 5467 |    initial-value: 0;
+[2026-04-08T18:14:02.970Z] 5468 |  }
+[2026-04-08T18:14:02.970Z] 5469 |  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+[2026-04-08T18:14:02.971Z] |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-04-08T18:14:02.971Z] 5470 |  :root {
+[2026-04-08T18:14:02.971Z] 5471 |    --primary: oklch(0.45 0.18 260);
+[2026-04-08T18:14:11.050Z] [Bling V3] Buscando pagina 1...
+[2026-04-08T18:14:11.051Z] [Bling V3] Buscando pagina 1...
+[2026-04-08T18:14:11.095Z] [ROI] Daily Facebook spends mapped: [
+[2026-04-08T18:14:11.097Z] {
+[2026-04-08T18:14:11.097Z] date: '2026-04-01',
+[2026-04-08T18:14:11.098Z] spend: 14095,
+[2026-04-08T18:14:11.098Z] impressions: 12966,
+[2026-04-08T18:14:11.099Z] clicks: 196,
+[2026-04-08T18:14:11.100Z] conversions: 0
+[2026-04-08T18:14:11.101Z] },
+[2026-04-08T18:14:11.101Z] {
+[2026-04-08T18:14:11.102Z] date: '2026-04-02',
+[2026-04-08T18:14:11.103Z] spend: 11871,
+[2026-04-08T18:14:11.104Z] impressions: 9539,
+[2026-04-08T18:14:11.104Z] clicks: 162,
+[2026-04-08T18:14:11.105Z] conversions: 0
+[2026-04-08T18:14:11.106Z] },
+[2026-04-08T18:14:11.106Z] {
+[2026-04-08T18:14:11.107Z] date: '2026-04-02',
+[2026-04-08T18:14:11.107Z] spend: 11871,
+[2026-04-08T18:14:11.108Z] impressions: 9539,
+[2026-04-08T18:14:11.109Z] clicks: 162,
+[2026-04-08T18:14:11.109Z] conversions: 0
+[2026-04-08T18:14:11.110Z] },
+[2026-04-08T18:14:11.111Z] {
+[2026-04-08T18:14:11.111Z] date: '2026-04-03',
+[2026-04-08T18:14:11.112Z] spend: 12847,
+[2026-04-08T18:14:11.112Z] impressions: 12308,
+[2026-04-08T18:14:11.113Z] clicks: 134,
+[2026-04-08T18:14:11.113Z] conversions: 0
+[2026-04-08T18:14:11.114Z] },
+[2026-04-08T18:14:11.114Z] {
+[2026-04-08T18:14:11.115Z] date: '2026-04-04',
+[2026-04-08T18:14:11.115Z] spend: 12931,
+[2026-04-08T18:14:11.120Z] impressions: 13240,
+[2026-04-08T18:14:11.120Z] clicks: 134,
+[2026-04-08T18:14:11.121Z] conversions: 0
+[2026-04-08T18:14:11.121Z] },
+[2026-04-08T18:14:11.122Z] {
+[2026-04-08T18:14:11.122Z] date: '2026-04-05',
+[2026-04-08T18:14:11.122Z] spend: 16282,
+[2026-04-08T18:14:11.123Z] impressions: 17682,
+[2026-04-08T18:14:11.123Z] clicks: 178,
+[2026-04-08T18:14:11.124Z] conversions: 0
+[2026-04-08T18:14:11.124Z] },
+[2026-04-08T18:14:11.125Z] {
+[2026-04-08T18:14:11.125Z] date: '2026-04-06',
+[2026-04-08T18:14:11.125Z] spend: 21970,
+[2026-04-08T18:14:11.126Z] impressions: 18002,
+[2026-04-08T18:14:11.126Z] clicks: 171,
+[2026-04-08T18:14:11.127Z] conversions: 0
+[2026-04-08T18:14:11.127Z] },
+[2026-04-08T18:14:11.128Z] {
+[2026-04-08T18:14:11.128Z] date: '2026-04-07',
+[2026-04-08T18:14:11.128Z] spend: 27430,
+[2026-04-08T18:14:11.129Z] impressions: 23446,
+[2026-04-08T18:14:11.129Z] clicks: 258,
+[2026-04-08T18:14:11.130Z] conversions: 0
+[2026-04-08T18:14:11.130Z] },
+[2026-04-08T18:14:11.131Z] {
+[2026-04-08T18:14:11.131Z] date: '2026-04-08',
+[2026-04-08T18:14:11.131Z] spend: 12592,
+[2026-04-08T18:14:11.132Z] impressions: 11722,
+[2026-04-08T18:14:11.137Z] clicks: 139,
+[2026-04-08T18:14:11.137Z] conversions: 0
+[2026-04-08T18:14:11.137Z] }
+[2026-04-08T18:14:11.138Z] ]
+[2026-04-08T18:14:11.213Z] [Facebook] Fetching TODAY's data (real-time)
+[2026-04-08T18:14:11.225Z] [Facebook] Fetching TODAY's data (real-time)
+[2026-04-08T18:14:11.470Z] [Facebook] Today API returned 1 entries
+[2026-04-08T18:14:11.472Z] [Facebook] Today's spend data: [
+[2026-04-08T18:14:11.472Z] {
+[2026-04-08T18:14:11.473Z] spend: '125.92',
+[2026-04-08T18:14:11.473Z] impressions: '11722',
+[2026-04-08T18:14:11.473Z] clicks: '139',
+[2026-04-08T18:14:11.473Z] date_start: '2026-04-08',
+[2026-04-08T18:14:11.474Z] date_stop: '2026-04-08'
+[2026-04-08T18:14:11.474Z] }
+[2026-04-08T18:14:11.474Z] ]
+[2026-04-08T18:14:11.474Z] [Facebook] Fetching historical data from 2026-04-01 to 2026-04-07
+[2026-04-08T18:14:11.644Z] [Facebook] Today API returned 1 entries
+[2026-04-08T18:14:11.645Z] [Facebook] Today's spend data: [
+[2026-04-08T18:14:11.646Z] {
+[2026-04-08T18:14:11.646Z] spend: '126.48',
+[2026-04-08T18:14:11.647Z] impressions: '11775',
+[2026-04-08T18:14:11.647Z] clicks: '139',
+[2026-04-08T18:14:11.647Z] date_start: '2026-04-08',
+[2026-04-08T18:14:11.648Z] date_stop: '2026-04-08'
+[2026-04-08T18:14:11.648Z] }
+[2026-04-08T18:14:11.648Z] ]
+[2026-04-08T18:14:11.649Z] [Facebook] Fetching historical data from 2026-04-01 to 2026-04-07
+[2026-04-08T18:14:11.850Z] [ROI] Daily Facebook spends mapped: [
+[2026-04-08T18:14:11.851Z] {
+[2026-04-08T18:14:11.851Z] date: '2026-04-01',
+[2026-04-08T18:14:11.851Z] spend: 14095,
+[2026-04-08T18:14:11.852Z] impressions: 12966,
+[2026-04-08T18:14:11.852Z] clicks: 196,
+[2026-04-08T18:14:11.852Z] conversions: 0
+[2026-04-08T18:14:11.852Z] },
+[2026-04-08T18:14:11.853Z] {
+[2026-04-08T18:14:11.853Z] date: '2026-04-02',
+[2026-04-08T18:14:11.853Z] spend: 11871,
+[2026-04-08T18:14:11.853Z] impressions: 9539,
+[2026-04-08T18:14:11.854Z] clicks: 162,
+[2026-04-08T18:14:11.854Z] conversions: 0
+[2026-04-08T18:14:11.854Z] },
+[2026-04-08T18:14:11.855Z] {
+[2026-04-08T18:14:11.855Z] date: '2026-04-02',
+[2026-04-08T18:14:11.855Z] spend: 11871,
+[2026-04-08T18:14:11.855Z] impressions: 9539,
+[2026-04-08T18:14:11.856Z] clicks: 162,
+[2026-04-08T18:14:11.856Z] conversions: 0
+[2026-04-08T18:14:11.856Z] },
+[2026-04-08T18:14:11.857Z] {
+[2026-04-08T18:14:11.857Z] date: '2026-04-03',
+[2026-04-08T18:14:11.857Z] spend: 12847,
+[2026-04-08T18:14:11.858Z] impressions: 12308,
+[2026-04-08T18:14:11.858Z] clicks: 134,
+[2026-04-08T18:14:11.859Z] conversions: 0
+[2026-04-08T18:14:11.859Z] },
+[2026-04-08T18:14:11.859Z] {
+[2026-04-08T18:14:11.859Z] date: '2026-04-04',
+[2026-04-08T18:14:11.860Z] spend: 12931,
+[2026-04-08T18:14:11.860Z] impressions: 13240,
+[2026-04-08T18:14:11.860Z] clicks: 134,
+[2026-04-08T18:14:11.861Z] conversions: 0
+[2026-04-08T18:14:11.861Z] },
+[2026-04-08T18:14:11.861Z] {
+[2026-04-08T18:14:11.861Z] date: '2026-04-05',
+[2026-04-08T18:14:11.862Z] spend: 16282,
+[2026-04-08T18:14:11.862Z] impressions: 17682,
+[2026-04-08T18:14:11.862Z] clicks: 178,
+[2026-04-08T18:14:11.862Z] conversions: 0
+[2026-04-08T18:14:11.862Z] },
+[2026-04-08T18:14:11.863Z] {
+[2026-04-08T18:14:11.863Z] date: '2026-04-06',
+[2026-04-08T18:14:11.863Z] spend: 21970,
+[2026-04-08T18:14:11.863Z] impressions: 18002,
+[2026-04-08T18:14:11.864Z] clicks: 171,
+[2026-04-08T18:14:11.864Z] conversions: 0
+[2026-04-08T18:14:11.864Z] },
+[2026-04-08T18:14:11.864Z] {
+[2026-04-08T18:14:11.865Z] date: '2026-04-07',
+[2026-04-08T18:14:11.865Z] spend: 27430,
+[2026-04-08T18:14:11.865Z] impressions: 23446,
+[2026-04-08T18:14:11.866Z] clicks: 258,
+[2026-04-08T18:14:11.866Z] conversions: 0
+[2026-04-08T18:14:11.866Z] },
+[2026-04-08T18:14:11.867Z] {
+[2026-04-08T18:14:11.867Z] date: '2026-04-08',
+[2026-04-08T18:14:11.867Z] spend: 12592,
+[2026-04-08T18:14:11.867Z] impressions: 11722,
+[2026-04-08T18:14:11.868Z] clicks: 139,
+[2026-04-08T18:14:11.868Z] conversions: 0
+[2026-04-08T18:14:11.868Z] }
+[2026-04-08T18:14:11.868Z] ]
+[2026-04-08T18:14:11.869Z] [Facebook] Historical API returned 7 days
+[2026-04-08T18:14:11.869Z] [Facebook] Historical data - First day: 2026-04-01, Last day: 2026-04-07
+[2026-04-08T18:14:11.869Z] [Bling V3] Buscando pagina 1...
+[2026-04-08T18:14:11.870Z] [Bling V3] Buscando pagina 1...
+[2026-04-08T18:14:12.009Z] [Bling V3] Total de 17 pedidos buscados com paginacao
+[2026-04-08T18:14:12.078Z] [Facebook] Fetching TODAY's data (real-time)
+[2026-04-08T18:14:12.107Z] [Facebook] Fetching TODAY's data (real-time)
+[2026-04-08T18:14:12.111Z] [Facebook] Historical API returned 7 days
+[2026-04-08T18:14:12.111Z] [Facebook] Historical data - First day: 2026-04-01, Last day: 2026-04-07
+[2026-04-08T18:14:12.210Z] [Bling V3] Total de 17 pedidos buscados com paginacao
+[2026-04-08T18:14:12.285Z] [Facebook] Today API returned 1 entries
+[2026-04-08T18:14:12.286Z] [Facebook] Today's spend data: [
+[2026-04-08T18:14:12.286Z] {
+[2026-04-08T18:14:12.286Z] spend: '125.92',
+[2026-04-08T18:14:12.287Z] impressions: '11722',
+[2026-04-08T18:14:12.287Z] clicks: '139',
+[2026-04-08T18:14:12.287Z] date_start: '2026-04-08',
+[2026-04-08T18:14:12.287Z] date_stop: '2026-04-08'
+[2026-04-08T18:14:12.288Z] }
+[2026-04-08T18:14:12.288Z] ]
+[2026-04-08T18:14:12.288Z] [Facebook] Fetching historical data from 2026-04-01 to 2026-04-07
+[2026-04-08T18:14:12.467Z] [Facebook] Historical API returned 7 days
+[2026-04-08T18:14:12.468Z] [Facebook] Historical data - First day: 2026-04-01, Last day: 2026-04-07
+[2026-04-08T18:14:12.525Z] [Facebook] Today API returned 1 entries
+[2026-04-08T18:14:12.526Z] [Facebook] Today's spend data: [
+[2026-04-08T18:14:12.527Z] {
+[2026-04-08T18:14:12.527Z] spend: '126.48',
+[2026-04-08T18:14:12.528Z] impressions: '11775',
+[2026-04-08T18:14:12.528Z] clicks: '139',
+[2026-04-08T18:14:12.528Z] date_start: '2026-04-08',
+[2026-04-08T18:14:12.529Z] date_stop: '2026-04-08'
+[2026-04-08T18:14:12.530Z] }
+[2026-04-08T18:14:12.530Z] ]
+[2026-04-08T18:14:12.531Z] [Facebook] Fetching historical data from 2026-04-01 to 2026-04-07
+[2026-04-08T18:14:12.542Z] [Bling V3] API Error: {
+[2026-04-08T18:14:12.542Z] "error": {
+[2026-04-08T18:14:12.543Z] "type": "TOO_MANY_REQUESTS",
+[2026-04-08T18:14:12.543Z] "message": "Limite de requisições atingido.",
+[2026-04-08T18:14:12.543Z] "description": "O limite de requisições por segundo foi atingido, tente novamente mais tarde.",
+[2026-04-08T18:14:12.544Z] "limit": 3,
+[2026-04-08T18:14:12.545Z] "period": "second"
+[2026-04-08T18:14:12.545Z] }
+[2026-04-08T18:14:12.546Z] }
+[2026-04-08T18:14:12.546Z] 
+[2026-04-08T18:14:12.547Z] [Bling V3 Service] Error fetching orders: Error: Bling API v3 Error: 429 Too Many Requests
+[2026-04-08T18:14:12.547Z] at fetchOrdersFromBlingV3 (/home/ubuntu/joias-dashboard/server/bling-v3.service.ts:323:15)
+[2026-04-08T18:14:12.547Z] at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+[2026-04-08T18:14:12.547Z] at async syncSalesFromBling (/home/ubuntu/joias-dashboard/server/bling-sales.service.ts:16:20)
+[2026-04-08T18:14:12.548Z] at async <anonymous> (/home/ubuntu/joias-dashboard/server/routers.ts:106:25)
+[2026-04-08T18:14:12.548Z] at async resolveMiddleware (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/procedureBuilder.ts:571:22)
+[2026-04-08T18:14:12.548Z] at async callRecursive (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/procedureBuilder.ts:633:20)
+[2026-04-08T18:14:12.549Z] at async callRecursive (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/procedureBuilder.ts:633:20)
+[2026-04-08T18:14:12.549Z] at async callRecursive (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/procedureBuilder.ts:633:20)
+[2026-04-08T18:14:12.549Z] at async procedure (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/procedureBuilder.ts:673:20)
+[2026-04-08T18:14:12.549Z] at async <anonymous> (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/http/resolveResponse.ts:347:31)
+[2026-04-08T18:14:12.550Z] at async Promise.all (index 1)
+[2026-04-08T18:14:12.550Z] at async resolveResponse (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/http/resolveResponse.ts:613:35)
+[2026-04-08T18:14:12.550Z] at async <anonymous> (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/adapters/node-http/nodeHTTPRequestHandler.ts:100:26)
+[2026-04-08T18:14:12.551Z] [Bling Sales] Erro: Error: Bling API v3 Error: 429 Too Many Requests
+[2026-04-08T18:14:12.551Z] at fetchOrdersFromBlingV3 (/home/ubuntu/joias-dashboard/server/bling-v3.service.ts:323:15)
+[2026-04-08T18:14:12.551Z] at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+[2026-04-08T18:14:12.551Z] at async syncSalesFromBling (/home/ubuntu/joias-dashboard/server/bling-sales.service.ts:16:20)
+[2026-04-08T18:14:12.552Z] at async <anonymous> (/home/ubuntu/joias-dashboard/server/routers.ts:106:25)
+[2026-04-08T18:14:12.552Z] at async resolveMiddleware (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/procedureBuilder.ts:571:22)
+[2026-04-08T18:14:12.552Z] at async callRecursive (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/procedureBuilder.ts:633:20)
+[2026-04-08T18:14:12.552Z] at async callRecursive (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/procedureBuilder.ts:633:20)
+[2026-04-08T18:14:12.553Z] at async callRecursive (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/procedureBuilder.ts:633:20)
+[2026-04-08T18:14:12.553Z] at async procedure (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/procedureBuilder.ts:673:20)
+[2026-04-08T18:14:12.553Z] at async <anonymous> (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/http/resolveResponse.ts:347:31)
+[2026-04-08T18:14:12.554Z] at async Promise.all (index 1)
+[2026-04-08T18:14:12.554Z] at async resolveResponse (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/http/resolveResponse.ts:613:35)
+[2026-04-08T18:14:12.554Z] at async <anonymous> (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/adapters/node-http/nodeHTTPRequestHandler.ts:100:26)
+[2026-04-08T18:14:12.554Z] [Sales Sync] Error: Error: Bling API v3 Error: 429 Too Many Requests
+[2026-04-08T18:14:12.555Z] at fetchOrdersFromBlingV3 (/home/ubuntu/joias-dashboard/server/bling-v3.service.ts:323:15)
+[2026-04-08T18:14:12.555Z] at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+[2026-04-08T18:14:12.555Z] at async syncSalesFromBling (/home/ubuntu/joias-dashboard/server/bling-sales.service.ts:16:20)
+[2026-04-08T18:14:12.556Z] at async <anonymous> (/home/ubuntu/joias-dashboard/server/routers.ts:106:25)
+[2026-04-08T18:14:12.556Z] at async resolveMiddleware (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/procedureBuilder.ts:571:22)
+[2026-04-08T18:14:12.556Z] at async callRecursive (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/procedureBuilder.ts:633:20)
+[2026-04-08T18:14:12.557Z] at async callRecursive (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/procedureBuilder.ts:633:20)
+[2026-04-08T18:14:12.557Z] at async callRecursive (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/procedureBuilder.ts:633:20)
+[2026-04-08T18:14:12.557Z] at async procedure (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/procedureBuilder.ts:673:20)
+[2026-04-08T18:14:12.558Z] at async <anonymous> (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/http/resolveResponse.ts:347:31)
+[2026-04-08T18:14:12.558Z] at async Promise.all (index 1)
+[2026-04-08T18:14:12.558Z] at async resolveResponse (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/unstable-core-do-not-import/http/resolveResponse.ts:613:35)
+[2026-04-08T18:14:12.559Z] at async <anonymous> (/home/ubuntu/joias-dashboard/node_modules/.pnpm/@trpc+server@11.6.0_typescript@5.9.3/node_modules/@trpc/server/src/adapters/node-http/nodeHTTPRequestHandler.ts:100:26)
+[2026-04-08T18:14:12.566Z] [ROI] Daily Facebook spends mapped: [
+[2026-04-08T18:14:12.567Z] {
+[2026-04-08T18:14:12.567Z] date: '2026-04-01',
+[2026-04-08T18:14:12.568Z] spend: 14095,
+[2026-04-08T18:14:12.568Z] impressions: 12966,
+[2026-04-08T18:14:12.568Z] clicks: 196,
+[2026-04-08T18:14:12.568Z] conversions: 0
+[2026-04-08T18:14:12.569Z] },
+[2026-04-08T18:14:12.569Z] {
+[2026-04-08T18:14:12.569Z] date: '2026-04-02',
+[2026-04-08T18:14:12.569Z] spend: 11871,
+[2026-04-08T18:14:12.570Z] impressions: 9539,
+[2026-04-08T18:14:12.570Z] clicks: 162,
+[2026-04-08T18:14:12.570Z] conversions: 0
+[2026-04-08T18:14:12.570Z] },
+[2026-04-08T18:14:12.571Z] {
+[2026-04-08T18:14:12.571Z] date: '2026-04-02',
+[2026-04-08T18:14:12.571Z] spend: 11871,
+[2026-04-08T18:14:12.571Z] impressions: 9539,
+[2026-04-08T18:14:12.572Z] clicks: 162,
+[2026-04-08T18:14:12.572Z] conversions: 0
+[2026-04-08T18:14:12.572Z] },
+[2026-04-08T18:14:12.572Z] {
+[2026-04-08T18:14:12.573Z] date: '2026-04-03',
+[2026-04-08T18:14:12.573Z] spend: 12847,
+[2026-04-08T18:14:12.573Z] impressions: 12308,
+[2026-04-08T18:14:12.574Z] clicks: 134,
+[2026-04-08T18:14:12.574Z] conversions: 0
+[2026-04-08T18:14:12.574Z] },
+[2026-04-08T18:14:12.575Z] {
+[2026-04-08T18:14:12.575Z] date: '2026-04-04',
+[2026-04-08T18:14:12.575Z] spend: 12931,
+[2026-04-08T18:14:12.575Z] impressions: 13240,
+[2026-04-08T18:14:12.576Z] clicks: 134,
+[2026-04-08T18:14:12.576Z] conversions: 0
+[2026-04-08T18:14:12.576Z] },
+[2026-04-08T18:14:12.576Z] {
+[2026-04-08T18:14:12.577Z] date: '2026-04-05',
+[2026-04-08T18:14:12.577Z] spend: 16282,
+[2026-04-08T18:14:12.577Z] impressions: 17682,
+[2026-04-08T18:14:12.577Z] clicks: 178,
+[2026-04-08T18:14:12.578Z] conversions: 0
+[2026-04-08T18:14:12.578Z] },
+[2026-04-08T18:14:12.578Z] {
+[2026-04-08T18:14:12.578Z] date: '2026-04-06',
+[2026-04-08T18:14:12.579Z] spend: 21970,
+[2026-04-08T18:14:12.579Z] impressions: 18002,
+[2026-04-08T18:14:12.579Z] clicks: 171,
+[2026-04-08T18:14:12.579Z] conversions: 0
+[2026-04-08T18:14:12.580Z] },
+[2026-04-08T18:14:12.580Z] {
+[2026-04-08T18:14:12.580Z] date: '2026-04-07',
+[2026-04-08T18:14:12.580Z] spend: 27430,
+[2026-04-08T18:14:12.581Z] impressions: 23446,
+[2026-04-08T18:14:12.581Z] clicks: 258,
+[2026-04-08T18:14:12.581Z] conversions: 0
+[2026-04-08T18:14:12.581Z] },
+[2026-04-08T18:14:12.582Z] {
+[2026-04-08T18:14:12.582Z] date: '2026-04-08',
+[2026-04-08T18:14:12.582Z] spend: 12592,
+[2026-04-08T18:14:12.582Z] impressions: 11722,
+[2026-04-08T18:14:12.583Z] clicks: 139,
+[2026-04-08T18:14:12.583Z] conversions: 0
+[2026-04-08T18:14:12.583Z] }
+[2026-04-08T18:14:12.583Z] ]
+[2026-04-08T18:14:12.584Z] [ROI] Daily Facebook spends mapped: [
+[2026-04-08T18:14:12.584Z] {
+[2026-04-08T18:14:12.584Z] date: '2026-04-01',
+[2026-04-08T18:14:12.584Z] spend: 14095,
+[2026-04-08T18:14:12.585Z] impressions: 12966,
+[2026-04-08T18:14:12.585Z] clicks: 196,
+[2026-04-08T18:14:12.585Z] conversions: 0
+[2026-04-08T18:14:12.585Z] },
+[2026-04-08T18:14:12.586Z] {
+[2026-04-08T18:14:12.586Z] date: '2026-04-02',
+[2026-04-08T18:14:12.586Z] spend: 11871,
+[2026-04-08T18:14:12.586Z] impressions: 9539,
+[2026-04-08T18:14:12.587Z] clicks: 162,
+[2026-04-08T18:14:12.587Z] conversions: 0
+[2026-04-08T18:14:12.587Z] },
+[2026-04-08T18:14:12.587Z] {
+[2026-04-08T18:14:12.588Z] date: '2026-04-02',
+[2026-04-08T18:14:12.588Z] spend: 11871,
+[2026-04-08T18:14:12.588Z] impressions: 9539,
+[2026-04-08T18:14:12.588Z] clicks: 162,
+[2026-04-08T18:14:12.589Z] conversions: 0
+[2026-04-08T18:14:12.589Z] },
+[2026-04-08T18:14:12.589Z] {
+[2026-04-08T18:14:12.589Z] date: '2026-04-03',
+[2026-04-08T18:14:12.590Z] spend: 12847,
+[2026-04-08T18:14:12.590Z] impressions: 12308,
+[2026-04-08T18:14:12.591Z] clicks: 134,
+[2026-04-08T18:14:12.591Z] conversions: 0
+[2026-04-08T18:14:12.591Z] },
+[2026-04-08T18:14:12.591Z] {
+[2026-04-08T18:14:12.592Z] date: '2026-04-04',
+[2026-04-08T18:14:12.592Z] spend: 12931,
+[2026-04-08T18:14:12.592Z] impressions: 13240,
+[2026-04-08T18:14:12.592Z] clicks: 134,
+[2026-04-08T18:14:12.593Z] conversions: 0
+[2026-04-08T18:14:12.593Z] },
+[2026-04-08T18:14:12.593Z] {
+[2026-04-08T18:14:12.593Z] date: '2026-04-05',
+[2026-04-08T18:14:12.594Z] spend: 16282,
+[2026-04-08T18:14:12.594Z] impressions: 17682,
+[2026-04-08T18:14:12.594Z] clicks: 178,
+[2026-04-08T18:14:12.594Z] conversions: 0
+[2026-04-08T18:14:12.595Z] },
+[2026-04-08T18:14:12.595Z] {
+[2026-04-08T18:14:12.595Z] date: '2026-04-06',
+[2026-04-08T18:14:12.596Z] spend: 21970,
+[2026-04-08T18:14:12.596Z] impressions: 18002,
+[2026-04-08T18:14:12.596Z] clicks: 171,
+[2026-04-08T18:14:12.596Z] conversions: 0
+[2026-04-08T18:14:12.597Z] },
+[2026-04-08T18:14:12.597Z] {
+[2026-04-08T18:14:12.597Z] date: '2026-04-07',
+[2026-04-08T18:14:12.597Z] spend: 27430,
+[2026-04-08T18:14:12.598Z] impressions: 23446,
+[2026-04-08T18:14:12.598Z] clicks: 258,
+[2026-04-08T18:14:12.598Z] conversions: 0
+[2026-04-08T18:14:12.598Z] },
+[2026-04-08T18:14:12.599Z] {
+[2026-04-08T18:14:12.599Z] date: '2026-04-08',
+[2026-04-08T18:14:12.599Z] spend: 12592,
+[2026-04-08T18:14:12.599Z] impressions: 11722,
+[2026-04-08T18:14:12.600Z] clicks: 139,
+[2026-04-08T18:14:12.600Z] conversions: 0
+[2026-04-08T18:14:12.600Z] }
+[2026-04-08T18:14:12.600Z] ]
+[2026-04-08T18:14:12.731Z] [Facebook] Historical API returned 7 days
+[2026-04-08T18:14:12.732Z] [Facebook] Historical data - First day: 2026-04-01, Last day: 2026-04-07
+[2026-04-08T18:14:12.760Z] [Bling V3] Total de 17 pedidos buscados com paginacao
+[2026-04-08T18:14:12.948Z] [ROI] Daily Facebook spends mapped: [
+[2026-04-08T18:14:12.949Z] {
+[2026-04-08T18:14:12.949Z] date: '2026-04-01',
+[2026-04-08T18:14:12.949Z] spend: 14095,
+[2026-04-08T18:14:12.950Z] impressions: 12966,
+[2026-04-08T18:14:12.950Z] clicks: 196,
+[2026-04-08T18:14:12.950Z] conversions: 0
+[2026-04-08T18:14:12.951Z] },
+[2026-04-08T18:14:12.951Z] {
+[2026-04-08T18:14:12.951Z] date: '2026-04-02',
+[2026-04-08T18:14:12.951Z] spend: 11871,
+[2026-04-08T18:14:12.952Z] impressions: 9539,
+[2026-04-08T18:14:12.952Z] clicks: 162,
+[2026-04-08T18:14:12.952Z] conversions: 0
+[2026-04-08T18:14:12.952Z] },
+[2026-04-08T18:14:12.953Z] {
+[2026-04-08T18:14:12.953Z] date: '2026-04-02',
+[2026-04-08T18:14:12.953Z] spend: 11871,
+[2026-04-08T18:14:12.953Z] impressions: 9539,
+[2026-04-08T18:14:12.954Z] clicks: 162,
+[2026-04-08T18:14:12.954Z] conversions: 0
+[2026-04-08T18:14:12.954Z] },
+[2026-04-08T18:14:12.954Z] {
+[2026-04-08T18:14:12.955Z] date: '2026-04-03',
+[2026-04-08T18:14:12.955Z] spend: 12847,
+[2026-04-08T18:14:12.955Z] impressions: 12308,
+[2026-04-08T18:14:12.955Z] clicks: 134,
+[2026-04-08T18:14:12.956Z] conversions: 0
+[2026-04-08T18:14:12.956Z] },
+[2026-04-08T18:14:12.956Z] {
+[2026-04-08T18:14:12.956Z] date: '2026-04-04',
+[2026-04-08T18:14:12.957Z] spend: 12931,
+[2026-04-08T18:14:12.957Z] impressions: 13240,
+[2026-04-08T18:14:12.957Z] clicks: 134,
+[2026-04-08T18:14:12.957Z] conversions: 0
+[2026-04-08T18:14:12.958Z] },
+[2026-04-08T18:14:12.958Z] {
+[2026-04-08T18:14:12.958Z] date: '2026-04-05',
+[2026-04-08T18:14:12.959Z] spend: 16282,
+[2026-04-08T18:14:12.959Z] impressions: 17682,
+[2026-04-08T18:14:12.959Z] clicks: 178,
+[2026-04-08T18:14:12.959Z] conversions: 0
+[2026-04-08T18:14:12.960Z] },
+[2026-04-08T18:14:12.960Z] {
+[2026-04-08T18:14:12.960Z] date: '2026-04-06',
+[2026-04-08T18:14:12.960Z] spend: 21970,
+[2026-04-08T18:14:12.961Z] impressions: 18002,
+[2026-04-08T18:14:12.961Z] clicks: 171,
+[2026-04-08T18:14:12.961Z] conversions: 0
+[2026-04-08T18:14:12.961Z] },
+[2026-04-08T18:14:12.962Z] {
+[2026-04-08T18:14:12.962Z] date: '2026-04-07',
+[2026-04-08T18:14:12.962Z] spend: 27430,
+[2026-04-08T18:14:12.962Z] impressions: 23446,
+[2026-04-08T18:14:12.963Z] clicks: 258,
+[2026-04-08T18:14:12.963Z] conversions: 0
+[2026-04-08T18:14:12.963Z] },
+[2026-04-08T18:14:12.963Z] {
+[2026-04-08T18:14:12.964Z] date: '2026-04-08',
+[2026-04-08T18:14:12.964Z] spend: 12648,
+[2026-04-08T18:14:12.964Z] impressions: 11775,
+[2026-04-08T18:14:12.964Z] clicks: 139,
+[2026-04-08T18:14:12.965Z] conversions: 0
+[2026-04-08T18:14:12.965Z] }
+[2026-04-08T18:14:12.965Z] ]
+[2026-04-08T18:14:12.965Z] [ROI] Daily Facebook spends mapped: [
+[2026-04-08T18:14:12.966Z] {
+[2026-04-08T18:14:12.966Z] date: '2026-04-01',
+[2026-04-08T18:14:12.966Z] spend: 14095,
+[2026-04-08T18:14:12.966Z] impressions: 12966,
+[2026-04-08T18:14:12.967Z] clicks: 196,
+[2026-04-08T18:14:12.967Z] conversions: 0
+[2026-04-08T18:14:12.967Z] },
+[2026-04-08T18:14:12.967Z] {
+[2026-04-08T18:14:12.968Z] date: '2026-04-02',
+[2026-04-08T18:14:12.968Z] spend: 11871,
+[2026-04-08T18:14:12.968Z] impressions: 9539,
+[2026-04-08T18:14:12.969Z] clicks: 162,
+[2026-04-08T18:14:12.969Z] conversions: 0
+[2026-04-08T18:14:12.969Z] },
+[2026-04-08T18:14:12.969Z] {
+[2026-04-08T18:14:12.970Z] date: '2026-04-02',
+[2026-04-08T18:14:12.970Z] spend: 11871,
+[2026-04-08T18:14:12.970Z] impressions: 9539,
+[2026-04-08T18:14:12.970Z] clicks: 162,
+[2026-04-08T18:14:12.971Z] conversions: 0
+[2026-04-08T18:14:12.971Z] },
+[2026-04-08T18:14:12.971Z] {
+[2026-04-08T18:14:12.971Z] date: '2026-04-03',
+[2026-04-08T18:14:12.972Z] spend: 12847,
+[2026-04-08T18:14:12.972Z] impressions: 12308,
+[2026-04-08T18:14:12.972Z] clicks: 134,
+[2026-04-08T18:14:12.972Z] conversions: 0
+[2026-04-08T18:14:12.973Z] },
+[2026-04-08T18:14:12.973Z] {
+[2026-04-08T18:14:12.973Z] date: '2026-04-04',
+[2026-04-08T18:14:12.974Z] spend: 12931,
+[2026-04-08T18:14:12.974Z] impressions: 13240,
+[2026-04-08T18:14:12.974Z] clicks: 134,
+[2026-04-08T18:14:12.975Z] conversions: 0
+[2026-04-08T18:14:12.975Z] },
+[2026-04-08T18:14:12.975Z] {
+[2026-04-08T18:14:12.975Z] date: '2026-04-05',
+[2026-04-08T18:14:12.976Z] spend: 16282,
+[2026-04-08T18:14:12.976Z] impressions: 17682,
+[2026-04-08T18:14:12.976Z] clicks: 178,
+[2026-04-08T18:14:12.976Z] conversions: 0
+[2026-04-08T18:14:12.977Z] },
+[2026-04-08T18:14:12.977Z] {
+[2026-04-08T18:14:12.977Z] date: '2026-04-06',
+[2026-04-08T18:14:12.977Z] spend: 21970,
+[2026-04-08T18:14:13.000Z] impressions: 18002,
+[2026-04-08T18:14:13.010Z] clicks: 171,
+[2026-04-08T18:14:13.012Z] conversions: 0
+[2026-04-08T18:14:13.013Z] },
+[2026-04-08T18:14:13.013Z] {
+[2026-04-08T18:14:13.014Z] date: '2026-04-07',
+[2026-04-08T18:14:13.014Z] spend: 27430,
+[2026-04-08T18:14:13.014Z] impressions: 23446,
+[2026-04-08T18:14:13.014Z] clicks: 258,
+[2026-04-08T18:14:13.015Z] conversions: 0
+[2026-04-08T18:14:13.015Z] },
+[2026-04-08T18:14:13.015Z] {
+[2026-04-08T18:14:13.015Z] date: '2026-04-08',
+[2026-04-08T18:14:13.016Z] spend: 12648,
+[2026-04-08T18:14:13.016Z] impressions: 11775,
+[2026-04-08T18:14:13.016Z] clicks: 139,
+[2026-04-08T18:14:13.016Z] conversions: 0
+[2026-04-08T18:14:13.017Z] }
+[2026-04-08T18:14:13.017Z] ]
+[2026-04-08T18:14:27.743Z] 2:14:27 PM [vite] (client) hmr update /src/index.css

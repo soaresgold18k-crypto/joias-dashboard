@@ -253,7 +253,7 @@ export default function ROI() {
                             <tr key={`${day.date}-${order.blingOrderId || order.id || idx}`} className="border-b border-border/50 hover:bg-background/50">
                               <td className="py-3 px-4 text-foreground">{day.date}</td>
                               <td className="py-3 px-4 text-foreground/70">{order.blingOrderId || order.id || 'Pedido'}</td>
-                              <td className="text-right py-3 px-4 text-accent font-bold">R$ {((order.value || order.salePrice || 0) / 100).toFixed(2)}</td>
+                              <td className="text-right py-3 px-4 text-accent font-bold">R$ {((order.value || order.salePrice || 0)).toFixed(2)}</td>
                             </tr>
                           ))
                         : []
