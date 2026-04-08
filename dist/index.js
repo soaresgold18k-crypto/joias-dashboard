@@ -15,6 +15,7 @@ var NOT_ADMIN_ERR_MSG = "You do not have required permission (10002)";
 // server/db.ts
 import { and, count, eq, gte, lte, sum } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
+import { sql } from "drizzle-orm";
 
 // drizzle/schema.ts
 import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
@@ -268,10 +269,16 @@ async function getFacebookSpendsByDateRange(startDate, endDate) {
   const formatDate = (date) => date.toISOString().split("T")[0];
   const startStr = formatDate(startDate);
   const endStr = formatDate(endDate);
-  return db.select().from(facebookSpends).where(and(
+  return db.select({
+    date: facebookSpends.date,
+    spend: sql`CAST(SUM(${facebookSpends.spend}) AS INTEGER)`,
+    impressions: sql`SUM(${facebookSpends.impressions})`,
+    clicks: sql`SUM(${facebookSpends.clicks})`,
+    conversions: sql`SUM(${facebookSpends.conversions})`
+  }).from(facebookSpends).where(and(
     gte(facebookSpends.date, startStr),
     lte(facebookSpends.date, endStr)
-  ));
+  )).groupBy(facebookSpends.date).orderBy(facebookSpends.date);
 }
 async function getFacebookSpendMetrics(startDate, endDate) {
   const db = await getDb();
@@ -743,7 +750,7 @@ var systemRouter = router({
 });
 
 // server/daily-sales.service.ts
-import { and as and2, gte as gte2, lte as lte2, sql } from "drizzle-orm";
+import { and as and2, gte as gte2, lte as lte2, sql as sql2 } from "drizzle-orm";
 async function getDailySales(startDate, endDate) {
   try {
     const db = await getDb();
@@ -755,17 +762,17 @@ async function getDailySales(startDate, endDate) {
     adjustedEndDate.setHours(23, 59, 59, 999);
     console.log("[Daily Sales] Buscando vendas de", startDate.toISOString(), "at\xE9", adjustedEndDate.toISOString());
     const result = await db.select({
-      date: sql`ANY_VALUE(CAST(${sales.saleDate} AS DATE))`.as("date"),
-      totalSales: sql`SUM(${sales.salePrice})`.as("totalSales"),
-      totalCost: sql`SUM(${sales.costPrice})`.as("totalCost"),
-      totalProfit: sql`SUM(${sales.profit})`.as("totalProfit"),
-      quantity: sql`COUNT(*)`.as("quantity")
+      date: sql2`ANY_VALUE(CAST(${sales.saleDate} AS DATE))`.as("date"),
+      totalSales: sql2`SUM(${sales.salePrice})`.as("totalSales"),
+      totalCost: sql2`SUM(${sales.costPrice})`.as("totalCost"),
+      totalProfit: sql2`SUM(${sales.profit})`.as("totalProfit"),
+      quantity: sql2`COUNT(*)`.as("quantity")
     }).from(sales).where(
       and2(
         gte2(sales.saleDate, startDate),
         lte2(sales.saleDate, adjustedEndDate)
       )
-    ).groupBy(sql`CAST(${sales.saleDate} AS DATE)`).orderBy(sql`CAST(${sales.saleDate} AS DATE) ASC`);
+    ).groupBy(sql2`CAST(${sales.saleDate} AS DATE)`).orderBy(sql2`CAST(${sales.saleDate} AS DATE) ASC`);
     const mapped = result.map((row) => ({
       date: row.date || "",
       totalSales: Number(row.totalSales) || 0,
@@ -784,10 +791,10 @@ async function getTotalSalesByPeriod(startDate, endDate) {
     const db = await getDb();
     if (!db) return null;
     const result = await db.select({
-      totalSales: sql`SUM(${sales.salePrice})`.as("totalSales"),
-      totalCost: sql`SUM(${sales.costPrice})`.as("totalCost"),
-      totalProfit: sql`SUM(${sales.profit})`.as("totalProfit"),
-      quantity: sql`COUNT(*)`.as("quantity")
+      totalSales: sql2`SUM(${sales.salePrice})`.as("totalSales"),
+      totalCost: sql2`SUM(${sales.costPrice})`.as("totalCost"),
+      totalProfit: sql2`SUM(${sales.profit})`.as("totalProfit"),
+      quantity: sql2`COUNT(*)`.as("quantity")
     }).from(sales).where(
       and2(
         gte2(sales.saleDate, startDate),
@@ -1538,7 +1545,8 @@ async function getDailySpend(adAccountId, startDate, endDate) {
 }
 function calculateROI(profit, spend) {
   if (spend === 0) return 0;
-  return Math.round(profit / spend * 100 * 100) / 100;
+  const spendInCents = spend * 100;
+  return Math.round(profit / spendInCents * 100 * 100) / 100;
 }
 
 // server/facebook-pixel.service.ts

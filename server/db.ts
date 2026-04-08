@@ -1,5 +1,6 @@
 import { and, count, eq, gte, lte, sum } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
+import { sql } from "drizzle-orm";
 import { InsertProduct, InsertSale, InsertSetting, InsertUser, InsertFacebookSpend, InsertBlingToken, products, reports, sales, settings, users, facebookSpends, blingTokens } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -232,11 +233,19 @@ export async function getFacebookSpendsByDateRange(startDate: Date, endDate: Dat
   const startStr = formatDate(startDate);
   const endStr = formatDate(endDate);
   
-  return db.select().from(facebookSpends)
+  return db.select({
+    date: facebookSpends.date,
+    spend: sql<number>`CAST(SUM(${facebookSpends.spend}) AS INTEGER)`,
+    impressions: sql<number>`SUM(${facebookSpends.impressions})`,
+    clicks: sql<number>`SUM(${facebookSpends.clicks})`,
+    conversions: sql<number>`SUM(${facebookSpends.conversions})`,
+  }).from(facebookSpends)
     .where(and(
       gte(facebookSpends.date, startStr),
       lte(facebookSpends.date, endStr)
-    ));
+    ))
+    .groupBy(facebookSpends.date)
+    .orderBy(facebookSpends.date);
 }
 
 export async function getFacebookSpendMetrics(startDate: Date, endDate: Date) {

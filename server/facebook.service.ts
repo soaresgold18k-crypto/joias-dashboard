@@ -208,7 +208,10 @@ export async function getTotalSpend(
  */
 export function calculateROI(profit: number, spend: number): number {
   if (spend === 0) return 0;
-  return Math.round((profit / spend) * 100 * 100) / 100; // 2 casas decimais
+  // profit is in centavos, spend is in reais
+  // Convert spend to centavos: spend * 100
+  const spendInCents = spend * 100;
+  return Math.round((profit / spendInCents) * 100 * 100) / 100; // 2 casas decimais
 }
 
 /**
