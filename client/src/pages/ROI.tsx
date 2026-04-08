@@ -393,7 +393,7 @@ export default function ROI() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="bg-background/50 rounded-lg p-4">
               <p className="text-sm text-foreground/60 mb-2">Total de Vendas</p>
-              <p className="text-2xl font-bold text-accent mb-2">R$ {(totalSales).toFixed(2)}</p>
+              <p className="text-2xl font-bold text-accent mb-2">R$ {(totalSales / 100).toFixed(2)}</p>
               <div className="w-full bg-background rounded-full h-2">
                 <div className="bg-accent h-2 rounded-full" style={{ width: '100%' }} />
               </div>
@@ -407,7 +407,7 @@ export default function ROI() {
             </div>
             <div className="bg-background/50 rounded-lg p-4">
               <p className="text-sm text-foreground/60 mb-2">Lucro Líquido</p>
-              <p className="text-2xl font-bold text-green-500 mb-2">R$ {(profit).toFixed(2)}</p>
+              <p className="text-2xl font-bold text-green-500 mb-2">R$ {(profit / 100).toFixed(2)}</p>
               <div className="w-full bg-background rounded-full h-2">
                 <div className="bg-green-500 h-2 rounded-full" style={{ width: `${totalSales > 0 ? (profit / totalSales * 100) : 0}%` }} />
               </div>
