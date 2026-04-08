@@ -2036,7 +2036,7 @@ var appRouter = router({
         const endDate = new Date(input.endDate);
         const spendMetrics = await getFacebookSpendMetrics(startDate, endDate);
         const salesMetrics = await getSalesMetrics(startDate, endDate);
-        const totalSpend = Number(spendMetrics?.totalSpend) || 0;
+        const totalSpend = (Number(spendMetrics?.totalSpend) || 0) / 100;
         const totalProfit = Number(salesMetrics?.totalProfit) || 0;
         const roi = calculateROI(totalProfit, totalSpend);
         return {

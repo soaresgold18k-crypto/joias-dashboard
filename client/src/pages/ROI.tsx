@@ -151,7 +151,7 @@ export default function ROI() {
               <div>
                 <p className="text-sm text-foreground/60 mb-2">Total de Vendas (Mês)</p>
                 <h2 className="text-3xl font-bold text-accent">
-                  {isLoading ? "..." : `R$ ${(totalSales).toFixed(2)}`}
+                  {isLoading ? "..." : `R$ ${(totalSales / 100).toFixed(2)}`}
                 </h2>
               </div>
               <DollarSign className="w-8 h-8 text-accent/60" />
