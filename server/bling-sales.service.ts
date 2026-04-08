@@ -27,7 +27,7 @@ export async function syncSalesFromBling(userId: number, startDate?: Date, endDa
         // USA O ID REAL DO PEDIDO — não agrupa por dia
         const orderId = String(order.id || order.numero);
         const orderDate = order.date ? new Date(order.date) : new Date();
-        const salePrice = Math.round((order.total || 0));
+        const salePriceCents = Math.round(Number(order.total || 0) * 100);
 
         const existing = await db
           .select()
@@ -36,16 +36,16 @@ export async function syncSalesFromBling(userId: number, startDate?: Date, endDa
 
         if (existing.length > 0) {
           await db.update(sales)
-            .set({ salePrice, profit: salePrice })
+            .set({ salePrice: salePriceCents, profit: salePriceCents })
             .where(eq(sales.blingOrderId, orderId));
         } else {
           await db.insert(sales).values({
             blingOrderId: orderId,
             productId: 1,
             quantity: 1,
-            salePrice,
+            salePrice: salePriceCents,
             costPrice: 0,
-            profit: salePrice,
+            profit: salePriceCents,
             profitMargin: 100,
             saleDate: orderDate,
           });

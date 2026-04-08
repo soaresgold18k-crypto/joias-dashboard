@@ -1177,18 +1177,18 @@ async function syncSalesFromBling(userId, startDate, endDate) {
       try {
         const orderId = String(order.id || order.numero);
         const orderDate = order.date ? new Date(order.date) : /* @__PURE__ */ new Date();
-        const salePrice = Math.round(order.total || 0);
+        const salePriceCents = Math.round(Number(order.total || 0) * 100);
         const existing = await db.select().from(sales).where(eq2(sales.blingOrderId, orderId));
         if (existing.length > 0) {
-          await db.update(sales).set({ salePrice, profit: salePrice }).where(eq2(sales.blingOrderId, orderId));
+          await db.update(sales).set({ salePrice: salePriceCents, profit: salePriceCents }).where(eq2(sales.blingOrderId, orderId));
         } else {
           await db.insert(sales).values({
             blingOrderId: orderId,
             productId: 1,
             quantity: 1,
-            salePrice,
+            salePrice: salePriceCents,
             costPrice: 0,
-            profit: salePrice,
+            profit: salePriceCents,
             profitMargin: 100,
             saleDate: orderDate
           });
