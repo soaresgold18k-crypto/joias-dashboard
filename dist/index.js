@@ -1177,7 +1177,7 @@ async function syncSalesFromBling(userId, startDate, endDate) {
       try {
         const orderId = String(order.id || order.numero);
         const orderDate = order.date ? new Date(order.date) : /* @__PURE__ */ new Date();
-        const salePrice = Math.round((order.total || 0) * 100);
+        const salePrice = Math.round(order.total || 0);
         const existing = await db.select().from(sales).where(eq2(sales.blingOrderId, orderId));
         if (existing.length > 0) {
           await db.update(sales).set({ salePrice, profit: salePrice }).where(eq2(sales.blingOrderId, orderId));
@@ -1786,9 +1786,9 @@ var appRouter = router({
         }
         byDay[dateKey].orders.push({
           id: sale.blingOrderId,
-          value: Number(sale.salePrice) / 100
+          value: Number(sale.salePrice)
         });
-        byDay[dateKey].total += Number(sale.salePrice) / 100;
+        byDay[dateKey].total += Number(sale.salePrice);
         byDay[dateKey].count += 1;
       }
       return Object.values(byDay).sort((a, b) => b.date.localeCompare(a.date));
@@ -2004,7 +2004,7 @@ var appRouter = router({
           for (const spend of dailySpends) {
             await upsertFacebookSpend({
               date: spend.date,
-              spend: Math.round(spend.spend * 100),
+              spend: Math.round(spend.spend),
               impressions: spend.impressions,
               clicks: spend.clicks,
               conversions: spend.conversions

@@ -1,9 +1,50 @@
 import { Card } from "@/components/ui/card";
 import { TrendingUp, DollarSign, Target, BarChart3, Loader2 } from "lucide-react";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ComposedChart, Bar, Area, AreaChart } from "recharts";
 import { trpc } from "@/lib/trpc";
 import { useState, useMemo } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
+
+// Custom Tooltip Component with Brazilian Currency Formatting
+const CustomChartTooltip = ({ active, payload, label }: any) => {
+  if (active && payload && payload.length) {
+    const formatValue = (value: any, name: string) => {
+      if (typeof value !== 'number') return value;
+      
+      // Format as currency for sales values
+      if (name.includes('Vendas')) {
+        return new Intl.NumberFormat('pt-BR', {
+          style: 'currency',
+          currency: 'BRL',
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }).format(value);
+      }
+      
+      // Format as percentage for ROI
+      if (name.includes('ROI')) {
+        return `${value.toFixed(1)}%`;
+      }
+      
+      return value.toFixed(2);
+    };
+    
+    return (
+      <div className="bg-slate-900 border border-slate-700 rounded-lg p-3 shadow-lg">
+        <p className="text-slate-200 text-sm font-semibold mb-2">{label}</p>
+        {payload.map((entry: any, index: number) => (
+          <div key={index} className="flex items-center gap-2">
+            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: entry.color }} />
+            <span className="text-xs" style={{ color: entry.color }}>
+              {entry.name}: {formatValue(entry.value, entry.name)}
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return null;
+};
 
 export default function ROI() {
   const { isAuthenticated } = useAuth();
@@ -124,30 +165,108 @@ export default function ROI() {
           </Card>
         </div>
 
-        <Card className="bg-card border-border p-6 mb-8">
-          <h3 className="text-xl font-bold text-foreground mb-6">Vendas Diárias x ROI</h3>
-          <div className="relative" style={{ height: 400 }}>
+        <Card className="bg-card border-border p-6 mb-8 overflow-hidden">
+          <div className="mb-6">
+            <h3 className="text-xl font-bold text-foreground mb-2">Vendas Diárias x ROI</h3>
+            <p className="text-sm text-foreground/60">Análise comparativa de vendas e retorno sobre investimento</p>
+          </div>
+          <div className="relative bg-gradient-to-br from-slate-900/20 to-slate-800/20 rounded-lg p-2 md:p-4" style={{ height: dailySales.length === 0 ? 'auto' : 'clamp(300px, 100%, 500px)' }}>
             {isLoading && (
-              <div className="absolute inset-0 flex items-center justify-center z-10 bg-card/60">
+              <div className="absolute inset-0 flex items-center justify-center z-10 bg-card/60 rounded-lg">
                 <Loader2 className="w-6 h-6 animate-spin text-accent" />
               </div>
             )}
-            <ResponsiveContainer width="100%" height={400}>
-              <LineChart data={isLoading ? [] : dailySales}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-                <XAxis dataKey="date" stroke="#888" />
-                <YAxis yAxisId="left" stroke="#0ea5e9" />
-                <YAxis yAxisId="right" orientation="right" stroke="#10b981" />
-                <Tooltip
-                  contentStyle={{ backgroundColor: "#1a1a1a", border: "1px solid #333" }}
-                  formatter={(value: any) => typeof value === 'number' ? (value / 100).toFixed(2) : value}
+            {!isLoading && dailySales.length === 0 && (
+              <div className="flex items-center justify-center h-64 text-foreground/60">
+                <p>Nenhum dado disponível para o período selecionado</p>
+              </div>
+            )}
+            {!isLoading && dailySales.length > 0 && (
+            <ResponsiveContainer width="100%" height={dailySales.length === 0 ? 300 : 400}>
+              <ComposedChart data={dailySales} margin={{ top: 10, right: 30, left: 0, bottom: 30 }}>
+                <defs>
+                  <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="4 4" stroke="#334155" opacity={0.5} />
+                <XAxis 
+                  dataKey="date" 
+                  stroke="#94a3b8" 
+                  style={{ fontSize: '11px' }}
+                  tick={{ fill: '#cbd5e1' }}
+                  angle={-45}
+                  textAnchor="end"
+                  height={80}
                 />
-                <Legend />
-                <Line yAxisId="left" type="monotone" dataKey="sales" stroke="#0ea5e9" name="Vendas (R$)" strokeWidth={2} dot={{ fill: "#0ea5e9", r: 4 }} />
-                <Line yAxisId="right" type="monotone" dataKey="roi" stroke="#10b981" name="ROI (%)" strokeWidth={2} dot={{ fill: "#10b981", r: 4 }} />
-              </LineChart>
-            </ResponsiveContainer>
+                <YAxis 
+                  yAxisId="left" 
+                  stroke="#0ea5e9" 
+                  style={{ fontSize: '12px' }}
+                  tick={{ fill: '#cbd5e1' }}
+                  label={{ value: 'Vendas (R$)', angle: -90, position: 'insideLeft', offset: 10, fill: '#0ea5e9' }}
+                />
+                <YAxis 
+                  yAxisId="right" 
+                  orientation="right" 
+                  stroke="#10b981" 
+                  style={{ fontSize: '12px' }}
+                  tick={{ fill: '#cbd5e1' }}
+                  label={{ value: 'ROI (%)', angle: 90, position: 'insideRight', offset: 10, fill: '#10b981' }}
+                />
+                <Tooltip content={<CustomChartTooltip />} />
+                <Legend 
+                  wrapperStyle={{ paddingTop: '20px' }}
+                  iconType="line"
+                />
+                <Area 
+                  yAxisId="left" 
+                  type="monotone" 
+                  dataKey="sales" 
+                  fill="url(#colorSales)" 
+                  stroke="#0ea5e9" 
+                  strokeWidth={3}
+                  name="Vendas (R$)"
+                  isAnimationActive={true}
+                  animationDuration={800}
+                />
+                <Line 
+                  yAxisId="right" 
+                  type="monotone" 
+                  dataKey="roi" 
+                  stroke="#10b981" 
+                  strokeWidth={3}
+                  name="ROI (%)"
+                  dot={{ fill: "#10b981", r: 5, strokeWidth: 2, stroke: '#0f766e' }}
+                  activeDot={{ r: 7, strokeWidth: 2 }}
+                  isAnimationActive={true}
+                  animationDuration={800}
+                />
+                </ComposedChart>
+              </ResponsiveContainer>
+            )}
           </div>
+          {dailySales.length > 0 && (
+            <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+              <div className="flex items-center gap-2 text-slate-400">
+                <div className="w-3 h-3 rounded-full bg-cyan-500" />
+                <span>Vendas em Reais</span>
+              </div>
+              <div className="flex items-center gap-2 text-slate-400">
+                <div className="w-3 h-3 rounded-full bg-emerald-500" />
+                <span>ROI em Percentual</span>
+              </div>
+              <div className="flex items-center gap-2 text-slate-400">
+                <span className="text-cyan-500 font-bold">▬</span>
+                <span>Área sombreada</span>
+              </div>
+              <div className="flex items-center gap-2 text-slate-400">
+                <span className="text-emerald-500 font-bold">●</span>
+                <span>Pontos de dados</span>
+              </div>
+            </div>
+          )}
         </Card>
 
         <Card className="bg-card border-border p-6 mb-8">
