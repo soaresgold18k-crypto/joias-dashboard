@@ -469,41 +469,7 @@ export default function ROI() {
           </Card>
         )}
 
-        {activeTab === 'vendas' && (
-          <Card className="bg-card border-border p-6 mb-8">
-            <h3 className="text-xl font-bold text-foreground mb-6">Vendas Individuais - Bling</h3>
-            <div className="overflow-x-auto">
-              <table translate="no" className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border">
-                    <th className="text-left py-3 px-4 text-foreground/80">Data</th>
-                    <th className="text-left py-3 px-4 text-foreground/80">Pedido</th>
-                    <th className="text-right py-3 px-4 text-foreground/80">Valor</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {isLoading ? (
-                    <tr><td colSpan={3} className="text-center py-8"><Loader2 className="w-6 h-6 animate-spin mx-auto text-accent" /></td></tr>
-                  ) : dailySalesData && dailySalesData.length > 0 ? (
-                    dailySalesData.flatMap((day: any) =>
-                      day.orders && day.orders.length > 0
-                        ? day.orders.map((order: any, idx: number) => (
-                            <tr key={`${day.date}-${order.blingOrderId || order.id || idx}`} className="border-b border-border/50 hover:bg-background/50">
-                              <td className="py-3 px-4 text-foreground">{day.date}</td>
-                              <td className="py-3 px-4 text-foreground/70">{order.blingOrderId || order.id || 'Pedido'}</td>
-                              <td className="text-right py-3 px-4 text-accent font-bold">R$ {((order.value || order.salePrice || 0)).toFixed(2)}</td>
-                            </tr>
-                          ))
-                        : []
-                    )
-                  ) : (
-                    <tr><td colSpan={3} className="text-center py-8 text-foreground/60">Nenhuma venda encontrada</td></tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        )}
+
 
         {activeTab === 'gastos' && (
           <Card className="bg-card border-border p-6 mb-8">
