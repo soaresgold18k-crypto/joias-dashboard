@@ -217,9 +217,9 @@ export const appRouter = router({
           }
           byDay[dateKey].orders.push({
             id: sale.blingOrderId,
-            value: Number(sale.salePrice) / 100,
+            value: Number(sale.salePrice),
           });
-          byDay[dateKey].total += Number(sale.salePrice) / 100;
+          byDay[dateKey].total += Number(sale.salePrice);
           byDay[dateKey].count += 1;
         }
 
