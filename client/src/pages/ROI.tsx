@@ -177,7 +177,12 @@ export default function ROI() {
             <h3 className="text-xl font-bold text-foreground mb-2">Vendas Diárias x ROI</h3>
             <p className="text-sm text-foreground/60">Análise comparativa de vendas e retorno sobre investimento</p>
           </div>
-          <div className="relative bg-gradient-to-br from-slate-900/20 to-slate-800/20 rounded-lg p-2 md:p-4" style={{ height: dailySales.length === 0 ? 'auto' : 'clamp(300px, 100%, 500px)' }}>
+          <div className="relative rounded-lg p-2 md:p-4 w-full md:w-[600px] mx-auto" style={{ 
+            height: dailySales.length === 0 ? 'auto' : '500px',
+            background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.8) 0%, rgba(30, 27, 75, 0.6) 25%, rgba(88, 28, 135, 0.5) 50%, rgba(139, 92, 246, 0.4) 75%, rgba(59, 130, 246, 0.3) 100%)',
+            border: '1px solid rgba(139, 92, 246, 0.3)',
+            boxShadow: '0 0 40px rgba(139, 92, 246, 0.15), inset 0 0 40px rgba(139, 92, 246, 0.05)'
+          }}>
             {isLoading && (
               <div className="absolute inset-0 flex items-center justify-center z-10 bg-card/60 rounded-lg">
                 <Loader2 className="w-6 h-6 animate-spin text-accent" />
@@ -189,12 +194,13 @@ export default function ROI() {
               </div>
             )}
             {!isLoading && dailySales.length > 0 && (
-            <ResponsiveContainer width="100%" height={dailySales.length === 0 ? 300 : 400}>
+            <ResponsiveContainer width="100%" height={450}>
               <ComposedChart data={dailySales} margin={{ top: 10, right: 30, left: 0, bottom: 30 }}>
                 <defs>
                   <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#a855f7" stopOpacity={0.4} />
+                    <stop offset="50%" stopColor="#7c3aed" stopOpacity={0.2} />
+                    <stop offset="100%" stopColor="#3b82f6" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="4 4" stroke="#334155" opacity={0.5} />
@@ -209,18 +215,18 @@ export default function ROI() {
                 />
                 <YAxis 
                   yAxisId="left" 
-                  stroke="#0ea5e9" 
+                  stroke="#a855f7" 
                   style={{ fontSize: '12px' }}
                   tick={{ fill: '#cbd5e1' }}
-                  label={{ value: 'Vendas (R$)', angle: -90, position: 'insideLeft', offset: 10, fill: '#0ea5e9' }}
+                  label={{ value: 'Vendas (R$)', angle: -90, position: 'insideLeft', offset: 10, fill: '#a855f7' }}
                 />
                 <YAxis 
                   yAxisId="right" 
                   orientation="right" 
-                  stroke="#10b981" 
+                  stroke="#3b82f6" 
                   style={{ fontSize: '12px' }}
                   tick={{ fill: '#cbd5e1' }}
-                  label={{ value: 'ROI (%)', angle: 90, position: 'insideRight', offset: 10, fill: '#10b981' }}
+                  label={{ value: 'ROI (%)', angle: 90, position: 'insideRight', offset: 10, fill: '#3b82f6' }}
                 />
                 <Tooltip content={<CustomChartTooltip />} />
                 <Legend 
@@ -232,7 +238,7 @@ export default function ROI() {
                   type="monotone" 
                   dataKey="sales" 
                   fill="url(#colorSales)" 
-                  stroke="#0ea5e9" 
+                  stroke="#a855f7" 
                   strokeWidth={3}
                   name="Vendas (R$)"
                   isAnimationActive={true}
@@ -242,10 +248,10 @@ export default function ROI() {
                   yAxisId="right" 
                   type="monotone" 
                   dataKey="roi" 
-                  stroke="#10b981" 
+                  stroke="#3b82f6" 
                   strokeWidth={3}
                   name="ROI (%)"
-                  dot={{ fill: "#10b981", r: 5, strokeWidth: 2, stroke: '#0f766e' }}
+                  dot={{ fill: "#3b82f6", r: 5, strokeWidth: 2, stroke: '#1e40af' }}
                   activeDot={{ r: 7, strokeWidth: 2 }}
                   isAnimationActive={true}
                   animationDuration={800}
