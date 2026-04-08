@@ -56,7 +56,7 @@ const CustomChartTooltip = ({ active, payload, label }: any) => {
 export default function ROI() {
   const { isAuthenticated } = useAuth();
   const [activeTab, setActiveTab] = useState<'vendas' | 'gastos'>('vendas');
-  const [filterPeriod, setFilterPeriod] = useState<'7' | '14' | '30' | 'custom'>('30');
+  const [filterPeriod, setFilterPeriod] = useState<'1' | '7' | '14' | '30' | 'custom'>('30');
   const [customStartDate, setCustomStartDate] = useState<string>(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
   const [customEndDate, setCustomEndDate] = useState<string>(new Date().toISOString().split('T')[0]);
 
@@ -65,7 +65,7 @@ export default function ROI() {
     endDate: new Date().getTime(),
   });
 
-  const handlePeriodChange = (period: '7' | '14' | '30' | 'custom') => {
+  const handlePeriodChange = (period: '1' | '7' | '14' | '30' | 'custom') => {
     setFilterPeriod(period);
     if (period !== 'custom') {
       const days = parseInt(period);
@@ -309,6 +309,7 @@ export default function ROI() {
           <div className="mb-6">
             <h3 className="text-xl font-bold text-foreground mb-4">Vendas vs Gastos - Comparativo Diário</h3>
             <div className="flex flex-wrap gap-2">
+              <button onClick={() => handlePeriodChange('1')} className={`px-4 py-2 rounded font-semibold transition-all ${filterPeriod === '1' ? 'bg-accent text-accent-foreground' : 'bg-background border border-border text-foreground hover:bg-background/80'}`}>Diário</button>
               <button onClick={() => handlePeriodChange('7')} className={`px-4 py-2 rounded font-semibold transition-all ${filterPeriod === '7' ? 'bg-accent text-accent-foreground' : 'bg-background border border-border text-foreground hover:bg-background/80'}`}>7 dias</button>
               <button onClick={() => handlePeriodChange('14')} className={`px-4 py-2 rounded font-semibold transition-all ${filterPeriod === '14' ? 'bg-accent text-accent-foreground' : 'bg-background border border-border text-foreground hover:bg-background/80'}`}>14 dias</button>
               <button onClick={() => handlePeriodChange('30')} className={`px-4 py-2 rounded font-semibold transition-all ${filterPeriod === '30' ? 'bg-accent text-accent-foreground' : 'bg-background border border-border text-foreground hover:bg-background/80'}`}>30 dias</button>
