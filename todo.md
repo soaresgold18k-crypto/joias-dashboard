@@ -166,3 +166,7 @@
 - [ ] Rebuild and redeploy to fix minified code issues
 - [ ] Remove all conditional rendering in tables (use separate components)
 - [ ] Ensure all table rows have stable, unique keys
+
+## BUG: Duplicate Facebook Keys
+- [ ] Fix duplicate key `facebook-2026-04-02` - add index to make unique
+- [ ] Token Bling expirado - user needs to reconnect

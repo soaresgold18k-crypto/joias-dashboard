@@ -370,10 +370,10 @@ export default function Home() {
                   </tr>
                 </thead>
                 <tbody>
-                  {dailySpends.map((spend) => {
+                  {dailySpends.map((spend, index) => {
                     const cpm = spend.impressions > 0 ? (spend.spend / spend.impressions) * 1000 : 0;
                     return (
-                      <tr key={`facebook-${spend.date}`} className="border-b border-accent/10 hover:bg-accent/5 transition-colors">
+                      <tr key={`facebook-${spend.date}-${index}`} className="border-b border-accent/10 hover:bg-accent/5 transition-colors">
                         <td className="py-3 px-4 text-foreground">{spend.date}</td>
                         <td className="text-right py-3 px-4 text-accent font-bold">{formatCurrency(spend.spend)}</td>
                         <td className="text-right py-3 px-4 text-foreground/70">{spend.impressions.toLocaleString()}</td>

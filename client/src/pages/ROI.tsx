@@ -293,8 +293,8 @@ export default function ROI() {
                   {isLoading ? (
                     <tr><td colSpan={5} className="text-center py-8"><Loader2 className="w-6 h-6 animate-spin mx-auto text-accent" /></td></tr>
                   ) : dailyFacebookSpends && dailyFacebookSpends.length > 0 ? (
-                    dailyFacebookSpends.map((spend: any) => (
-                      <tr key={`facebook-${spend.date}`} className="border-b border-border/50 hover:bg-background/50">
+                    dailyFacebookSpends.map((spend: any, index: number) => (
+                      <tr key={`facebook-${spend.date}-${index}`} className="border-b border-border/50 hover:bg-background/50">
                         <td className="py-3 px-4 text-foreground">{spend.date}</td>
                         <td className="text-right py-3 px-4 text-orange-500 font-bold">R$ {(spend.spend / 100).toFixed(2)}</td>
                         <td className="text-right py-3 px-4 text-foreground/70">{spend.impressions?.toLocaleString('pt-BR') || '0'}</td>
