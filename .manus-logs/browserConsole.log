@@ -821,3 +821,25 @@
 [2026-04-08T18:47:32.731Z] {"timestamp":1775674050743,"level":"DEBUG","args":["[vite] connected."],"stack":null}
 [2026-04-08T18:47:32.731Z] {"timestamp":1775674051024,"level":"INFO","args":["%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools","font-weight:bold"],"stack":null}
 [2026-04-08T18:47:32.731Z] {"timestamp":1775674051339,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}
+[2026-04-08T18:47:56.730Z] {"timestamp":1775674076143,"level":"DEBUG","args":["[vite]","hot updated: /src/index.css"],"stack":null}
+[2026-04-08T18:48:21.280Z] {"timestamp":1775674099275,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-08T18:48:21.280Z] {"timestamp":1775674099289,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-08T18:48:21.280Z] {"timestamp":1775674099418,"level":"INFO","args":["%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools","font-weight:bold"],"stack":null}
+[2026-04-08T18:48:21.280Z] {"timestamp":1775674099663,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}
+[2026-04-08T18:48:25.281Z] {"timestamp":1775674104767,"level":"ERROR","args":["❌ Erro ao sincronizar vendas: fetch failed"],"stack":"Error\n    at console.<computed> [as error] (http://127.0.0.1:3000/__manus__/debug-collector.js:391:37)\n    at Object.onSuccess (http://127.0.0.1:3000/src/pages/Home.tsx:161:17)\n    at Object.originalFn (http://127.0.0.1:3000/@fs/home/ubuntu/joias-dashboard/node_modules/.vite/deps/@trpc_react-query.js?v=b71a049a:665:177)\n    at mutationSuccessOverride (http://127.0.0.1:3000/@fs/home/ubuntu/joias-dashboard/node_modules/.vite/deps/@trpc_react-query.js?v=b71a049a:557:408)\n    at Object.onSuccess (http://127.0.0.1:3000/@fs/home/ubuntu/joias-dashboard/node_modules/.vite/deps/@trpc_react-query.js?v=b71a049a:667:16)\n    at Mutation.execute (http://127.0.0.1:3000/@fs/home/ubuntu/joias-dashboard/node_modules/.vite/deps/chunk-NCYC6RU2.js?v=b71a049a:2005:37)"}
+[2026-04-08T18:48:35.808Z] {"timestamp":1775674115478,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-08T18:48:35.809Z] {"timestamp":1775674115969,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-08T18:48:39.796Z] {"timestamp":1775674120328,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}
+[2026-04-08T18:48:41.804Z] {"timestamp":1775674122280,"level":"DEBUG","args":["[vite]","hot updated: /src/pages/ROI.tsx"],"stack":null}
+[2026-04-08T18:48:41.804Z] {"timestamp":1775674122280,"level":"DEBUG","args":["[vite]","hot updated: /src/index.css"],"stack":null}
+[2026-04-08T18:48:41.804Z] {"timestamp":1775674123213,"level":"LOG","args":["[Sync] Vendas sincronizadas com sucesso"],"stack":null}
+[2026-04-08T18:48:42.881Z] {"timestamp":1775674120374,"level":"DEBUG","args":["[vite]","hot updated: /src/pages/ROI.tsx"],"stack":null}
+[2026-04-08T18:48:42.881Z] {"timestamp":1775674120375,"level":"DEBUG","args":["[vite]","hot updated: /src/index.css"],"stack":null}
+[2026-04-08T18:48:46.024Z] {"timestamp":1775674125649,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-08T18:48:46.025Z] {"timestamp":1775674126118,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-08T18:48:46.025Z] {"timestamp":1775674127461,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}
+[2026-04-08T18:48:49.973Z] {"timestamp":1775674129817,"level":"LOG","args":["[Sync] Vendas sincronizadas com sucesso"],"stack":null}
+[2026-04-08T18:49:08.074Z] {"timestamp":1775674146051,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-08T18:49:08.074Z] {"timestamp":1775674146075,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-08T18:49:08.074Z] {"timestamp":1775674146180,"level":"INFO","args":["%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools","font-weight:bold"],"stack":null}
+[2026-04-08T18:49:08.074Z] {"timestamp":1775674146499,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}

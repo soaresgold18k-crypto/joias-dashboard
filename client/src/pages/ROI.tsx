@@ -244,17 +244,15 @@ export default function ROI() {
                   isAnimationActive={true}
                   animationDuration={800}
                 />
-                <Line 
+                <Bar 
                   yAxisId="right" 
-                  type="monotone" 
                   dataKey="roi" 
-                  stroke="#3b82f6" 
-                  strokeWidth={3}
+                  fill="#3b82f6" 
                   name="ROI (%)"
-                  dot={{ fill: "#3b82f6", r: 5, strokeWidth: 2, stroke: '#1e40af' }}
-                  activeDot={{ r: 7, strokeWidth: 2 }}
+                  radius={[8, 8, 0, 0]}
                   isAnimationActive={true}
                   animationDuration={800}
+                  opacity={0.8}
                 />
                 </ComposedChart>
               </ResponsiveContainer>
