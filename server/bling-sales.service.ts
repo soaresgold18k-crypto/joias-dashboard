@@ -27,7 +27,7 @@ export async function syncSalesFromBling(userId: number, startDate?: Date, endDa
         // USA O ID REAL DO PEDIDO — não agrupa por dia
         const orderId = String(order.id || order.numero);
         const orderDate = order.date ? new Date(order.date) : new Date();
-        const salePrice = Math.round((order.total || 0) * 100);
+        const salePrice = Math.round((order.total || 0));
 
         const existing = await db
           .select()
