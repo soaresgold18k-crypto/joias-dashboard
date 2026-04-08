@@ -78,7 +78,7 @@ export default function ROI() {
               <div>
                 <p className="text-sm text-foreground/60 mb-2">Total de Vendas (Mês)</p>
                 <h2 className="text-3xl font-bold text-accent">
-                  {isLoading ? "..." : `R$ ${(totalSales / 100).toFixed(2)}`}
+                  {isLoading ? "..." : `R$ ${(totalSales).toFixed(2)}`}
                 </h2>
               </div>
               <DollarSign className="w-8 h-8 text-accent/60" />
@@ -90,7 +90,7 @@ export default function ROI() {
               <div>
                 <p className="text-sm text-foreground/60 mb-2">Gasto Facebook Ads</p>
                 <h2 className="text-3xl font-bold text-orange-500">
-                  {isLoading ? "..." : `R$ ${(facebookSpend / 100).toFixed(2)}`}
+                  {isLoading ? "..." : `R$ ${(facebookSpend).toFixed(2)}`}
                 </h2>
               </div>
               <Target className="w-8 h-8 text-orange-500/60" />
@@ -155,21 +155,21 @@ export default function ROI() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="bg-background/50 rounded-lg p-4">
               <p className="text-sm text-foreground/60 mb-2">Total de Vendas</p>
-              <p className="text-2xl font-bold text-accent mb-2">R$ {(totalSales / 100).toFixed(2)}</p>
+              <p className="text-2xl font-bold text-accent mb-2">R$ {(totalSales).toFixed(2)}</p>
               <div className="w-full bg-background rounded-full h-2">
                 <div className="bg-accent h-2 rounded-full" style={{ width: '100%' }} />
               </div>
             </div>
             <div className="bg-background/50 rounded-lg p-4">
               <p className="text-sm text-foreground/60 mb-2">Gasto Facebook Ads</p>
-              <p className="text-2xl font-bold text-orange-500 mb-2">R$ {(facebookSpend / 100).toFixed(2)}</p>
+              <p className="text-2xl font-bold text-orange-500 mb-2">R$ {(facebookSpend).toFixed(2)}</p>
               <div className="w-full bg-background rounded-full h-2">
                 <div className="bg-orange-500 h-2 rounded-full" style={{ width: `${totalSales > 0 ? (facebookSpend / totalSales * 100) : 0}%` }} />
               </div>
             </div>
             <div className="bg-background/50 rounded-lg p-4">
               <p className="text-sm text-foreground/60 mb-2">Lucro Líquido</p>
-              <p className="text-2xl font-bold text-green-500 mb-2">R$ {(profit / 100).toFixed(2)}</p>
+              <p className="text-2xl font-bold text-green-500 mb-2">R$ {(profit).toFixed(2)}</p>
               <div className="w-full bg-background rounded-full h-2">
                 <div className="bg-green-500 h-2 rounded-full" style={{ width: `${totalSales > 0 ? (profit / totalSales * 100) : 0}%` }} />
               </div>
@@ -215,9 +215,9 @@ export default function ROI() {
                       return (
                         <tr key={`sales-${day.date}`} className="border-b border-border/50 hover:bg-background/50">
                           <td className="py-3 px-4 text-foreground">{day.date}</td>
-                          <td className="text-right py-3 px-4 text-accent font-bold">R$ {(day.sales / 100).toFixed(2)}</td>
-                          <td className="text-right py-3 px-4 text-orange-500">R$ {(day.facebookSpend / 100).toFixed(2)}</td>
-                          <td className="text-right py-3 px-4 text-green-500 font-bold">R$ {(dayProfit / 100).toFixed(2)}</td>
+                          <td className="text-right py-3 px-4 text-accent font-bold">R$ {(day.sales).toFixed(2)}</td>
+                          <td className="text-right py-3 px-4 text-orange-500">R$ {(day.facebookSpend).toFixed(2)}</td>
+                          <td className="text-right py-3 px-4 text-green-500 font-bold">R$ {(dayProfit).toFixed(2)}</td>
                           <td className="text-right py-3 px-4 text-blue-500 font-bold">{dayROI}%</td>
                         </tr>
                       );
@@ -296,10 +296,10 @@ export default function ROI() {
                     dailyFacebookSpends.map((spend: any, index: number) => (
                       <tr key={`facebook-${spend.date}-${index}`} className="border-b border-border/50 hover:bg-background/50">
                         <td className="py-3 px-4 text-foreground">{spend.date}</td>
-                        <td className="text-right py-3 px-4 text-orange-500 font-bold">R$ {(spend.spend / 100).toFixed(2)}</td>
+                        <td className="text-right py-3 px-4 text-orange-500 font-bold">R$ {(spend.spend).toFixed(2)}</td>
                         <td className="text-right py-3 px-4 text-foreground/70">{spend.impressions?.toLocaleString('pt-BR') || '0'}</td>
                         <td className="text-right py-3 px-4 text-foreground/70">{spend.clicks?.toLocaleString('pt-BR') || '0'}</td>
-                        <td className="text-right py-3 px-4 text-foreground/70">R$ {(spend.cpm / 100).toFixed(2)}</td>
+                        <td className="text-right py-3 px-4 text-foreground/70">R$ {(spend.cpm).toFixed(2)}</td>
                       </tr>
                     ))
                   ) : (

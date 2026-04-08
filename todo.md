@@ -180,3 +180,9 @@
 - [ ] Fix double division by 100 in ROI.tsx - values divided twice
 - [ ] Check if server returns values in cents or reais
 - [ ] Verify all sales display calculations
+
+## BUG: Sales Values Still Fractionated in Production
+- [ ] Rebuild and redeploy to ensure fix is applied
+- [ ] Clear browser cache
+- [ ] Check if there are other places dividing by 100
+- [ ] Verify server response format
