@@ -9,7 +9,10 @@ import { useAuth } from "@/_core/hooks/useAuth";
 const CustomChartTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     const formatValue = (value: any, name: string) => {
-      if (typeof value !== 'number') return value;
+      // Handle null, undefined, or non-number values
+      if (value === null || value === undefined || typeof value !== 'number') {
+        return 'N/A';
+      }
       
       // Format as currency for sales values
       if (name.includes('Vendas')) {
@@ -32,14 +35,18 @@ const CustomChartTooltip = ({ active, payload, label }: any) => {
     return (
       <div className="bg-slate-900 border border-slate-700 rounded-lg p-3 shadow-lg">
         <p className="text-slate-200 text-sm font-semibold mb-2">{label}</p>
-        {payload.map((entry: any, index: number) => (
-          <div key={index} className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: entry.color }} />
-            <span className="text-xs" style={{ color: entry.color }}>
-              {entry.name}: {formatValue(entry.value, entry.name)}
-            </span>
-          </div>
-        ))}
+        {payload.map((entry: any, index: number) => {
+          // Skip entries without name or color
+          if (!entry || !entry.name || !entry.color) return null;
+          return (
+            <div key={index} className="flex items-center gap-2">
+              <div className="w-3 h-3 rounded-full" style={{ backgroundColor: entry.color }} />
+              <span className="text-xs" style={{ color: entry.color }}>
+                {entry.name}: {formatValue(entry.value, entry.name)}
+              </span>
+            </div>
+          );
+        })}
       </div>
     );
   }
