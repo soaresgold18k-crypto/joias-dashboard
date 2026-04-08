@@ -351,7 +351,7 @@ export default function Home() {
               <DollarSign className="w-5 h-5 text-secondary mb-1" />
               <p className="text-sm text-foreground/60">Investimento</p>
               <p className="text-3xl font-bold text-secondary">
-                {facebookLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : formatCurrency(facebookMetrics?.totalSpend || 0)}
+                {facebookLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((facebookMetrics?.totalSpend || 0) / 100)}
               </p>
               <p className="text-xs text-foreground/50">Gasto Facebook Ads</p>
             </div>
