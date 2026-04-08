@@ -843,3 +843,32 @@
 [2026-04-08T18:49:08.074Z] {"timestamp":1775674146075,"level":"DEBUG","args":["[vite] connected."],"stack":null}
 [2026-04-08T18:49:08.074Z] {"timestamp":1775674146180,"level":"INFO","args":["%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools","font-weight:bold"],"stack":null}
 [2026-04-08T18:49:08.074Z] {"timestamp":1775674146499,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}
+[2026-04-08T18:49:28.064Z] {"timestamp":1775674167951,"level":"DEBUG","args":["[vite]","hot updated: /src/index.css"],"stack":null}
+[2026-04-08T18:49:29.971Z] {"timestamp":1775674169928,"level":"DEBUG","args":["[vite]","hot updated: /src/index.css"],"stack":null}
+[2026-04-08T18:49:56.808Z] {"timestamp":1775674194791,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-08T18:49:56.808Z] {"timestamp":1775674194806,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-08T18:49:56.808Z] {"timestamp":1775674194917,"level":"INFO","args":["%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools","font-weight:bold"],"stack":null}
+[2026-04-08T18:49:56.808Z] {"timestamp":1775674195159,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}
+[2026-04-08T18:49:56.808Z] {"timestamp":1775674196777,"level":"LOG","args":["[Sync] Vendas sincronizadas com sucesso"],"stack":null}
+[2026-04-08T18:50:02.850Z] {"timestamp":1775674202535,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-08T18:50:02.850Z] {"timestamp":1775674203024,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-08T18:50:02.850Z] {"timestamp":1775674203944,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}
+[2026-04-08T18:50:04.845Z] {"timestamp":1775674205722,"level":"LOG","args":["[Sync] Vendas sincronizadas com sucesso"],"stack":null}
+[2026-04-08T18:51:48.860Z] {"timestamp":1775674310479,"level":"DEBUG","args":["[vite]","hot updated: /src/pages/ROI.tsx"],"stack":null}
+[2026-04-08T18:51:48.860Z] {"timestamp":1775674310479,"level":"DEBUG","args":["[vite]","hot updated: /src/index.css"],"stack":null}
+[2026-04-08T18:51:50.975Z] {"timestamp":1775674308591,"level":"DEBUG","args":["[vite]","hot updated: /src/pages/ROI.tsx"],"stack":null}
+[2026-04-08T18:51:50.975Z] {"timestamp":1775674308593,"level":"DEBUG","args":["[vite]","hot updated: /src/index.css"],"stack":null}
+[2026-04-08T18:51:54.034Z] {"timestamp":1775674313615,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-08T18:51:54.034Z] {"timestamp":1775674314106,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-08T18:51:55.940Z] {"timestamp":1775674315962,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}
+[2026-04-08T18:52:11.982Z] {"timestamp":1775674331743,"level":"DEBUG","args":["[vite]","hot updated: /src/pages/ROI.tsx"],"stack":null}
+[2026-04-08T18:52:11.982Z] {"timestamp":1775674331743,"level":"DEBUG","args":["[vite]","hot updated: /src/index.css"],"stack":null}
+[2026-04-08T18:52:12.805Z] {"timestamp":1775674330038,"level":"DEBUG","args":["[vite]","hot updated: /src/pages/ROI.tsx"],"stack":null}
+[2026-04-08T18:52:12.805Z] {"timestamp":1775674330038,"level":"DEBUG","args":["[vite]","hot updated: /src/index.css"],"stack":null}
+[2026-04-08T18:52:15.811Z] {"timestamp":1775674335501,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-08T18:52:15.811Z] {"timestamp":1775674335967,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-08T18:52:15.811Z] {"timestamp":1775674337087,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}
+[2026-04-08T18:52:39.733Z] {"timestamp":1775674357705,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-08T18:52:39.733Z] {"timestamp":1775674357736,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-08T18:52:39.733Z] {"timestamp":1775674358008,"level":"INFO","args":["%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools","font-weight:bold"],"stack":null}
+[2026-04-08T18:52:39.733Z] {"timestamp":1775674358309,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}

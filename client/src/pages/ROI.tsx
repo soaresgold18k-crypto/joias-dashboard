@@ -56,11 +56,36 @@ const CustomChartTooltip = ({ active, payload, label }: any) => {
 export default function ROI() {
   const { isAuthenticated } = useAuth();
   const [activeTab, setActiveTab] = useState<'vendas' | 'gastos'>('vendas');
+  const [filterPeriod, setFilterPeriod] = useState<'7' | '14' | '30' | 'custom'>('30');
+  const [customStartDate, setCustomStartDate] = useState<string>(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
+  const [customEndDate, setCustomEndDate] = useState<string>(new Date().toISOString().split('T')[0]);
 
   const [dateRange, setDateRange] = useState({
     startDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime(),
     endDate: new Date().getTime(),
   });
+
+  const handlePeriodChange = (period: '7' | '14' | '30' | 'custom') => {
+    setFilterPeriod(period);
+    if (period !== 'custom') {
+      const days = parseInt(period);
+      const endDate = new Date();
+      const startDate = new Date(endDate.getTime() - days * 24 * 60 * 60 * 1000);
+      setDateRange({
+        startDate: startDate.getTime(),
+        endDate: endDate.getTime(),
+      });
+    }
+  };
+
+  const handleCustomDateChange = () => {
+    const startDate = new Date(customStartDate);
+    const endDate = new Date(customEndDate);
+    setDateRange({
+      startDate: startDate.getTime(),
+      endDate: endDate.getTime(),
+    });
+  };
 
   const queryParams = useMemo(() => ({
     startDate: dateRange.startDate,
@@ -275,6 +300,88 @@ export default function ROI() {
               <div className="flex items-center gap-2 text-slate-400">
                 <span className="text-emerald-500 font-bold">●</span>
                 <span>Pontos de dados</span>
+              </div>
+            </div>
+          )}
+        </Card>
+
+        <Card className="bg-card border-border p-6 mb-8">
+          <div className="mb-6">
+            <h3 className="text-xl font-bold text-foreground mb-4">Vendas vs Gastos - Comparativo Diário</h3>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={() => handlePeriodChange('7')} className={`px-4 py-2 rounded font-semibold transition-all ${filterPeriod === '7' ? 'bg-accent text-accent-foreground' : 'bg-background border border-border text-foreground hover:bg-background/80'}`}>7 dias</button>
+              <button onClick={() => handlePeriodChange('14')} className={`px-4 py-2 rounded font-semibold transition-all ${filterPeriod === '14' ? 'bg-accent text-accent-foreground' : 'bg-background border border-border text-foreground hover:bg-background/80'}`}>14 dias</button>
+              <button onClick={() => handlePeriodChange('30')} className={`px-4 py-2 rounded font-semibold transition-all ${filterPeriod === '30' ? 'bg-accent text-accent-foreground' : 'bg-background border border-border text-foreground hover:bg-background/80'}`}>30 dias</button>
+              <button onClick={() => handlePeriodChange('custom')} className={`px-4 py-2 rounded font-semibold transition-all ${filterPeriod === 'custom' ? 'bg-accent text-accent-foreground' : 'bg-background border border-border text-foreground hover:bg-background/80'}`}>Personalizado</button>
+            </div>
+            {filterPeriod === 'custom' && (
+              <div className="mt-4 flex gap-4 flex-wrap">
+                <div>
+                  <label className="text-sm text-foreground/60 block mb-1">Data Inicial</label>
+                  <input type="date" value={customStartDate} onChange={(e) => setCustomStartDate(e.target.value)} className="px-3 py-2 bg-background border border-border rounded text-foreground" />
+                </div>
+                <div>
+                  <label className="text-sm text-foreground/60 block mb-1">Data Final</label>
+                  <input type="date" value={customEndDate} onChange={(e) => setCustomEndDate(e.target.value)} className="px-3 py-2 bg-background border border-border rounded text-foreground" />
+                </div>
+                <div className="flex items-end">
+                  <button onClick={handleCustomDateChange} className="px-4 py-2 bg-accent text-accent-foreground rounded font-semibold hover:bg-accent/90">Aplicar</button>
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="relative rounded-lg p-4 w-full" style={{ 
+            height: dailySales.length === 0 ? 'auto' : '500px',
+            background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.8) 0%, rgba(30, 27, 75, 0.6) 25%, rgba(20, 83, 45, 0.3) 50%, rgba(15, 23, 42, 0.8) 100%)',
+            border: '1px solid rgba(34, 197, 94, 0.2)',
+            boxShadow: '0 0 30px rgba(34, 197, 94, 0.1)'
+          }}>
+            {isLoading && (
+              <div className="absolute inset-0 flex items-center justify-center z-10 bg-card/60 rounded-lg">
+                <Loader2 className="w-6 h-6 animate-spin text-accent" />
+              </div>
+            )}
+            {!isLoading && dailySales.length === 0 && (
+              <div className="flex items-center justify-center h-64 text-foreground/60">
+                <p>Nenhum dado disponível para o período selecionado</p>
+              </div>
+            )}
+            {!isLoading && dailySales.length > 0 && (
+            <ResponsiveContainer width="100%" height={450}>
+              <ComposedChart data={dailySales} margin={{ top: 10, right: 30, left: 0, bottom: 30 }}>
+                <CartesianGrid strokeDasharray="4 4" stroke="#334155" opacity={0.5} />
+                <XAxis 
+                  dataKey="date" 
+                  stroke="#94a3b8" 
+                  style={{ fontSize: '11px' }}
+                  tick={{ fill: '#cbd5e1' }}
+                  angle={-45}
+                  textAnchor="end"
+                  height={80}
+                />
+                <YAxis 
+                  stroke="#22c55e" 
+                  style={{ fontSize: '12px' }}
+                  tick={{ fill: '#cbd5e1' }}
+                  label={{ value: 'Valor (R$)', angle: -90, position: 'insideLeft', offset: 10, fill: '#22c55e' }}
+                />
+                <Tooltip content={<CustomChartTooltip />} />
+                <Legend wrapperStyle={{ paddingTop: '20px' }} />
+                <Bar dataKey="sales" fill="#22c55e" name="Vendas (R$)" radius={[8, 8, 0, 0]} isAnimationActive={true} animationDuration={800} />
+                <Bar dataKey="facebookSpend" fill="#ef4444" name="Gastos (R$)" radius={[8, 8, 0, 0]} isAnimationActive={true} animationDuration={800} />
+              </ComposedChart>
+            </ResponsiveContainer>
+            )}
+          </div>
+          {dailySales.length > 0 && (
+            <div className="mt-4 grid grid-cols-2 md:grid-cols-2 gap-4 text-sm">
+              <div className="flex items-center gap-2 text-slate-400">
+                <div className="w-4 h-4 rounded bg-green-500" />
+                <span>Vendas (R$) - Barra Verde</span>
+              </div>
+              <div className="flex items-center gap-2 text-slate-400">
+                <div className="w-4 h-4 rounded bg-red-500" />
+                <span>Gastos (R$) - Barra Vermelha</span>
               </div>
             </div>
           )}
