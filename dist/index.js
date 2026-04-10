@@ -271,10 +271,10 @@ async function getFacebookSpendsByDateRange(startDate, endDate) {
   const endStr = formatDate(endDate);
   return db.select({
     date: facebookSpends.date,
-    spend: sql`CAST(SUM(${facebookSpends.spend}) AS INTEGER)`,
-    impressions: sql`SUM(${facebookSpends.impressions})`,
-    clicks: sql`SUM(${facebookSpends.clicks})`,
-    conversions: sql`SUM(${facebookSpends.conversions})`
+    spend: sql`CAST(COALESCE(SUM(${facebookSpends.spend}), 0) AS SIGNED)`,
+    impressions: sql`COALESCE(SUM(${facebookSpends.impressions}), 0)`,
+    clicks: sql`COALESCE(SUM(${facebookSpends.clicks}), 0)`,
+    conversions: sql`COALESCE(SUM(${facebookSpends.conversions}), 0)`
   }).from(facebookSpends).where(and(
     gte(facebookSpends.date, startStr),
     lte(facebookSpends.date, endStr)
@@ -2013,6 +2013,7 @@ var appRouter = router({
             await upsertFacebookSpend({
               date: spend.date,
               spend: Math.round(spend.spend * 100),
+              // Facebook returns in reais, convert to centavos
               impressions: spend.impressions,
               clicks: spend.clicks,
               conversions: spend.conversions

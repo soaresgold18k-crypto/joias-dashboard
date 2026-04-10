@@ -478,12 +478,12 @@ export const appRouter = router({
             for (const spend of dailySpends) {
               await upsertFacebookSpend({
                 date: spend.date,
-                spend: Math.round(spend.spend * 100),
+                spend: Math.round(spend.spend * 100),  // Facebook returns in reais, convert to centavos
                 impressions: spend.impressions,
                 clicks: spend.clicks,
                 conversions: spend.conversions,
               });
-              totalSpends += spend.spend;
+              totalSpends += spend.spend;  // In reais
             }
           }
 

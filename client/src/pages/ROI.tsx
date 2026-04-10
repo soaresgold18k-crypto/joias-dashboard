@@ -453,9 +453,9 @@ export default function ROI() {
                       return (
                         <tr key={`sales-${day.date}`} className="border-b border-border/50 hover:bg-background/50">
                           <td className="py-3 px-4 text-foreground">{day.date}</td>
-                          <td className="text-right py-3 px-4 text-accent font-bold">R$ {(day.sales).toFixed(2)}</td>
+                          <td className="text-right py-3 px-4 text-accent font-bold">R$ {(day.sales / 100).toFixed(2)}</td>
                           <td className="text-right py-3 px-4 text-orange-500">R$ {(day.facebookSpend / 100).toFixed(2)}</td>
-                          <td className="text-right py-3 px-4 text-green-500 font-bold">R$ {(dayProfit).toFixed(2)}</td>
+                          <td className="text-right py-3 px-4 text-green-500 font-bold">R$ {(dayProfit / 100).toFixed(2)}</td>
                           <td className="text-right py-3 px-4 text-blue-500 font-bold">{dayROI}%</td>
                         </tr>
                       );

@@ -235,10 +235,10 @@ export async function getFacebookSpendsByDateRange(startDate: Date, endDate: Dat
   
   return db.select({
     date: facebookSpends.date,
-    spend: sql<number>`CAST(SUM(${facebookSpends.spend}) AS INTEGER)`,
-    impressions: sql<number>`SUM(${facebookSpends.impressions})`,
-    clicks: sql<number>`SUM(${facebookSpends.clicks})`,
-    conversions: sql<number>`SUM(${facebookSpends.conversions})`,
+    spend: sql<number>`CAST(COALESCE(SUM(${facebookSpends.spend}), 0) AS SIGNED)`,
+    impressions: sql<number>`COALESCE(SUM(${facebookSpends.impressions}), 0)`,
+    clicks: sql<number>`COALESCE(SUM(${facebookSpends.clicks}), 0)`,
+    conversions: sql<number>`COALESCE(SUM(${facebookSpends.conversions}), 0)`,
   }).from(facebookSpends)
     .where(and(
       gte(facebookSpends.date, startStr),
