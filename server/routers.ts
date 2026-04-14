@@ -363,7 +363,7 @@ export const appRouter = router({
       }
 
       const token = await getBlingTokenByUserId(ctx.user.id);
-      return { token: token ? { accessToken: token.accessToken } : null };
+      return { token: token ? { accessToken: token.accessToken, expiresAt: token.expiresAt } : null };
     }),
 
     disconnect: protectedProcedure.mutation(async ({ ctx }) => {

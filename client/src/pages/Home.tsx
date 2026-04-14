@@ -8,8 +8,9 @@ import { useLocation } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
 
 function BlingAuthorizationCard() {
-  const { data: tokenData } = trpc.bling.getToken.useQuery();
+  const { data: tokenData, refetch: refetchToken } = trpc.bling.getToken.useQuery();
   const { data: authUrlData } = trpc.bling.getAuthorizationUrl.useQuery({ redirectUri: `${window.location.origin}/bling-callback` });
+  const [isTokenExpired, setIsTokenExpired] = useState(false);
 
   const handleBlingAuthorization = async () => {
     try {
@@ -32,29 +33,43 @@ function BlingAuthorizationCard() {
     },
   });
 
+  // Detectar se token expirou e mostrar botão de reconexão
+  useEffect(() => {
+    if (tokenData?.token?.expiresAt) {
+      const expiresAt = new Date(tokenData.token.expiresAt).getTime();
+      const now = Date.now();
+      setIsTokenExpired(now > expiresAt);
+    }
+  }, [tokenData]);
+
   if (!authUrlData) {
     return null;
   }
 
   return (
-    <div className="cinema-card">
+    <div className={`cinema-card ${isTokenExpired ? 'border-red-500/50 bg-red-500/5' : ''}`}>
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-bold text-foreground mb-1">Autorização Bling</h2>
           <p className="text-sm text-foreground/60">
-            {isAuthorized ? "✅ Conectado ao Bling" : "Conecte sua conta do Bling para sincronizar produtos"}
+            {isTokenExpired ? "⚠️ Token expirado - Reconecte para continuar" : isAuthorized ? "✅ Conectado ao Bling" : "Conecte sua conta do Bling para sincronizar produtos"}
           </p>
         </div>
-        {isAuthorized ? (
-          <Button onClick={() => disconnectBling()} variant="outline" className="border-red-500/30 text-red-500 hover:bg-red-500/10">
-            <LinkIcon className="w-4 h-4 mr-2" />
+        {isTokenExpired ? (
+          <button onClick={handleBlingAuthorization} className="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded">
+            <LinkIcon className="w-4 h-4 mr-2 inline" />
+            Reconectar Bling
+          </button>
+        ) : isAuthorized ? (
+          <button onClick={() => disconnectBling()} className="px-4 py-2 border border-red-500/30 text-red-500 hover:bg-red-500/10 rounded font-bold">
+            <LinkIcon className="w-4 h-4 mr-2 inline" />
             Desconectar Bling
-          </Button>
+          </button>
         ) : (
-          <Button onClick={handleBlingAuthorization} className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold">
-            <LinkIcon className="w-4 h-4 mr-2" />
+          <button onClick={handleBlingAuthorization} className="px-4 py-2 bg-accent hover:bg-accent/90 text-accent-foreground font-bold rounded">
+            <LinkIcon className="w-4 h-4 mr-2 inline" />
             Conectar Bling
-          </Button>
+          </button>
         )}
       </div>
     </div>
