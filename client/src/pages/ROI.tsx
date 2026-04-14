@@ -103,6 +103,7 @@ export default function ROI() {
   );
 
   const totalSales = summary?.totalSales || 0;
+  const totalOrders = summary?.totalItems || 0;
   const facebookSpend = facebookMetrics?.totalSpend || 0;
   const roi = facebookSpend > 0 ? ((totalSales - facebookSpend) / facebookSpend * 100).toFixed(2) : 0;
   const roas = facebookSpend > 0 ? (totalSales / facebookSpend).toFixed(2) : 0;
@@ -524,7 +525,7 @@ export default function ROI() {
             </div>
             <div className="flex items-center justify-between pb-4 border-b border-border">
               <span className="text-foreground/80">Custo de Aquisição (CAC)</span>
-              <span className="font-bold text-orange-500">{totalSales > 0 ? `R$ ${(facebookSpend / (totalSales / 100)).toFixed(2)}` : "N/A"}</span>
+              <span className="font-bold text-orange-500">{totalOrders > 0 ? `R$ ${(facebookSpend / totalOrders).toFixed(2)}` : "N/A"}</span>
             </div>
             <div className="flex items-center justify-between pb-4 border-b border-border">
               <span className="text-foreground/80">Margem de Lucro</span>
