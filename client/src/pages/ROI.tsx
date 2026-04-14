@@ -2,7 +2,7 @@ import { Card } from "@/components/ui/card";
 import { TrendingUp, DollarSign, Target, BarChart3, Loader2 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ComposedChart, Bar, Area, AreaChart } from "recharts";
 import { trpc } from "@/lib/trpc";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 
 // Custom Tooltip Component with Brazilian Currency Formatting
@@ -58,6 +58,17 @@ export default function ROI() {
   const [activeTab, setActiveTab] = useState<'vendas' | 'gastos'>('vendas');
   const [filterPeriod, setFilterPeriod] = useState<'1' | '7' | '14' | '30' | 'custom'>('30');
   const [customStartDate, setCustomStartDate] = useState<string>(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
+  const [isTokenExpired, setIsTokenExpired] = useState(false);
+  const { data: tokenData } = trpc.bling.getToken.useQuery();
+
+  // Check if Bling token is expired
+  useEffect(() => {
+    if (tokenData?.token?.expiresAt) {
+      const expiresAt = new Date(tokenData.token.expiresAt).getTime();
+      const now = Date.now();
+      setIsTokenExpired(now > expiresAt);
+    }
+  }, [tokenData]);
   const [customEndDate, setCustomEndDate] = useState<string>(new Date().toISOString().split('T')[0]);
 
   const [dateRange, setDateRange] = useState({
@@ -134,13 +145,30 @@ export default function ROI() {
     });
   }, [dailySalesData, dailyFacebookSpends]);
 
-  const { mutate: syncSales, isPending: syncSalesPending } = trpc.products.syncSales.useMutation();
+  const { mutate: syncSales, isPending: syncSalesPending } = trpc.products.syncSales.useMutation({
+    onSuccess: (result) => {
+      if (result.success) {
+        console.log('[ROI Sync] Vendas sincronizadas com sucesso');
+      } else {
+        console.error(`❌ ${result.message}`);
+      }
+    },
+    onError: (error) => {
+      console.error(`❌ Erro ao sincronizar vendas: ${error.message}`);
+    },
+  });
 
   const isLoading = summaryLoading || facebookLoading || dailySalesLoading || !dailyFacebookSpends;
 
   return (
     <div className="min-h-screen bg-background p-6">
       <div className="max-w-7xl mx-auto">
+        {isTokenExpired && (
+          <div className="mb-6 p-4 bg-red-500/10 border border-red-500/50 rounded-lg">
+            <p className="text-red-500 font-bold">Token do Bling expirado</p>
+            <p className="text-red-500/80 text-sm">Por favor, volte ao Dashboard e clique em Reconectar Bling para continuar sincronizando vendas.</p>
+          </div>
+        )}
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-foreground mb-2">ROI - Retorno do Investimento</h1>
           <p className="text-foreground/60">Análise completa de vendas vs gastos com Facebook Ads</p>
