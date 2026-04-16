@@ -6,6 +6,8 @@ import { trpc } from "@/lib/trpc";
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
+import { ProductsRanking } from "@/components/ProductsRanking";
+import { ProductsSoldTable } from "@/components/ProductsSoldTable";
 
 function BlingAuthorizationCard() {
   const { data: tokenData, refetch: refetchToken } = trpc.bling.getToken.useQuery();
@@ -114,6 +116,8 @@ export default function Home() {
   const { data: facebookMetrics, isLoading: facebookLoading } = trpc.facebook.metrics.useQuery(queryParams, { enabled: isAuthenticated });
   const { data: dailySpends } = trpc.facebook.dailySpends.useQuery(queryParams, { enabled: isAuthenticated });
   const { data: dailySales } = trpc.dashboard.dailySales.useQuery(queryParams, { enabled: isAuthenticated });
+  const { data: productsRanking, isLoading: productsRankingLoading } = trpc.dashboard.productsSoldRanking.useQuery(queryParams, { enabled: isAuthenticated });
+  const { data: productsSoldDetail, isLoading: productsSoldDetailLoading } = trpc.dashboard.productsSoldDetail.useQuery(queryParams, { enabled: isAuthenticated });
 
   // Cooldown para evitar rate limiting
   const lastSyncRef = useRef<number>(0);
@@ -482,6 +486,16 @@ export default function Home() {
               ))}
             </div>
           </div>
+        )}
+
+        {/* Ranking de Produtos Vendidos */}
+        {productsRanking && (
+          <ProductsRanking data={productsRanking} isLoading={productsRankingLoading} />
+        )}
+
+        {/* Tabela de Produtos Vendidos */}
+        {productsSoldDetail && (
+          <ProductsSoldTable data={productsSoldDetail} isLoading={productsSoldDetailLoading} />
         )}
       </main>
     </div>

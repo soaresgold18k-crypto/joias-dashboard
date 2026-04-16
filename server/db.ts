@@ -300,3 +300,76 @@ export async function upsertBlingToken(token: InsertBlingToken) {
     await db.insert(blingTokens).values(token);
   }
 }
+
+
+/**
+ * Produtos vendidos - Query helpers
+ */
+export async function getProductsSoldByDateRange(startDate: Date, endDate: Date) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const result = await db.select({
+    productId: sales.productId,
+    productName: products.name,
+    quantity: count(),
+    totalSales: sum(sales.salePrice),
+    totalCost: sum(sales.costPrice),
+    totalProfit: sum(sales.profit),
+    lastSaleDate: sql<string>`MAX(${sales.saleDate})`,
+  }).from(sales)
+    .leftJoin(products, eq(sales.productId, products.id))
+    .where(and(
+      gte(sales.saleDate, startDate),
+      lte(sales.saleDate, endDate)
+    ))
+    .groupBy(sales.productId)
+    .orderBy(sql`SUM(${sales.profit}) DESC`);
+  
+  return result.map(row => ({
+    productId: row.productId,
+    productName: row.productName || 'Produto Desconhecido',
+    quantity: Number(row.quantity) || 0,
+    totalSales: Number(row.totalSales) || 0,
+    totalCost: Number(row.totalCost) || 0,
+    totalProfit: Number(row.totalProfit) || 0,
+    lastSaleDate: row.lastSaleDate,
+  }));
+}
+
+export async function getProductsSoldDetail(startDate: Date, endDate: Date) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const result = await db.select({
+    saleId: sales.id,
+    blingOrderId: sales.blingOrderId,
+    productId: sales.productId,
+    productName: products.name,
+    quantity: sales.quantity,
+    salePrice: sales.salePrice,
+    costPrice: sales.costPrice,
+    profit: sales.profit,
+    profitMargin: sales.profitMargin,
+    saleDate: sales.saleDate,
+  }).from(sales)
+    .leftJoin(products, eq(sales.productId, products.id))
+    .where(and(
+      gte(sales.saleDate, startDate),
+      lte(sales.saleDate, endDate)
+    ))
+    .orderBy(sales.saleDate);
+  
+  return result.map(row => ({
+    saleId: row.saleId,
+    blingOrderId: row.blingOrderId,
+    productId: row.productId,
+    productName: row.productName || 'Produto Desconhecido',
+    quantity: row.quantity,
+    salePrice: Number(row.salePrice) || 0,
+    costPrice: Number(row.costPrice) || 0,
+    profit: Number(row.profit) || 0,
+    profitMargin: row.profitMargin,
+    saleDate: row.saleDate,
+  }));
+}
