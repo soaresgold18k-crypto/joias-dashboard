@@ -6,6 +6,12 @@ import { useState, useMemo, useEffect } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { AdvertisedProductsAnalysis } from "@/components/AdvertisedProductsAnalysis";
 
+// Products to track in ROI
+const TRACKED_PRODUCTS = [
+  "CORRENTE + PULSEIRA IMPERADOR 4MM ( OFERTAS )",
+  "CORRENTE CARTIER + PINGENTE CRUZ TRANÇADA ( OFERTAS )"
+];
+
 // Custom Tooltip Component with Brazilian Currency Formatting
 const CustomChartTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
@@ -104,7 +110,16 @@ export default function ROI() {
     endDate: dateRange.endDate,
   }), [dateRange.startDate, dateRange.endDate]);
 
-  const { data: summary, isLoading: summaryLoading } = trpc.dashboard.summary.useQuery(
+ // Filter sales data for tracked products only
+const filterSalesByTrackedProducts = (sales: any[]) => {
+  return sales.filter(sale => 
+    TRACKED_PRODUCTS.some(product => 
+      sale.productName?.includes(product) || product.includes(sale.productName)
+    )
+  );
+};
+
+const { data: summary, isLoading: summaryLoading } = trpc.dashboard.summary.useQuery(
     queryParams,
     { enabled: isAuthenticated }
   );
@@ -552,7 +567,7 @@ export default function ROI() {
 
         {/* Produtos Anunciados */}
         {campaignsData && (
-          <AdvertisedProductsAnalysis data={campaignsData} isLoading={campaignsLoading} />
+          <AdvertisedProductsAnalysis data={campaignsData} isLoading={campaignsLoading} trackedProducts={TRACKED_PRODUCTS} />
         )}
 
         <Card className="bg-card border-border p-6">

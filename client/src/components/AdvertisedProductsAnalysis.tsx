@@ -21,9 +21,18 @@ interface CampaignProduct {
 interface AdvertisedProductsAnalysisProps {
   data: CampaignProduct[];
   isLoading: boolean;
+  trackedProducts?: string[];
 }
 
-export function AdvertisedProductsAnalysis({ data, isLoading }: AdvertisedProductsAnalysisProps) {
+export function AdvertisedProductsAnalysis({ data, isLoading, trackedProducts = [] }: AdvertisedProductsAnalysisProps) {
+  // Filter data to show only tracked products if provided
+  const filteredData = trackedProducts.length > 0 
+    ? data.filter(item => 
+        trackedProducts.some(product => 
+          item.campaignName?.includes(product) || product.includes(item.campaignName)
+        )
+      )
+    : data;
   if (isLoading) {
     return (
       <Card className="bg-card border-border p-6">
@@ -34,7 +43,7 @@ export function AdvertisedProductsAnalysis({ data, isLoading }: AdvertisedProduc
     );
   }
 
-  if (data.length === 0) {
+  if (filteredData.length === 0) {
     return (
       <Card className="bg-card border-border p-6">
         <p className="text-foreground/60 text-center py-8">Nenhuma campanha encontrada neste período</p>
@@ -65,7 +74,7 @@ export function AdvertisedProductsAnalysis({ data, isLoading }: AdvertisedProduc
             </tr>
           </thead>
           <tbody>
-            {data.map((campaign) => {
+            {filteredData.map((campaign) => {
               const campaignSpendInReais = campaign.campaignSpend;
               const productCostInReais = (campaign.productCost || 0) / 100;
               const productSalesInReais = campaign.productSales / 100;
