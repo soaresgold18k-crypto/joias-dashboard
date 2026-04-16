@@ -183,13 +183,14 @@ export async function getDetailedProfitMetrics(userId: number, startDate: Date, 
   const salesMetrics = await getSalesMetrics(startDate, endDate);
   const userSettings = await getUserSettings(userId);
   
-  if (!salesMetrics || !userSettings) return null;
+  if (!salesMetrics) return null;
   
   const totalSales = Number(salesMetrics.totalSales) || 0;
   const totalItems = Number(salesMetrics.totalItems) || 0;
   const averageTicket = totalItems > 0 ? totalSales / totalItems : 0;
-  const averageDeliveryCost = Number(userSettings.averageDeliveryCost) || 4000;
-  const taxRate = Number(userSettings.taxRate) || 10;
+  // Use defaults if no settings exist: R$ 40.00 = 4000 centavos, 10% tax
+  const averageDeliveryCost = userSettings ? (Number(userSettings.averageDeliveryCost) || 4000) : 4000;
+  const taxRate = userSettings ? (Number(userSettings.taxRate) || 10) : 10;
   
   // Calculate taxes
   const totalTaxes = Math.round(totalSales * (taxRate / 100));

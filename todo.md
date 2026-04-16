@@ -193,3 +193,14 @@
 - [x] Improve legend and axis labels
 - [x] Make responsive for mobile devices
 - [x] Add smooth transitions and hover effects
+
+## Análise de Lucro Detalhada (ROI)
+- [x] Adicionar campos averageDeliveryCost e taxRate na tabela settings
+- [x] Criar função getDetailedProfitMetrics no backend
+- [x] Criar procedure detailedProfitMetrics no tRPC
+- [x] Implementar seção "Análise de Lucro Detalhada" na página ROI
+- [x] Calcular Ticket Médio automaticamente (Total Vendas / Nº Pedidos)
+- [x] Calcular CAC automaticamente (Gasto FB / Nº Pedidos)
+- [x] Calcular Lucro Líquido Real (Faturamento - Taxas - Entrega - FB Ads)
+- [x] Calcular Lucro por Venda e Margem de Lucro Real
+- [x] Aplicar migração SQL para novos campos

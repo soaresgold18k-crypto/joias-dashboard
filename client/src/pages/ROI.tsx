@@ -141,6 +141,12 @@ const { data: summary, isLoading: summaryLoading } = trpc.dashboard.summary.useQ
     { enabled: isAuthenticated }
   );
 
+  // facebookSpend is in reais from metrics, convert to centavos for backend
+  const { data: detailedProfit } = trpc.dashboard.detailedProfitMetrics.useQuery(
+    { ...queryParams, facebookSpend: Math.round(facebookSpend * 100) },
+    { enabled: isAuthenticated && facebookSpend > 0 }
+  );
+
   const { data: campaignsData, isLoading: campaignsLoading } = trpc.facebook.campaigns.useQuery(
     queryParams,
     { enabled: isAuthenticated }
@@ -571,23 +577,72 @@ const { data: summary, isLoading: summaryLoading } = trpc.dashboard.summary.useQ
         )}
 
         <Card className="bg-card border-border p-6">
-          <h3 className="text-xl font-bold text-foreground mb-4">Análise</h3>
-          <div className="space-y-4">
-            <div className="flex items-center justify-between pb-4 border-b border-border">
-              <span className="text-foreground/80">Proporção de Vendas vs Gastos</span>
-              <span className="font-bold text-accent">{totalSales > 0 ? `${((totalSales / (totalSales + facebookSpend)) * 100).toFixed(1)}% vendas` : "N/A"}</span>
+          <div className="flex items-center gap-2 mb-6">
+            <DollarSign className="w-5 h-5 text-accent" />
+            <h3 className="text-xl font-bold text-foreground">Análise de Lucro Detalhada</h3>
+          </div>
+
+          {/* Métricas principais */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div className="bg-background/50 rounded-lg p-4">
+              <p className="text-xs text-foreground/60 mb-1">Ticket Médio</p>
+              <p className="text-xl font-bold text-accent">R$ {detailedProfit ? (detailedProfit.averageTicket / 100).toFixed(2) : (totalOrders > 0 ? (totalSales / 100 / totalOrders).toFixed(2) : '0.00')}</p>
             </div>
-            <div className="flex items-center justify-between pb-4 border-b border-border">
-              <span className="text-foreground/80">Custo de Aquisição (CAC)</span>
-              <span className="font-bold text-orange-500">{totalOrders > 0 ? `R$ ${(facebookSpend / totalOrders).toFixed(2)}` : "N/A"}</span>
+            <div className="bg-background/50 rounded-lg p-4">
+              <p className="text-xs text-foreground/60 mb-1">CAC</p>
+              <p className="text-xl font-bold text-orange-500">R$ {totalOrders > 0 ? (facebookSpend / totalOrders).toFixed(2) : '0.00'}</p>
             </div>
-            <div className="flex items-center justify-between pb-4 border-b border-border">
-              <span className="text-foreground/80">Margem de Lucro</span>
-              <span className="font-bold text-green-500">{totalSales > 0 ? `${((profit / totalSales) * 100).toFixed(1)}%` : "N/A"}</span>
+            <div className="bg-background/50 rounded-lg p-4">
+              <p className="text-xs text-foreground/60 mb-1">Entrega Média</p>
+              <p className="text-xl font-bold text-blue-400">R$ {detailedProfit ? (detailedProfit.totalDeliveryCost / detailedProfit.totalItems / 100).toFixed(2) : '40.00'}</p>
+            </div>
+            <div className="bg-background/50 rounded-lg p-4">
+              <p className="text-xs text-foreground/60 mb-1">Taxas (10%)</p>
+              <p className="text-xl font-bold text-yellow-500">R$ {detailedProfit ? (detailedProfit.totalTaxes / 100).toFixed(2) : '0.00'}</p>
+            </div>
+          </div>
+
+          {/* Cálculo detalhado */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
+              <span className="text-foreground/80">Faturamento Total</span>
+              <span className="font-bold text-accent">R$ {(totalSales / 100).toFixed(2)}</span>
+            </div>
+            <div className="flex items-center justify-between pb-3 border-b border-border">
+              <span className="text-foreground/80">(-) Taxas (10%)</span>
+              <span className="font-bold text-yellow-500">- R$ {detailedProfit ? (detailedProfit.totalTaxes / 100).toFixed(2) : (totalSales * 0.1 / 100).toFixed(2)}</span>
+            </div>
+            <div className="flex items-center justify-between pb-3 border-b border-border">
+              <span className="text-foreground/80">(-) Entrega ({totalOrders} pedidos x R$ {detailedProfit ? (detailedProfit.totalDeliveryCost / detailedProfit.totalItems / 100).toFixed(2) : '40.00'})</span>
+              <span className="font-bold text-blue-400">- R$ {detailedProfit ? (detailedProfit.totalDeliveryCost / 100).toFixed(2) : (totalOrders * 40).toFixed(2)}</span>
+            </div>
+            <div className="flex items-center justify-between pb-3 border-b border-border">
+              <span className="text-foreground/80">(-) Gasto Facebook Ads</span>
+              <span className="font-bold text-red-500">- R$ {facebookSpend.toFixed(2)}</span>
+            </div>
+            <div className="flex items-center justify-between pb-3 border-b border-border bg-background/30 rounded-lg p-3 mt-2">
+              <span className="text-lg text-foreground font-bold">= Lucro Líquido Real</span>
+              <span className={`text-2xl font-bold ${detailedProfit && detailedProfit.totalProfitAfterDeductions > 0 ? 'text-green-500' : 'text-red-500'}`}>
+                R$ {detailedProfit ? (detailedProfit.totalProfitAfterDeductions / 100).toFixed(2) : '0.00'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between pb-3 border-b border-border">
+              <span className="text-foreground/80">Lucro por Venda</span>
+              <span className={`font-bold ${detailedProfit && detailedProfit.profitPerSale > 0 ? 'text-green-500' : 'text-red-500'}`}>
+                R$ {detailedProfit ? (detailedProfit.profitPerSale / 100).toFixed(2) : '0.00'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between pb-3 border-b border-border">
+              <span className="text-foreground/80">Margem de Lucro Real</span>
+              <span className={`font-bold ${detailedProfit && detailedProfit.marginPercentage > 0 ? 'text-green-500' : 'text-red-500'}`}>
+                {detailedProfit ? detailedProfit.marginPercentage.toFixed(1) : '0.0'}%
+              </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-foreground/80">Status</span>
-              <span className={`font-bold ${profit > 0 ? 'text-green-500' : 'text-red-500'}`}>{profit > 0 ? '✅ Lucrativo' : '❌ Prejuízo'}</span>
+              <span className={`font-bold ${detailedProfit && detailedProfit.totalProfitAfterDeductions > 0 ? 'text-green-500' : 'text-red-500'}`}>
+                {detailedProfit && detailedProfit.totalProfitAfterDeductions > 0 ? '✅ Lucrativo' : '❌ Prejuízo'}
+              </span>
             </div>
           </div>
         </Card>
