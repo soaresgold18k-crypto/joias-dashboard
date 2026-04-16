@@ -223,3 +223,120 @@ export function formatCurrency(cents: number): string {
     currency: "BRL",
   }).format(cents / 100);
 }
+
+
+/**
+ * Interface para campanha do Facebook
+ */
+interface FacebookCampaign {
+  id: string;
+  name: string;
+  spend: number;
+  impressions: number;
+  clicks: number;
+  conversions: number;
+}
+
+/**
+ * Busca campanhas de uma conta de anúncios
+ */
+export async function getFacebookCampaigns(
+  adAccountId: string,
+  startDate: Date,
+  endDate: Date
+): Promise<FacebookCampaign[]> {
+  try {
+    const formatDate = (date: Date) => date.toISOString().split("T")[0];
+    
+    // Formatar Ad Account ID com prefixo 'act_' se necessário
+    const formattedAdAccountId = adAccountId.startsWith('act_') 
+      ? adAccountId 
+      : `act_${adAccountId}`;
+    
+    const url = `https://graph.facebook.com/v25.0/${formattedAdAccountId}/campaigns?` +
+      `fields=id,name,insights.time_range({"since":"${formatDate(startDate)}","until":"${formatDate(endDate)}"})` +
+      `{spend,impressions,clicks,conversions}&` +
+      `access_token=${ENV.facebookClientToken}`;
+    
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error(`Facebook API error: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    
+    if (!data.data || !Array.isArray(data.data)) {
+      console.warn("[Facebook] No campaigns found");
+      return [];
+    }
+
+    return data.data.map((campaign: any) => {
+      const insights = campaign.insights?.data?.[0] || {};
+      return {
+        id: campaign.id,
+        name: campaign.name || "Unnamed Campaign",
+        spend: parseFloat(insights.spend) || 0,
+        impressions: parseInt(insights.impressions) || 0,
+        clicks: parseInt(insights.clicks) || 0,
+        conversions: parseInt(insights.conversions) || 0,
+      };
+    });
+  } catch (error) {
+    console.error("[Facebook] Error fetching campaigns:", error);
+    throw error;
+  }
+}
+
+/**
+ * Função de matching automático entre nome da campanha e nome do produto
+ * Retorna score de similaridade (0-100)
+ */
+export function calculateSimilarity(str1: string, str2: string): number {
+  // Normalizar strings
+  const s1 = str1.toLowerCase().trim();
+  const s2 = str2.toLowerCase().trim();
+  
+  // Se forem iguais, retorna 100
+  if (s1 === s2) return 100;
+  
+  // Se um contém o outro, retorna 80
+  if (s1.includes(s2) || s2.includes(s1)) return 80;
+  
+  // Algoritmo de Levenshtein simplificado
+  const longer = s1.length > s2.length ? s1 : s2;
+  const shorter = s1.length > s2.length ? s2 : s1;
+  
+  if (longer.length === 0) return 100;
+  
+  const editDistance = getEditDistance(longer, shorter);
+  const maxLength = longer.length;
+  
+  return Math.round(((maxLength - editDistance) / maxLength) * 100);
+}
+
+/**
+ * Calcula distância de edição entre duas strings
+ */
+function getEditDistance(s1: string, s2: string): number {
+  const costs: number[] = [];
+  
+  for (let i = 0; i <= s1.length; i++) {
+    let lastValue = i;
+    for (let j = 0; j <= s2.length; j++) {
+      if (i === 0) {
+        costs[j] = j;
+      } else if (j > 0) {
+        let newValue = costs[j - 1];
+        if (s1.charAt(i - 1) !== s2.charAt(j - 1)) {
+          newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+        }
+        costs[j - 1] = lastValue;
+        lastValue = newValue;
+      }
+    }
+    if (i > 0) costs[s2.length] = lastValue;
+  }
+  
+  return costs[s2.length];
+}

@@ -3,12 +3,12 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
-import { getAllProducts, getSalesMetrics, upsertProduct, getFacebookSpendMetrics, getFacebookSpendsByDateRange, upsertFacebookSpend, getBlingTokenByUserId, upsertBlingToken, getDb, getProductsSoldByDateRange, getProductsSoldDetail } from "./db";
+import { getAllProducts, getSalesMetrics, upsertProduct, getFacebookSpendMetrics, getFacebookSpendsByDateRange, upsertFacebookSpend, getBlingTokenByUserId, upsertBlingToken, getDb, getProductsSoldByDateRange, getProductsSoldDetail, getCampaignsWithProducts, getSalesForProduct } from "./db";
 import { getDailySales, getTotalSalesByPeriod } from "./daily-sales.service";
 import { syncProductsFromBlingV3 } from "./bling-v3.service";
 import { syncSalesFromBling } from "./bling-sales.service";
 import { generateMonthlyReportData, formatReportHTML, notifyHighValueSale, notifyDailyProfitTarget } from "./reports.service";
-import { getTotalSpend, calculateROI, getDailySpend, getFacebookAdAccounts } from "./facebook.service";
+import { getTotalSpend, calculateROI, getDailySpend, getFacebookAdAccounts, getFacebookCampaigns } from "./facebook.service";
 import { getPixelRealTimeData, getPixelDailySpend } from "./facebook-pixel.service";
 import { generateBlingAuthorizationUrl, exchangeCodeForToken, calculateExpirationDate } from "./bling-oauth.service";
 import { blingTokens, sales } from "../drizzle/schema";
@@ -593,6 +593,66 @@ export const appRouter = router({
           return mapped;
         } catch (error) {
           console.error("[Facebook] Error fetching daily spends:", error);
+          return [];
+        }
+      }),
+
+    campaigns: publicProcedure
+      .input(
+        z.object({
+          startDate: z.number(),
+          endDate: z.number(),
+        })
+      )
+      .query(async ({ input }) => {
+        try {
+          const startDate = new Date(input.startDate);
+          const endDate = new Date(input.endDate);
+          
+          // Buscar contas de anúncios
+          const accounts = await getFacebookAdAccounts();
+          if (accounts.length === 0) return [];
+          
+          // Buscar campanhas de cada conta
+          let allCampaigns: any[] = [];
+          for (const account of accounts) {
+            const campaigns = await getFacebookCampaigns(account.id, startDate, endDate);
+            allCampaigns = [...allCampaigns, ...campaigns];
+          }
+          
+          // Mapear campanhas com produtos
+          const campaignsWithProducts = await getCampaignsWithProducts(allCampaigns, startDate, endDate);
+          
+          // Para cada campanha com produto, buscar vendas do produto
+          const result = await Promise.all(
+            campaignsWithProducts.map(async (campaign) => {
+              let productSales = null;
+              if (campaign.productId) {
+                productSales = await getSalesForProduct(campaign.productId, startDate, endDate);
+              }
+              
+              return {
+                campaignId: campaign.campaignId,
+                campaignName: campaign.campaignName,
+                campaignSpend: campaign.campaignSpend,
+                campaignImpressions: campaign.campaignImpressions,
+                campaignClicks: campaign.campaignClicks,
+                campaignConversions: campaign.campaignConversions,
+                productId: campaign.productId || null,
+                productName: campaign.productName || null,
+                productCost: campaign.productCost || null,
+                matchScore: campaign.matchScore,
+                productSales: Number(productSales?.totalSales || 0),
+                productCostTotal: Number(productSales?.totalCost || 0),
+                productProfit: Number(productSales?.totalProfit || 0),
+                productQuantity: Number(productSales?.totalItems || 0),
+              };
+            })
+          );
+          
+          return result;
+        } catch (error) {
+          console.error("[Facebook] Error fetching campaigns:", error);
           return [];
         }
       }),

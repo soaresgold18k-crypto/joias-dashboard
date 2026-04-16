@@ -4,6 +4,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsi
 import { trpc } from "@/lib/trpc";
 import { useState, useMemo, useEffect } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
+import { AdvertisedProductsAnalysis } from "@/components/AdvertisedProductsAnalysis";
 
 // Custom Tooltip Component with Brazilian Currency Formatting
 const CustomChartTooltip = ({ active, payload, label }: any) => {
@@ -121,6 +122,11 @@ export default function ROI() {
   const profit = totalSales - facebookSpend;
 
   const { data: dailySalesData, isLoading: dailySalesLoading } = trpc.dashboard.dailySales.useQuery(
+    queryParams,
+    { enabled: isAuthenticated }
+  );
+
+  const { data: campaignsData, isLoading: campaignsLoading } = trpc.facebook.campaigns.useQuery(
     queryParams,
     { enabled: isAuthenticated }
   );
@@ -542,6 +548,11 @@ export default function ROI() {
               </table>
             </div>
           </Card>
+        )}
+
+        {/* Produtos Anunciados */}
+        {campaignsData && (
+          <AdvertisedProductsAnalysis data={campaignsData} isLoading={campaignsLoading} />
         )}
 
         <Card className="bg-card border-border p-6">

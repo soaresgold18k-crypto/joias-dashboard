@@ -373,3 +373,117 @@ export async function getProductsSoldDetail(startDate: Date, endDate: Date) {
     saleDate: row.saleDate,
   }));
 }
+
+
+/**
+ * Busca campanhas com produtos mapeados automaticamente
+ */
+export async function getCampaignsWithProducts(
+  campaigns: Array<{ id: string; name: string; spend: number; impressions: number; clicks: number; conversions: number }>,
+  startDate: Date,
+  endDate: Date
+) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  // Buscar todos os produtos
+  const allProducts = await db.select().from(products);
+  
+  // Para cada campanha, encontrar o produto mais similar
+  return campaigns.map(campaign => {
+    let bestMatch = null;
+    let bestScore = 0;
+    
+    for (const product of allProducts) {
+      // Calcular similaridade entre nome da campanha e nome do produto
+      const score = calculateSimilarity(campaign.name, product.name);
+      
+      if (score > bestScore && score >= 60) { // Mínimo 60% de similaridade
+        bestScore = score;
+        bestMatch = product;
+      }
+    }
+    
+    return {
+      campaignId: campaign.id,
+      campaignName: campaign.name,
+      campaignSpend: campaign.spend,
+      campaignImpressions: campaign.impressions,
+      campaignClicks: campaign.clicks,
+      campaignConversions: campaign.conversions,
+      productId: bestMatch?.id,
+      productName: bestMatch?.name,
+      productCost: bestMatch?.costPrice,
+      matchScore: bestScore,
+    };
+  });
+}
+
+/**
+ * Função de matching automático entre nome da campanha e nome do produto
+ */
+function calculateSimilarity(str1: string, str2: string): number {
+  const s1 = str1.toLowerCase().trim();
+  const s2 = str2.toLowerCase().trim();
+  
+  if (s1 === s2) return 100;
+  if (s1.includes(s2) || s2.includes(s1)) return 80;
+  
+  const longer = s1.length > s2.length ? s1 : s2;
+  const shorter = s1.length > s2.length ? s2 : s1;
+  
+  if (longer.length === 0) return 100;
+  
+  const editDistance = getEditDistance(longer, shorter);
+  const maxLength = longer.length;
+  
+  return Math.round(((maxLength - editDistance) / maxLength) * 100);
+}
+
+/**
+ * Calcula distância de edição entre duas strings
+ */
+function getEditDistance(s1: string, s2: string): number {
+  const costs: number[] = [];
+  
+  for (let i = 0; i <= s1.length; i++) {
+    let lastValue = i;
+    for (let j = 0; j <= s2.length; j++) {
+      if (i === 0) {
+        costs[j] = j;
+      } else if (j > 0) {
+        let newValue = costs[j - 1];
+        if (s1.charAt(i - 1) !== s2.charAt(j - 1)) {
+          newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+        }
+        costs[j - 1] = lastValue;
+        lastValue = newValue;
+      }
+    }
+    if (i > 0) costs[s2.length] = lastValue;
+  }
+  
+  return costs[s2.length];
+}
+
+/**
+ * Busca vendas de um produto específico por período
+ */
+export async function getSalesForProduct(productId: number, startDate: Date, endDate: Date) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const result = await db.select({
+    totalSales: sum(sales.salePrice),
+    totalCost: sum(sales.costPrice),
+    totalProfit: sum(sales.profit),
+    totalItems: count(),
+  }).from(sales)
+    .where(and(
+      eq(sales.productId, productId),
+      gte(sales.saleDate, startDate),
+      lte(sales.saleDate, endDate)
+    ));
+  
+  return result.length > 0 ? result[0] : null;
+}
