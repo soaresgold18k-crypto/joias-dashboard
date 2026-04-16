@@ -92,6 +92,8 @@ export const settings = mysqlTable("settings", {
   dailyProfitTarget: int("dailyProfitTarget").default(100000), // Meta de lucro diário em centavos (padrão R$ 1000)
   notificationEmail: varchar("notificationEmail", { length: 320 }),
   enableEmailNotifications: int("enableEmailNotifications").default(1), // 0 ou 1
+  averageDeliveryCost: int("averageDeliveryCost").default(4000), // Custo medio de entrega em centavos (padrao R$ 40,00)
+  taxRate: int("taxRate").default(10), // Taxa percentual (padrao 10%)
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

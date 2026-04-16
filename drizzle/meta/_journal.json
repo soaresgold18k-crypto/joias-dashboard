@@ -29,6 +29,13 @@
       "when": 1774884298781,
       "tag": "0003_breezy_wolf_cub",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1776380976374,
+      "tag": "0004_melted_stone_men",
+      "breakpoints": true
     }
   ]
 }

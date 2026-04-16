@@ -3,7 +3,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
-import { getAllProducts, getSalesMetrics, upsertProduct, getFacebookSpendMetrics, getFacebookSpendsByDateRange, upsertFacebookSpend, getBlingTokenByUserId, upsertBlingToken, getDb, getProductsSoldByDateRange, getProductsSoldDetail, getCampaignsWithProducts, getSalesForProduct } from "./db";
+import { getAllProducts, getSalesMetrics, upsertProduct, getFacebookSpendMetrics, getFacebookSpendsByDateRange, upsertFacebookSpend, getBlingTokenByUserId, upsertBlingToken, getDb, getProductsSoldByDateRange, getProductsSoldDetail, getCampaignsWithProducts, getSalesForProduct, getDetailedProfitMetrics } from "./db";
 import { getDailySales, getTotalSalesByPeriod } from "./daily-sales.service";
 import { syncProductsFromBlingV3 } from "./bling-v3.service";
 import { syncSalesFromBling } from "./bling-sales.service";
@@ -251,6 +251,37 @@ export const appRouter = router({
         const startDate = new Date(input.startDate);
         const endDate = new Date(input.endDate);
         return await getProductsSoldDetail(startDate, endDate);
+      }),
+
+    detailedProfitMetrics: protectedProcedure
+      .input(
+        z.object({
+          startDate: z.number(),
+          endDate: z.number(),
+          facebookSpend: z.number().default(0),
+        })
+      )
+      .query(async ({ input, ctx }) => {
+        const startDate = new Date(input.startDate);
+        const endDate = new Date(input.endDate);
+        const metrics = await getDetailedProfitMetrics(ctx.user!.id, startDate, endDate, input.facebookSpend);
+        
+        if (!metrics) {
+          return {
+            averageTicket: 0,
+            profitPerSale: 0,
+            totalProfitAfterDeductions: 0,
+            marginPercentage: 0,
+            totalTaxes: 0,
+            totalDeliveryCost: 0,
+            totalSales: 0,
+            totalCost: 0,
+            totalProfit: 0,
+            totalItems: 0,
+          };
+        }
+        
+        return metrics;
       }),
   }),
 

@@ -177,6 +177,44 @@ export async function getSalesMetrics(startDate: Date, endDate: Date) {
 }
 
 /**
+ * Calculate detailed profit metrics including average ticket and profit per sale
+ */
+export async function getDetailedProfitMetrics(userId: number, startDate: Date, endDate: Date, facebookSpend: number) {
+  const salesMetrics = await getSalesMetrics(startDate, endDate);
+  const userSettings = await getUserSettings(userId);
+  
+  if (!salesMetrics || !userSettings) return null;
+  
+  const totalSales = Number(salesMetrics.totalSales) || 0;
+  const totalItems = Number(salesMetrics.totalItems) || 0;
+  const averageTicket = totalItems > 0 ? totalSales / totalItems : 0;
+  const averageDeliveryCost = Number(userSettings.averageDeliveryCost) || 4000;
+  const taxRate = Number(userSettings.taxRate) || 10;
+  
+  // Calculate taxes
+  const totalTaxes = Math.round(totalSales * (taxRate / 100));
+  
+  // Calculate profit per sale
+  const profitPerSale = averageTicket - averageDeliveryCost - (averageTicket * (taxRate / 100)) - (facebookSpend > 0 ? facebookSpend / totalItems : 0);
+  
+  // Calculate total profit after all deductions
+  const totalProfitAfterDeductions = totalSales - totalTaxes - (averageDeliveryCost * totalItems) - facebookSpend;
+  
+  // Calculate margin
+  const marginPercentage = totalSales > 0 ? (totalProfitAfterDeductions / totalSales) * 100 : 0;
+  
+  return {
+    averageTicket,
+    profitPerSale,
+    totalProfitAfterDeductions,
+    marginPercentage,
+    totalTaxes,
+    totalDeliveryCost: averageDeliveryCost * totalItems,
+    ...salesMetrics,
+  };
+}
+
+/**
  * Configurações - Query helpers
  */
 export async function getUserSettings(userId: number) {
@@ -195,6 +233,8 @@ export async function upsertUserSettings(setting: InsertSetting) {
       dailyProfitTarget: setting.dailyProfitTarget,
       notificationEmail: setting.notificationEmail,
       enableEmailNotifications: setting.enableEmailNotifications,
+      averageDeliveryCost: setting.averageDeliveryCost,
+      taxRate: setting.taxRate,
     },
   });
 }
