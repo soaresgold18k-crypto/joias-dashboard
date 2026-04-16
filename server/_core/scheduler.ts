@@ -1,10 +1,70 @@
 import { syncSalesFromBling } from "../bling-sales.service";
 import { getFacebookAdAccounts, getDailySpend } from "../facebook.service";
-import { getDb } from "../db";
+import { getDb, getBlingTokenByUserId } from "../db";
 import { users } from "../../drizzle/schema";
+import { refreshAccessToken, calculateExpirationDate, isTokenExpired } from "../bling-oauth.service";
+import { upsertBlingToken } from "../db";
 
 let blingInterval: NodeJS.Timeout | null = null;
 let facebookInterval: NodeJS.Timeout | null = null;
+let blingTokenRefreshInterval: NodeJS.Timeout | null = null;
+
+/**
+ * Renova o token do Bling automaticamente para todos os usuários
+ * Executa a cada 4 horas para garantir que o token nunca expire
+ */
+async function refreshBlingTokensForAllUsers() {
+  try {
+    const db = await getDb();
+    if (!db) {
+      console.error("[Scheduler] Database connection failed");
+      return;
+    }
+
+    const allUsers = await db.select().from(users);
+
+    for (const user of allUsers) {
+      try {
+        const blingToken = await getBlingTokenByUserId(user.id);
+        
+        if (!blingToken || !blingToken.refreshToken) {
+          console.log(`[Scheduler] Usuário ${user.id} não tem token Bling, pulando...`);
+          continue;
+        }
+
+        // Verificar se o token vai expirar nas próximas 2 horas
+        const twoHoursFromNow = new Date(Date.now() + 2 * 60 * 60 * 1000);
+        const tokenExpiresAt = blingToken.expiresAt ? new Date(blingToken.expiresAt) : new Date(0);
+        
+        if (tokenExpiresAt <= twoHoursFromNow) {
+          console.log(`[Scheduler] Token Bling do usuário ${user.id} vai expirar em breve, renovando...`);
+          
+          try {
+            const refreshedToken = await refreshAccessToken(blingToken.refreshToken);
+            const expiresAt = calculateExpirationDate(refreshedToken.expires_in);
+            
+            await upsertBlingToken({
+              userId: user.id,
+              accessToken: refreshedToken.access_token,
+              refreshToken: refreshedToken.refresh_token || blingToken.refreshToken,
+              expiresAt,
+            });
+            
+            console.log(`[Scheduler] ✅ Token Bling do usuário ${user.id} renovado com sucesso! Expira em: ${expiresAt.toISOString()}`);
+          } catch (refreshError) {
+            console.error(`[Scheduler] ❌ Erro ao renovar token Bling do usuário ${user.id}:`, refreshError);
+          }
+        } else {
+          console.log(`[Scheduler] Token Bling do usuário ${user.id} ainda válido até ${tokenExpiresAt.toISOString()}`);
+        }
+      } catch (error) {
+        console.error(`[Scheduler] Erro ao verificar token Bling do usuário ${user.id}:`, error);
+      }
+    }
+  } catch (error) {
+    console.error("[Scheduler] Erro ao renovar tokens Bling:", error);
+  }
+}
 
 /**
  * Sincroniza vendas do Bling para o usuário atual
@@ -86,6 +146,17 @@ async function syncFacebookForCurrentUser() {
 export function startScheduler() {
   console.log("[Scheduler] Iniciando agendador de sincronizações automáticas");
 
+  // 🔄 NOVO: Renovar token Bling a cada 4 horas (14400000 ms)
+  blingTokenRefreshInterval = setInterval(async () => {
+    try {
+      console.log("[Scheduler] 🔄 Iniciando renovação automática de tokens Bling...");
+      await refreshBlingTokensForAllUsers();
+      console.log("[Scheduler] ✅ Renovação de tokens Bling concluída");
+    } catch (error: unknown) {
+      console.error("[Scheduler] ❌ Erro ao renovar tokens Bling:", error);
+    }
+  }, 4 * 60 * 60 * 1000); // 4 horas
+
   // Sincronizar Bling a cada 30 minutos (1800000 ms)
   blingInterval = setInterval(async () => {
     try {
@@ -110,6 +181,12 @@ export function startScheduler() {
 
   // Executar uma sincronização inicial imediatamente
   console.log("[Scheduler] Executando sincronização inicial...");
+  
+  // 🔄 NOVO: Renovar tokens Bling imediatamente ao iniciar
+  refreshBlingTokensForAllUsers().catch((error: unknown) =>
+    console.error("[Scheduler] Erro na renovação inicial de tokens Bling:", error)
+  );
+  
   syncBlingForCurrentUser().catch((error: unknown) =>
     console.error("[Scheduler] Erro na sincronização inicial do Bling:", error)
   );
@@ -130,5 +207,9 @@ export function stopScheduler() {
   if (facebookInterval) {
     clearInterval(facebookInterval);
     facebookInterval = null;
+  }
+  if (blingTokenRefreshInterval) {
+    clearInterval(blingTokenRefreshInterval);
+    blingTokenRefreshInterval = null;
   }
 }

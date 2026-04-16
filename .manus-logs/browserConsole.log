@@ -2232,3 +2232,47 @@
 [2026-04-16T23:17:01.077Z] {"timestamp":1776381419028,"level":"DEBUG","args":["[vite] connected."],"stack":null}
 [2026-04-16T23:17:01.077Z] {"timestamp":1776381419140,"level":"INFO","args":["%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools","font-weight:bold"],"stack":null}
 [2026-04-16T23:17:01.077Z] {"timestamp":1776381419316,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}
+[2026-04-16T23:17:53.032Z] {"timestamp":1776381471490,"level":"DEBUG","args":["[vite]","hot updated: /src/index.css"],"stack":null}
+[2026-04-16T23:18:20.082Z] {"timestamp":1776381498074,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-16T23:18:20.082Z] {"timestamp":1776381498092,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-16T23:18:20.082Z] {"timestamp":1776381498251,"level":"INFO","args":["%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools","font-weight:bold"],"stack":null}
+[2026-04-16T23:18:20.082Z] {"timestamp":1776381498454,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}
+[2026-04-16T23:18:26.079Z] {"timestamp":1776381504582,"level":"ERROR","args":["❌ Erro ao sincronizar vendas: Token do Bling expirou. Por favor, reconecte sua conta."],"stack":"Error\n    at console.<computed> [as error] (http://127.0.0.1:3000/__manus__/debug-collector.js:391:37)\n    at Object.onSuccess (http://127.0.0.1:3000/src/pages/Home.tsx:184:17)\n    at Object.originalFn (http://127.0.0.1:3000/@fs/home/ubuntu/joias-dashboard/node_modules/.vite/deps/@trpc_react-query.js?v=b71a049a:665:177)\n    at mutationSuccessOverride (http://127.0.0.1:3000/@fs/home/ubuntu/joias-dashboard/node_modules/.vite/deps/@trpc_react-query.js?v=b71a049a:557:408)\n    at Object.onSuccess (http://127.0.0.1:3000/@fs/home/ubuntu/joias-dashboard/node_modules/.vite/deps/@trpc_react-query.js?v=b71a049a:667:16)\n    at Mutation.execute (http://127.0.0.1:3000/@fs/home/ubuntu/joias-dashboard/node_modules/.vite/deps/chunk-NCYC6RU2.js?v=b71a049a:2005:37)"}
+[2026-04-16T23:19:01.343Z] {"timestamp":1776381539013,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-16T23:19:01.343Z] {"timestamp":1776381539547,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-16T23:19:05.777Z] {"timestamp":1776381543408,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-16T23:19:05.777Z] {"timestamp":1776381543865,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-16T23:19:12.095Z] {"timestamp":1776381549751,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-16T23:19:12.095Z] {"timestamp":1776381550221,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-16T23:19:18.904Z] {"timestamp":1776381556562,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-16T23:19:18.904Z] {"timestamp":1776381557057,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-16T23:21:04.327Z] {"timestamp":1776381660967,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-16T23:21:04.327Z] {"timestamp":1776381661475,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-16T23:21:15.607Z] {"timestamp":1776381673266,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-16T23:21:15.607Z] {"timestamp":1776381673751,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-16T23:22:01.030Z] {"timestamp":1776381719317,"level":"LOG","args":["[Global Sync] Executando sincronizacao automatica..."],"stack":null}
+[2026-04-16T23:22:01.030Z] {"timestamp":1776381719317,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}
+[2026-04-16T23:22:15.471Z] {"timestamp":1776381733120,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-16T23:22:15.471Z] {"timestamp":1776381733596,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-16T23:22:23.589Z] {"timestamp":1776381741241,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-16T23:22:23.589Z] {"timestamp":1776381741755,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-16T23:23:38.345Z] {"timestamp":1776381815997,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-16T23:23:38.345Z] {"timestamp":1776381816456,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-16T23:27:01.030Z] {"timestamp":1776382019316,"level":"LOG","args":["[Global Sync] Executando sincronizacao automatica..."],"stack":null}
+[2026-04-16T23:27:01.030Z] {"timestamp":1776382019317,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}
+[2026-04-16T23:32:01.032Z] {"timestamp":1776382319316,"level":"LOG","args":["[Global Sync] Executando sincronizacao automatica..."],"stack":null}
+[2026-04-16T23:32:01.032Z] {"timestamp":1776382319317,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}
+[2026-04-16T23:37:01.031Z] {"timestamp":1776382619316,"level":"LOG","args":["[Global Sync] Executando sincronizacao automatica..."],"stack":null}
+[2026-04-16T23:37:01.031Z] {"timestamp":1776382619318,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}
+[2026-04-16T23:42:01.032Z] {"timestamp":1776382919316,"level":"LOG","args":["[Global Sync] Executando sincronizacao automatica..."],"stack":null}
+[2026-04-16T23:42:01.032Z] {"timestamp":1776382919317,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}
+[2026-04-16T23:47:01.031Z] {"timestamp":1776383219316,"level":"LOG","args":["[Global Sync] Executando sincronizacao automatica..."],"stack":null}
+[2026-04-16T23:47:01.031Z] {"timestamp":1776383219317,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}
+[2026-04-16T23:47:20.546Z] {"timestamp":1776383238524,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-16T23:47:20.546Z] {"timestamp":1776383238642,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-16T23:47:20.546Z] {"timestamp":1776383239784,"level":"INFO","args":["%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools","font-weight:bold"],"stack":null}
+[2026-04-16T23:47:20.546Z] {"timestamp":1776383240015,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}
+[2026-04-16T23:47:46.742Z] {"timestamp":1776383264725,"level":"DEBUG","args":["[Manus] Debug collector initialized (no rrweb, UI events only)"],"stack":null}
+[2026-04-16T23:47:46.742Z] {"timestamp":1776383265111,"level":"DEBUG","args":["[vite] connected."],"stack":null}
+[2026-04-16T23:47:46.742Z] {"timestamp":1776383266177,"level":"INFO","args":["%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools","font-weight:bold"],"stack":null}
+[2026-04-16T23:47:46.742Z] {"timestamp":1776383266415,"level":"LOG","args":["[Global Sync] Sincronizacao iniciada com sucesso"],"stack":null}

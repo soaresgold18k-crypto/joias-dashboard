@@ -204,3 +204,9 @@
 - [x] Calcular Lucro Líquido Real (Faturamento - Taxas - Entrega - FB Ads)
 - [x] Calcular Lucro por Venda e Margem de Lucro Real
 - [x] Aplicar migração SQL para novos campos
+
+## FEATURE: Refresh Automático do Token Bling
+- [x] Implementar job de refresh automático em background (a cada 4 horas)
+- [x] Adicionar retry automático quando token expirar durante requisição
+- [x] Salvar refresh token no banco para persistência
+- [x] Testar refresh automático
