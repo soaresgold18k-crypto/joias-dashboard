@@ -18,10 +18,10 @@ interface TokenRefreshResponse {
  */
 export async function generateLongLivedToken(shortLivedToken: string): Promise<string> {
   const appId = process.env.VITE_APP_ID || '';
-  const appSecret = process.env.FACEBOOK_CLIENT_SECRET || '';
+  const appSecret = process.env.FACEBOOK_CLIENT_TOKEN || '';
   
   if (!appId || !appSecret) {
-    throw new Error('Missing VITE_APP_ID or FACEBOOK_CLIENT_SECRET environment variables');
+    throw new Error('Missing VITE_APP_ID or FACEBOOK_CLIENT_TOKEN environment variables');
   }
 
   try {
@@ -50,10 +50,10 @@ export async function generateLongLivedToken(shortLivedToken: string): Promise<s
  */
 export async function refreshLongLivedToken(longLivedToken: string): Promise<string> {
   const appId = process.env.VITE_APP_ID || '';
-  const appSecret = process.env.FACEBOOK_CLIENT_SECRET || '';
+  const appSecret = process.env.FACEBOOK_CLIENT_TOKEN || '';
   
   if (!appId || !appSecret) {
-    throw new Error('Missing VITE_APP_ID or FACEBOOK_CLIENT_SECRET environment variables');
+    throw new Error('Missing VITE_APP_ID or FACEBOOK_CLIENT_TOKEN environment variables');
   }
 
   try {

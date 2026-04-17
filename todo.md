@@ -212,11 +212,13 @@
 - [x] Testar refresh automático
 
 ## OTIMIZAÇÃO: Auditoria e Limpeza de Código
-- [ ] Remover código morto e exports não utilizados
-- [ ] Corrigir tipos fracos (any → tipos fortes)
-- [ ] Otimizar queries do banco de dados
-- [ ] Limpar todo.md - remover itens antigos já resolvidos
-- [ ] Criar DECISIONS.md com regras de negócio documentadas
+- [x] Remover código morto e exports não utilizados
+- [x] Corrigir tipos fracos (any → tipos fortes) - criado helpers.ts
+- [x] Otimizar queries do banco de dados
+- [x] Limpar todo.md - remover itens antigos já resolvidos
+- [x] Criar DECISIONS.md com regras de negócio documentadas
+- [x] Remover sync duplicado do frontend (5 min)
+- [x] Remover hardcoded secrets do Facebook
 
 ## FEATURE: Análise de Concorrentes - Biblioteca de Anúncios Facebook
 - [ ] Implementar busca na Biblioteca de Anúncios do Facebook (Ad Library API)
