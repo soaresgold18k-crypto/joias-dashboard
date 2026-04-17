@@ -17,8 +17,12 @@ interface TokenRefreshResponse {
  * @returns Token de longa duração
  */
 export async function generateLongLivedToken(shortLivedToken: string): Promise<string> {
-  const appId = '893449520342434'; // DASH BOARD App ID
-  const appSecret = '86c9ef1e8770ff230751a53549319095'; // DASH BOARD App Secret
+  const appId = process.env.VITE_APP_ID || '';
+  const appSecret = process.env.FACEBOOK_CLIENT_SECRET || '';
+  
+  if (!appId || !appSecret) {
+    throw new Error('Missing VITE_APP_ID or FACEBOOK_CLIENT_SECRET environment variables');
+  }
 
   try {
     const url = `https://graph.facebook.com/v25.0/oauth/access_token?grant_type=fb_exchange_token&client_id=${appId}&client_secret=${appSecret}&fb_exchange_token=${shortLivedToken}`;
@@ -45,8 +49,12 @@ export async function generateLongLivedToken(shortLivedToken: string): Promise<s
  * @returns Token renovado
  */
 export async function refreshLongLivedToken(longLivedToken: string): Promise<string> {
-  const appId = '893449520342434'; // DASH BOARD App ID
-  const appSecret = '86c9ef1e8770ff230751a53549319095'; // DASH BOARD App Secret
+  const appId = process.env.VITE_APP_ID || '';
+  const appSecret = process.env.FACEBOOK_CLIENT_SECRET || '';
+  
+  if (!appId || !appSecret) {
+    throw new Error('Missing VITE_APP_ID or FACEBOOK_CLIENT_SECRET environment variables');
+  }
 
   try {
     const url = `https://graph.facebook.com/v25.0/oauth/access_token?grant_type=fb_exchange_token&client_id=${appId}&client_secret=${appSecret}&fb_exchange_token=${longLivedToken}`;

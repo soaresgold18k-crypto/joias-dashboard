@@ -210,3 +210,30 @@
 - [x] Adicionar retry automático quando token expirar durante requisição
 - [x] Salvar refresh token no banco para persistência
 - [x] Testar refresh automático
+
+## OTIMIZAÇÃO: Auditoria e Limpeza de Código
+- [ ] Remover código morto e exports não utilizados
+- [ ] Corrigir tipos fracos (any → tipos fortes)
+- [ ] Otimizar queries do banco de dados
+- [ ] Limpar todo.md - remover itens antigos já resolvidos
+- [ ] Criar DECISIONS.md com regras de negócio documentadas
+
+## FEATURE: Análise de Concorrentes - Biblioteca de Anúncios Facebook
+- [ ] Implementar busca na Biblioteca de Anúncios do Facebook (Ad Library API)
+- [ ] Criar página "Concorrentes" no dashboard
+- [ ] Mostrar anúncios ativos dos concorrentes
+- [ ] Analisar criativos, textos e CTAs dos concorrentes
+- [ ] Comparar métricas com seus próprios anúncios
+
+## FEATURE: Análise de Concorrentes - Instagram
+- [ ] Implementar busca de perfis de concorrentes no Instagram
+- [ ] Mostrar métricas públicas (seguidores, engajamento)
+- [ ] Analisar frequência de posts e stories
+- [ ] Identificar tendências do nicho de joias
+
+## FEATURE: Painel Central de Inteligência
+- [ ] Criar dashboard unificado com todas as métricas
+- [ ] Implementar alertas inteligentes (ROI baixo, estoque baixo, etc)
+- [ ] Criar seção de tendências do mercado de joias
+- [ ] Implementar comparativo mensal (mês atual vs mês anterior)
+- [ ] Adicionar projeção de lucro baseada em tendências
