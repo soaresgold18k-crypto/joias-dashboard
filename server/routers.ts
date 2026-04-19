@@ -3,7 +3,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
-import { getAllProducts, getSalesMetrics, upsertProduct, getFacebookSpendMetrics, getFacebookSpendsByDateRange, upsertFacebookSpend, getBlingTokenByUserId, upsertBlingToken, getDb, getProductsSoldByDateRange, getProductsSoldDetail, getCampaignsWithProducts, getSalesForProduct, getDetailedProfitMetrics } from "./db";
+import { getAllProducts, getSalesMetrics, upsertProduct, getFacebookSpendMetrics, getFacebookSpendsByDateRange, upsertFacebookSpend, getBlingTokenByUserId, upsertBlingToken, getDb, getProductsSoldByDateRange, getProductsSoldDetail, getCampaignsWithProducts, getSalesForProduct, getDetailedProfitMetrics, getExchangeMetrics, getExchangesByPeriod, getExchangeRateByPeriod, upsertExchange } from "./db";
 import { getDailySales, getTotalSalesByPeriod } from "./daily-sales.service";
 import { syncProductsFromBlingV3 } from "./bling-v3.service";
 import { syncSalesFromBling } from "./bling-sales.service";
@@ -11,7 +11,7 @@ import { generateMonthlyReportData, formatReportHTML, notifyHighValueSale, notif
 import { getTotalSpend, calculateROI, getDailySpend, getFacebookAdAccounts, getFacebookCampaigns } from "./facebook.service";
 import { getPixelRealTimeData, getPixelDailySpend } from "./facebook-pixel.service";
 import { generateBlingAuthorizationUrl, exchangeCodeForToken, calculateExpirationDate } from "./bling-oauth.service";
-import { blingTokens, sales } from "../drizzle/schema";
+import { blingTokens, sales, exchanges } from "../drizzle/schema";
 import { eq, and, gte, lte } from "drizzle-orm";
 
 
@@ -803,6 +803,108 @@ export const appRouter = router({
             quantity: 0,
           };
         }
+      }),
+  }),
+  exchanges: router({
+    // Buscar métricas de trocas
+    metrics: protectedProcedure
+      .input(z.object({
+        period: z.enum(['today', 'week', 'month', 'lastMonth']).default('month'),
+      }).optional())
+      .query(async ({ input }) => {
+        const period = input?.period ?? 'month';
+        const now = new Date();
+        let startDate: Date;
+        let endDate: Date = now;
+
+        if (period === 'today') {
+          startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        } else if (period === 'week') {
+          startDate = new Date(now);
+          startDate.setDate(now.getDate() - 7);
+        } else if (period === 'lastMonth') {
+          startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+          endDate = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
+        } else {
+          startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        }
+
+        const [metrics, rate] = await Promise.all([
+          getExchangeMetrics(startDate, endDate),
+          getExchangeRateByPeriod(startDate, endDate),
+        ]);
+
+        return {
+          totalExchanges: metrics?.totalExchanges ?? 0,
+          totalQuantity: metrics?.totalQuantity ?? 0,
+          totalCostCents: metrics?.totalCost ?? 0,
+          totalCost: (metrics?.totalCost ?? 0) / 100,
+          exchangeRate: rate.exchangeRate,
+          totalSales: rate.totalSales,
+        };
+      }),
+
+    // Listar trocas com detalhes
+    list: protectedProcedure
+      .input(z.object({
+        period: z.enum(['today', 'week', 'month', 'lastMonth']).default('month'),
+      }).optional())
+      .query(async ({ input }) => {
+        const period = input?.period ?? 'month';
+        const now = new Date();
+        let startDate: Date;
+        let endDate: Date = now;
+
+        if (period === 'today') {
+          startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        } else if (period === 'week') {
+          startDate = new Date(now);
+          startDate.setDate(now.getDate() - 7);
+        } else if (period === 'lastMonth') {
+          startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+          endDate = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
+        } else {
+          startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        }
+
+        const items = await getExchangesByPeriod(startDate, endDate);
+        return items.map(e => ({
+          ...e,
+          costPriceReais: e.costPrice / 100,
+          totalCostReais: (e.costPrice * e.quantity) / 100,
+        }));
+      }),
+
+    // Adicionar troca manualmente
+    add: protectedProcedure
+      .input(z.object({
+        blingOrderId: z.string(),
+        productId: z.number(),
+        quantity: z.number().min(1).default(1),
+        costPrice: z.number(), // em reais
+        reason: z.string().optional(),
+        exchangeDate: z.date().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        await upsertExchange({
+          blingOrderId: input.blingOrderId,
+          productId: input.productId,
+          quantity: input.quantity,
+          costPrice: Math.round(input.costPrice * 100), // converter para centavos
+          reason: input.reason ?? null,
+          exchangeDate: input.exchangeDate ?? new Date(),
+        });
+        return { success: true };
+      }),
+
+    // Deletar troca
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        const db = await getDb();
+        if (!db) return { success: false };
+        await db.delete(exchanges).where(eq(exchanges.id, input.id));
+        return { success: true };
       }),
   }),
 });

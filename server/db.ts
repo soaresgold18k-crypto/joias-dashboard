@@ -528,3 +528,110 @@ export async function getSalesForProduct(productId: number, startDate: Date, end
   
   return result.length > 0 ? result[0] : null;
 }
+
+// ─── Exchange Helpers ────────────────────────────────────────────────────────
+
+import { exchanges, InsertExchange } from "../drizzle/schema";
+
+export async function upsertExchange(exchange: InsertExchange): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+  try {
+    await db.insert(exchanges).values(exchange).onDuplicateKeyUpdate({
+      set: {
+        quantity: exchange.quantity,
+        costPrice: exchange.costPrice,
+        reason: exchange.reason,
+        exchangeDate: exchange.exchangeDate,
+      },
+    });
+  } catch (error) {
+    console.error("[Database] Error upserting exchange:", error);
+    throw error;
+  }
+}
+
+export async function getExchangeMetrics(startDate?: Date, endDate?: Date) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const start = startDate ?? new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  const end = endDate ?? new Date();
+
+  const result = await db.execute(sql`
+    SELECT
+      COUNT(*) as totalExchanges,
+      COALESCE(SUM(e.quantity), 0) as totalQuantity,
+      COALESCE(SUM(e.costPrice * e.quantity), 0) as totalCost
+    FROM exchanges e
+    WHERE e.exchangeDate >= ${start} AND e.exchangeDate <= ${end}
+  `);
+
+  const row = (result[0] as unknown as any[])[0] as any;
+  return {
+    totalExchanges: Number(row?.totalExchanges ?? 0),
+    totalQuantity: Number(row?.totalQuantity ?? 0),
+    totalCost: Number(row?.totalCost ?? 0),
+  };
+}
+
+export async function getExchangesByPeriod(startDate?: Date, endDate?: Date) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const start = startDate ?? new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  const end = endDate ?? new Date();
+
+  const result = await db.execute(sql`
+    SELECT
+      e.id,
+      e.blingOrderId,
+      e.quantity,
+      e.costPrice,
+      e.reason,
+      e.exchangeDate,
+      e.createdAt,
+      p.name as productName,
+      p.salePrice as productSalePrice
+    FROM exchanges e
+    LEFT JOIN products p ON e.productId = p.id
+    WHERE e.exchangeDate >= ${start} AND e.exchangeDate <= ${end}
+    ORDER BY e.exchangeDate DESC
+  `);
+
+  return (result[0] as unknown as any[]).map((row: any) => ({
+    id: Number(row.id),
+    blingOrderId: String(row.blingOrderId),
+    quantity: Number(row.quantity),
+    costPrice: Number(row.costPrice),
+    reason: row.reason ? String(row.reason) : null,
+    exchangeDate: new Date(row.exchangeDate),
+    createdAt: new Date(row.createdAt),
+    productName: row.productName ? String(row.productName) : "Produto desconhecido",
+    productSalePrice: Number(row.productSalePrice ?? 0),
+  }));
+}
+
+export async function getExchangeRateByPeriod(startDate?: Date, endDate?: Date) {
+  const db = await getDb();
+  if (!db) return { exchangeRate: 0, totalSales: 0, totalExchanges: 0 };
+
+  const start = startDate ?? new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  const end = endDate ?? new Date();
+
+  const salesResult = await db.execute(sql`
+    SELECT COUNT(*) as totalSales FROM sales
+    WHERE saleDate >= ${start} AND saleDate <= ${end}
+  `);
+
+  const exchangeResult = await db.execute(sql`
+    SELECT COUNT(*) as totalExchanges FROM exchanges
+    WHERE exchangeDate >= ${start} AND exchangeDate <= ${end}
+  `);
+
+  const totalSales = Number((salesResult[0] as unknown as any[])[0]?.totalSales ?? 0);
+  const totalExchanges = Number((exchangeResult[0] as unknown as any[])[0]?.totalExchanges ?? 0);
+  const exchangeRate = totalSales > 0 ? (totalExchanges / totalSales) * 100 : 0;
+
+  return { exchangeRate, totalSales, totalExchanges };
+}

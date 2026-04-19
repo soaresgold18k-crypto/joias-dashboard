@@ -132,3 +132,20 @@ export const blingTokens = mysqlTable("blingTokens", {
 
 export type BlingToken = typeof blingTokens.$inferSelect;
 export type InsertBlingToken = typeof blingTokens.$inferInsert;
+
+/**
+ * Trocas de produtos (rastreamento de devoluções e trocas)
+ */
+export const exchanges = mysqlTable("exchanges", {
+  id: int("id").autoincrement().primaryKey(),
+  blingOrderId: varchar("blingOrderId", { length: 64 }).notNull(),
+  productId: int("productId").notNull(),
+  quantity: int("quantity").notNull().default(1),
+  costPrice: int("costPrice").notNull(), // Custo da troca em centavos
+  reason: text("reason"), // Motivo da troca (defeito, tamanho, cor, etc)
+  exchangeDate: timestamp("exchangeDate").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Exchange = typeof exchanges.$inferSelect;
+export type InsertExchange = typeof exchanges.$inferInsert;

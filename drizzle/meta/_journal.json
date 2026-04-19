@@ -36,6 +36,13 @@
       "when": 1776380976374,
       "tag": "0004_melted_stone_men",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1776440651169,
+      "tag": "0005_married_paladin",
+      "breakpoints": true
     }
   ]
 }

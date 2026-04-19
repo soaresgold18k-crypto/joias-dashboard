@@ -118,6 +118,7 @@ export default function Home() {
   const { data: dailySales } = trpc.dashboard.dailySales.useQuery(queryParams, { enabled: isAuthenticated });
   const { data: productsRanking, isLoading: productsRankingLoading } = trpc.dashboard.productsSoldRanking.useQuery(queryParams, { enabled: isAuthenticated });
   const { data: productsSoldDetail, isLoading: productsSoldDetailLoading } = trpc.dashboard.productsSoldDetail.useQuery(queryParams, { enabled: isAuthenticated });
+  const { data: exchangeMetrics } = trpc.exchanges.metrics.useQuery({ period: activePeriod === 'hoje' ? 'today' : activePeriod === 'semana' ? 'week' : activePeriod === 'mes' ? 'month' : 'lastMonth' }, { enabled: isAuthenticated });
 
   // Cooldown para evitar rate limiting
   const lastSyncRef = useRef<number>(0);
@@ -324,7 +325,7 @@ export default function Home() {
         </div>
 
         {/* Cards de Métricas */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-7 gap-4">
           <Card className="cinema-card">
             <div className="space-y-2">
               <p className="text-sm text-foreground/60">Total de Vendas</p>
@@ -384,6 +385,25 @@ export default function Home() {
                 {facebookLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : `${(facebookMetrics?.roi || 0).toFixed(2)}x`}
               </p>
               <p className="text-xs text-foreground/50">Retorno do investimento</p>
+            </div>
+          </Card>
+
+          <Card className="cinema-card border-orange-500/30">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-foreground/60">Trocas</p>
+                <span className={`text-xs font-medium px-1.5 py-0.5 rounded ${
+                  (exchangeMetrics?.exchangeRate ?? 0) < 5 ? 'bg-green-500/20 text-green-400' :
+                  (exchangeMetrics?.exchangeRate ?? 0) < 10 ? 'bg-yellow-500/20 text-yellow-400' :
+                  'bg-red-500/20 text-red-400'
+                }`}>
+                  {(exchangeMetrics?.exchangeRate ?? 0).toFixed(1)}%
+                </span>
+              </div>
+              <p className="text-3xl font-bold text-orange-400">
+                {exchangeMetrics?.totalExchanges ?? 0}
+              </p>
+              <p className="text-xs text-red-400">-{new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(exchangeMetrics?.totalCost ?? 0)}</p>
             </div>
           </Card>
         </div>

@@ -21,15 +21,20 @@ import {
 } from "@/components/ui/sidebar";
 import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { LayoutDashboard, LogOut, PanelLeft, Users } from "lucide-react";
+import { LayoutDashboard, LogOut, PanelLeft, Users, TrendingUp, Package, Instagram as InstagramIcon, Target, ShoppingBag, ArrowLeftRight } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
 import { Button } from "./ui/button";
 
 const menuItems = [
-  { icon: LayoutDashboard, label: "Page 1", path: "/" },
-  { icon: Users, label: "Page 2", path: "/some-path" },
+  { icon: LayoutDashboard, label: "Dashboard", path: "/" },
+  { icon: TrendingUp, label: "ROI", path: "/roi" },
+  { icon: ArrowLeftRight, label: "Trocas", path: "/trocas" },
+  { icon: Package, label: "Produtos", path: "/produtos" },
+  { icon: Target, label: "Facebook Ads", path: "/facebook-ads" },
+  { icon: InstagramIcon, label: "Instagram", path: "/instagram" },
+  { icon: ShoppingBag, label: "Bling", path: "/bling" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";

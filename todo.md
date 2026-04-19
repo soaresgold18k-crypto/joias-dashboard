@@ -239,3 +239,15 @@
 - [ ] Criar seção de tendências do mercado de joias
 - [ ] Implementar comparativo mensal (mês atual vs mês anterior)
 - [ ] Adicionar projeção de lucro baseada em tendências
+
+## FEATURE: Módulo de Trocas (Exchanges)
+- [ ] Criar tabela `exchanges` no banco de dados (id, userId, blingOrderId, date, productId, costPrice, reason)
+- [ ] Criar migration SQL para adicionar tabela de trocas
+- [ ] Implementar função para sincronizar trocas do Bling
+- [ ] Criar helpers para calcular taxa de trocas (% em relação às vendas)
+- [ ] Criar página "Trocas" com tabela de trocas detalhadas
+- [ ] Implementar gráficos de trocas por produto
+- [ ] Adicionar card de "Taxa de Trocas" no dashboard
+- [ ] Adicionar card de "Custo Total de Trocas" no dashboard
+- [ ] Integrar análise de trocas na página ROI
+- [ ] Testar sincronização de trocas com dados reais do Bling
