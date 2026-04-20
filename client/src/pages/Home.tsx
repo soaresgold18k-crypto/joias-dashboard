@@ -258,6 +258,7 @@ export default function Home() {
             <button onClick={() => navigate('/produtos')} className="text-sm text-foreground/70 hover:text-accent transition-colors cursor-pointer">Produtos</button>
             <button onClick={() => navigate('/instagram')} className="text-sm text-foreground/70 hover:text-accent transition-colors cursor-pointer">Instagram</button>
             <button onClick={() => navigate('/roi')} className="text-sm text-foreground/70 hover:text-accent transition-colors cursor-pointer">ROI</button>
+            <button onClick={() => navigate('/trocas')} className="text-sm text-foreground/70 hover:text-accent transition-colors cursor-pointer">Trocas</button>
             <button onClick={() => navigate('/bling')} className="text-sm text-foreground/70 hover:text-accent transition-colors cursor-pointer">Bling</button>
             <span className="text-sm text-foreground/70">{user?.name}</span>
             <Button variant="outline" size="sm" onClick={() => logout()} className="border-accent/30 text-foreground hover:bg-accent/10">
