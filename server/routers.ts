@@ -879,7 +879,7 @@ export const appRouter = router({
     add: protectedProcedure
       .input(z.object({
         blingOrderId: z.string(),
-        productId: z.number(),
+        productName: z.string(), // nome livre do produto
         quantity: z.number().min(1).default(1),
         costPrice: z.number(), // em reais
         reason: z.string().optional(),
@@ -888,7 +888,8 @@ export const appRouter = router({
       .mutation(async ({ input }) => {
         await upsertExchange({
           blingOrderId: input.blingOrderId,
-          productId: input.productId,
+          productId: 0, // sem vínculo obrigatório com produto
+          productName: input.productName,
           quantity: input.quantity,
           costPrice: Math.round(input.costPrice * 100), // converter para centavos
           reason: input.reason ?? null,

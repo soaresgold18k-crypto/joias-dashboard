@@ -43,6 +43,13 @@
       "when": 1776440651169,
       "tag": "0005_married_paladin",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1776697647492,
+      "tag": "0006_warm_edwin_jarvis",
+      "breakpoints": true
     }
   ]
 }

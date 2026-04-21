@@ -251,3 +251,8 @@
 - [ ] Adicionar card de "Custo Total de Trocas" no dashboard
 - [ ] Integrar análise de trocas na página ROI
 - [ ] Testar sincronização de trocas com dados reais do Bling
+
+## FEATURE: Vincular Vendas Bling na Aba Trocas
+- [ ] Mostrar total de vendas do período na página Trocas
+- [ ] Calcular taxa de trocas com base no total de vendas real do Bling
+- [ ] Exibir card "X trocas de Y vendas" para contexto visual claro

@@ -65,7 +65,7 @@ export default function Exchanges() {
     }
     addMutation.mutate({
       blingOrderId: form.blingOrderId,
-      productId: Number(form.productId),
+      productName: form.productId,
       quantity: Number(form.quantity),
       costPrice: Number(form.costPrice),
       reason: form.reason || undefined,
@@ -140,18 +140,12 @@ export default function Exchanges() {
                   </div>
                   <div>
                     <Label className="text-gray-300">Produto *</Label>
-                    <Select value={form.productId} onValueChange={(v) => setForm({ ...form, productId: v })}>
-                      <SelectTrigger className="bg-gray-800 border-gray-600 text-white mt-1">
-                        <SelectValue placeholder="Selecione o produto" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-gray-800 border-gray-600">
-                        {(products ?? []).map((p: any) => (
-                          <SelectItem key={p.id} value={String(p.id)} className="text-white hover:bg-gray-700">
-                            {p.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Input
+                      placeholder="Ex: Pulseira Imperador 6mm"
+                      value={form.productId}
+                      onChange={(e) => setForm({ ...form, productId: e.target.value })}
+                      className="bg-gray-800 border-gray-600 text-white mt-1"
+                    />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>

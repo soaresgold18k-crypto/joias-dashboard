@@ -139,7 +139,8 @@ export type InsertBlingToken = typeof blingTokens.$inferInsert;
 export const exchanges = mysqlTable("exchanges", {
   id: int("id").autoincrement().primaryKey(),
   blingOrderId: varchar("blingOrderId", { length: 64 }).notNull(),
-  productId: int("productId").notNull(),
+  productId: int("productId").notNull().default(0),
+  productName: varchar("productName", { length: 255 }), // Nome livre do produto
   quantity: int("quantity").notNull().default(1),
   costPrice: int("costPrice").notNull(), // Custo da troca em centavos
   reason: text("reason"), // Motivo da troca (defeito, tamanho, cor, etc)

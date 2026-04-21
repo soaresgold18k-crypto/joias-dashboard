@@ -1,125 +1,91 @@
-# 💎 Dashboard de Lucro - Joias
+# 💎 Soares Gold 18k — Dashboard de Lucro
 
-Um dashboard completo e inteligente para gerenciar vendas, custos e ROI de campanhas de Facebook Ads para negócios de joias.
+> Painel central de inteligência de negócios para joalherias — integrando Bling ERP, Meta Ads (Facebook/Instagram), análise de ROI, rastreamento de trocas e análise de concorrentes em tempo real.
 
-**Live Demo:** [joiasdash-jfjkfsd7.manus.space](https://joiasdash-jfjkfsd7.manus.space)
+**Live:** [joiasdash-jfjkfsd7.manus.space](https://joiasdash-jfjkfsd7.manus.space)
 
 ---
 
 ## 🎯 Visão Geral
 
-O **Dashboard de Lucro** é uma aplicação web moderna que integra dados do **Bling** (ERP) e **Facebook Ads** para fornecer análises em tempo real sobre:
+O **Dashboard de Lucro** é um sistema web completo desenvolvido para a **Soares Gold 18k**, permitindo que o gestor acompanhe em um único painel:
 
-- 💰 **Vendas Diárias**: Sincronização automática de pedidos do Bling
-- 📊 **Gastos em Publicidade**: Métricas completas do Facebook Ads
-- 📈 **ROI em Tempo Real**: Cálculo automático de retorno sobre investimento
-- 🎨 **Interface Intuitiva**: Dashboard moderno com gráficos e tabelas
-
----
-
-## ✨ Funcionalidades Principais
-
-### 📱 Dashboard Principal
-- **Resumo Executivo**: Total de vendas, gastos, lucro e ROAS
-- **Sincronização Automática**: Atualização a cada 5 minutos
-- **Período Flexível**: Filtre por Hoje, Esta Semana, Este Mês, Mês Passado
-
-### 💳 Integração Bling
-- Sincronização de todos os pedidos e vendas
-- Suporte a múltiplos produtos
-- Histórico completo de transações
-- Autorização OAuth segura
-
-### 📢 Integração Facebook Ads
-- Gastos diários de campanhas
-- Impressões, cliques e CPM
-- Histórico de 25+ dias
-- Sincronização automática
-
-### 📊 Análise ROI
-- **Tabela de Vendas Diárias**: Vendas vs Gastos vs Lucro vs ROI
-- **Vendas Individuais**: Detalhamento de cada pedido
-- **Gastos Diários**: Métricas completas de Facebook Ads
-- **Gráfico de Tendência**: Visualização de vendas vs ROI
-- **Análise Comparativa**: Proporção, CAC, Margem de Lucro
+- 📊 **Vendas diárias** sincronizadas do Bling ERP
+- 💰 **Gastos com anúncios** do Facebook Ads em tempo real
+- 📈 **ROI, ROAS e Lucro Líquido** calculados automaticamente
+- 🔄 **Trocas e devoluções** com taxa percentual
+- 🏆 **Ranking de produtos** mais vendidos
+- 🎯 **Análise por campanha** — qual produto cada campanha está vendendo
+- 🔁 **Refresh automático de token** Bling (nunca expira)
 
 ---
 
-## 🛠️ Stack Tecnológico
+## 🛠️ Stack Tecnológica
 
-### Frontend
-- **React 19** - UI framework
-- **Tailwind CSS 4** - Styling
-- **tRPC** - Type-safe API calls
-- **Recharts** - Data visualization
-- **shadcn/ui** - Component library
-
-### Backend
-- **Express.js** - Web server
-- **tRPC** - RPC framework
-- **Drizzle ORM** - Database layer
-- **MySQL/TiDB** - Database
-
-### Integrações
-- **Manus OAuth** - Autenticação
-- **Bling API** - ERP integration
-- **Facebook Graph API** - Ads data
+| Camada | Tecnologia |
+|--------|-----------|
+| **Frontend** | React 19 + Tailwind CSS 4 + shadcn/ui |
+| **Backend** | Node.js + Express 4 + tRPC 11 |
+| **Banco de Dados** | MySQL (TiDB) via Drizzle ORM |
+| **Autenticação** | Manus OAuth 2.0 |
+| **Tipagem** | TypeScript end-to-end |
+| **Build** | Vite 6 |
+| **Gráficos** | Recharts |
 
 ---
 
-## 🚀 Como Começar
+## 🔌 Integrações Ativas
 
-### Pré-requisitos
-- Node.js 22+
-- pnpm
-- Credenciais Bling (API Key + Client Secret)
-- Credenciais Facebook Ads (Account ID + Token)
+### Bling ERP (v3)
+- Sincronização automática de pedidos (status: `atendido`)
+- Sincronização de catálogo de produtos
+- **Refresh automático de token OAuth a cada 4 horas** (nunca expira)
+- Retry automático em caso de token expirado
+- Botão "Reconectar Bling" visível quando token inválido
 
-### Instalação
+### Meta / Facebook Ads
+- Sincronização de gastos diários por campanha
+- Cálculo de ROAS, CPC, CPM por campanha
+- Matching automático campanha ↔ produto (algoritmo de similaridade Levenshtein)
+- Análise de ROI por produto anunciado
+- Filtro de produtos rastreados específicos
 
-```bash
-# Clone o repositório
-git clone https://github.com/evveame-creator/joias-dashboard.git
-cd joias-dashboard
+---
 
-# Instale as dependências
-pnpm install
+## 📐 Regras de Negócio (CRÍTICAS)
 
-# Configure as variáveis de ambiente
-cp .env.example .env
-# Edite .env com suas credenciais
+### Conversão de Valores
+- **Todos os valores no banco são armazenados em centavos** (inteiros)
+- Conversão para reais: `valor / 100`
+- Conversão para centavos: `Math.round(valor * 100)`
+- ⚠️ **NUNCA dividir por 100 duas vezes** — bug crítico já corrigido
 
-# Execute as migrações do banco de dados
-pnpm drizzle-kit generate
-pnpm drizzle-kit migrate
+### Pedidos Bling
+- Processar **somente pedidos com status `atendido`**
+- Ignorar pedidos cancelados, em aberto ou em andamento
 
-# Inicie o servidor de desenvolvimento
-pnpm dev
+### Cálculo de Lucro
+```
+Lucro Líquido = Faturamento - Taxas (10%) - Entrega (R$ 40/pedido) - Gasto Facebook
+Margem de Lucro = Lucro Líquido / Faturamento × 100
+CAC = Gasto Facebook / Número de Pedidos
+ROI = (Lucro Líquido / Gasto Facebook) × 100
+ROAS = Faturamento / Gasto Facebook
+Ticket Médio = Faturamento Total / Número de Pedidos
 ```
 
-### Variáveis de Ambiente Necessárias
-
-```env
-# Banco de Dados
-DATABASE_URL=mysql://user:password@localhost:3306/joias_dashboard
-
-# Manus OAuth
-VITE_APP_ID=seu_app_id
-OAUTH_SERVER_URL=https://api.manus.im
-VITE_OAUTH_PORTAL_URL=https://oauth.manus.im
-
-# Bling
-BLING_API_KEY=sua_api_key
-BLING_CLIENT_SECRET=seu_client_secret
-
-# Facebook Ads
-FACEBOOK_AD_ACCOUNT_ID=seu_account_id
-FACEBOOK_CLIENT_TOKEN=seu_token
-FACEBOOK_PIXEL_ID=seu_pixel_id
-
-# JWT
-JWT_SECRET=sua_chave_secreta_jwt
+### Taxa de Trocas
 ```
+Taxa de Trocas = (Total de Trocas / Total de Vendas) × 100
+Status: Excelente (< 2%) | Atenção (2-5%) | Crítico (> 5%)
+```
+
+### Matching Campanha ↔ Produto
+- Algoritmo de similaridade de strings (Levenshtein distance)
+- Match ≥ 80%: Verde (perfeito)
+- Match 60-79%: Amarelo (parcial)
+- Match < 60%: Vermelho (sem match)
+- **Dica:** Renomear produtos no Bling com o mesmo nome das campanhas do Facebook para match perfeito
 
 ---
 
@@ -127,210 +93,193 @@ JWT_SECRET=sua_chave_secreta_jwt
 
 ```
 joias-dashboard/
-├── client/                 # Frontend React
+├── client/
 │   ├── src/
-│   │   ├── pages/         # Páginas (Home, ROI, etc)
-│   │   ├── components/    # Componentes reutilizáveis
-│   │   ├── contexts/      # React contexts
-│   │   ├── lib/           # Utilitários
-│   │   └── App.tsx        # Roteamento
-│   └── public/            # Assets estáticos
-├── server/                # Backend Express
-│   ├── routers.ts         # Definição de procedures tRPC
-│   ├── db.ts              # Query helpers
-│   └── _core/             # Infraestrutura (OAuth, LLM, etc)
-├── drizzle/               # Schema do banco de dados
-├── shared/                # Tipos compartilhados
-└── package.json
+│   │   ├── pages/
+│   │   │   ├── Home.tsx                   ← Dashboard principal
+│   │   │   ├── ROI.tsx                    ← Análise de ROI e Lucro
+│   │   │   ├── Exchanges.tsx              ← Módulo de Trocas
+│   │   │   ├── Products.tsx               ← Catálogo de Produtos
+│   │   │   ├── FacebookAds.tsx            ← Análise de Anúncios
+│   │   │   └── Instagram.tsx              ← Instagram (em desenvolvimento)
+│   │   ├── components/
+│   │   │   ├── DashboardLayout.tsx        ← Layout com sidebar
+│   │   │   ├── AdvertisedProductsAnalysis.tsx ← ROI por produto/campanha
+│   │   │   ├── ProductsRanking.tsx        ← Top 10 produtos
+│   │   │   └── ProductsSoldTable.tsx      ← Tabela de vendas detalhada
+│   │   └── contexts/
+│   │       └── SyncContext.tsx            ← Controle de sincronização
+├── server/
+│   ├── routers.ts                         ← Todos os endpoints tRPC
+│   ├── db.ts                              ← Helpers de banco de dados
+│   ├── bling-v3.service.ts                ← Integração Bling API v3
+│   ├── bling-oauth.service.ts             ← OAuth Bling
+│   ├── bling-sales.service.ts             ← Sincronização de vendas
+│   ├── facebook.service.ts                ← Integração Meta Ads API
+│   ├── facebook-token-refresh.service.ts  ← Refresh token Facebook
+│   ├── daily-sales.service.ts             ← Serviço de vendas diárias
+│   └── _core/
+│       ├── scheduler.ts                   ← Jobs automáticos
+│       ├── helpers.ts                     ← Funções utilitárias centralizadas
+│       ├── env.ts                         ← Variáveis de ambiente
+│       └── llm.ts                         ← Integração LLM
+├── drizzle/
+│   └── schema.ts                          ← Schema do banco de dados
+├── DECISIONS.md                           ← Decisões de arquitetura
+├── ROADMAP.md                             ← Roadmap de funcionalidades
+└── todo.md                                ← Lista de tarefas
 ```
 
 ---
 
-## 🔄 Fluxo de Dados
+## 🗄️ Schema do Banco de Dados
 
-```
-┌─────────────────┐
-│   Bling API     │
-│  (Vendas/ERP)   │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────────────┐
-│   Backend (Express)     │
-│  - Sincronização        │
-│  - Cálculos de ROI      │
-│  - Autenticação         │
-└────────┬────────────────┘
-         │
-         ▼
-┌─────────────────────────┐
-│   Frontend (React)      │
-│  - Dashboard            │
-│  - Gráficos             │
-│  - Tabelas              │
-└────────┬────────────────┘
-         │
-         ▼
-┌─────────────────┐
-│   Usuário       │
-│   (Você!)       │
-└─────────────────┘
+| Tabela | Descrição |
+|--------|-----------|
+| `users` | Usuários autenticados (admin/user) |
+| `sales` | Pedidos sincronizados do Bling |
+| `products` | Catálogo de produtos do Bling |
+| `facebookSpends` | Gastos diários do Facebook Ads |
+| `blingTokens` | Tokens OAuth do Bling por usuário |
+| `exchanges` | Trocas e devoluções registradas |
+| `settings` | Configurações por usuário (taxas, entrega) |
+| `reports` | Relatórios gerados |
 
-┌──────────────────────┐
-│ Facebook Ads API     │
-│ (Gastos/Métricas)    │
-└────────┬─────────────┘
-         │
-         ▼
-    [Backend]
+---
+
+## ⚙️ Variáveis de Ambiente
+
+```env
+DATABASE_URL=mysql://...
+JWT_SECRET=...
+VITE_APP_ID=...
+OAUTH_SERVER_URL=...
+VITE_OAUTH_PORTAL_URL=...
+FACEBOOK_AD_ACCOUNT_ID=act_...
+FACEBOOK_CLIENT_TOKEN=...
+FACEBOOK_PIXEL_ID=...
+BLING_API_KEY=...
+BLING_CLIENT_SECRET=...
+BUILT_IN_FORGE_API_URL=...
+BUILT_IN_FORGE_API_KEY=...
+OWNER_NAME=...
+OWNER_OPEN_ID=...
 ```
 
 ---
 
-## 🔧 Desenvolvimento
+## 🔄 Jobs Automáticos (Scheduler)
 
-### Adicionar Nova Funcionalidade
-
-1. **Atualizar Schema** (`drizzle/schema.ts`)
-   ```bash
-   pnpm drizzle-kit generate
-   ```
-
-2. **Criar Query Helper** (`server/db.ts`)
-   ```typescript
-   export async function getMyData() {
-     return db.select().from(myTable);
-   }
-   ```
-
-3. **Adicionar Procedure** (`server/routers.ts`)
-   ```typescript
-   myRouter: publicProcedure
-     .query(async () => {
-       return await getMyData();
-     }),
-   ```
-
-4. **Usar no Frontend** (`client/src/pages/*.tsx`)
-   ```typescript
-   const { data } = trpc.myRouter.useQuery();
-   ```
-
-5. **Testar** (`server/*.test.ts`)
-   ```bash
-   pnpm test
-   ```
-
-### Sincronização de Dados
-
-A sincronização acontece automaticamente a cada 5 minutos via `SyncProvider`:
-
-- **Bling**: Busca vendas do mês atual
-- **Facebook Ads**: Busca gastos dos últimos 25 dias
-- **Cálculos**: ROI, ROAS, Margem de Lucro
+| Job | Intervalo | Descrição |
+|-----|-----------|-----------|
+| Refresh Token Bling | A cada 4 horas | Renova token antes de expirar |
+| Sync Vendas Bling | Manual (botão) | Sincroniza pedidos do Bling |
+| Sync Facebook Ads | Manual (botão) | Sincroniza gastos do Facebook |
 
 ---
 
-## 📊 Métricas Principais
+## 📊 Páginas do Dashboard
 
-| Métrica | Descrição | Fórmula |
-|---------|-----------|---------|
-| **ROI** | Retorno sobre Investimento | `(Vendas - Gastos) / Gastos * 100` |
-| **ROAS** | Retorno sobre Gasto em Ads | `Vendas / Gastos` |
-| **CAC** | Custo de Aquisição | `Gastos / Número de Vendas` |
-| **Margem** | Percentual de Lucro | `Lucro / Vendas * 100` |
+### 1. Dashboard (`/`)
+- Cards: Total de Vendas, Investimento FB, ROAS, Lucro Estimado, CAC, Trocas
+- Gráfico: Gastos Diários Facebook
+- Gráfico: Vendas Diárias Bling
+- Ranking: Top 10 Produtos Mais Vendidos
+- Tabela: Produtos Vendidos com detalhes
+
+### 2. ROI (`/roi`)
+- Métricas: Ticket Médio, CAC, Entrega, Taxas
+- Análise de Lucro Detalhada (Lucro Líquido Real, Margem, ROI)
+- Tabela: Vendas Diárias com valores corretos
+- Seção: Análise de Produtos Anunciados (matching FB ↔ Bling)
+- Aviso de token expirado com link para reconectar
+
+### 3. Trocas (`/trocas`)
+- Cards: Total de Trocas, Custo Total, Itens Trocados, Taxa de Trocas
+- Histórico de Trocas com filtros por período
+- Formulário: Registrar Nova Troca (número pedido + produto em texto livre)
+- Vinculação com total de vendas do Bling
+
+### 4. Produtos (`/produtos`)
+- Catálogo completo sincronizado do Bling
+- Preço de venda, custo e margem de cada produto
+
+### 5. Facebook Ads (`/facebook-ads`)
+- Análise detalhada de campanhas
+- Gastos por campanha, ROAS, ROI
 
 ---
 
-## 🐛 Troubleshooting
+## 🐛 Histórico de Bugs Corrigidos
 
-### Erro: "NotFoundError: insertBefore"
-**Causa**: Chaves duplicadas em listas React
-**Solução**: Usar chaves únicas e estáveis (não índices)
-
-### Erro: "Falha ao sincronizar Bling"
-**Causa**: Credenciais inválidas ou API indisponível
-**Solução**: Verificar `BLING_API_KEY` e `BLING_CLIENT_SECRET`
-
-### Erro: "Repositório não encontrado"
-**Causa**: Credenciais do GitHub inválidas
-**Solução**: Gerar novo token em https://github.com/settings/tokens
+| Bug | Descrição | Status |
+|-----|-----------|--------|
+| Valores multiplicados | Vendas Diárias mostrando 100x o valor real | ✅ Corrigido |
+| CAC fracionado | CAC mostrando R$ 0,65 em vez de R$ 65 | ✅ Corrigido |
+| Token Bling expirando | Token expirava sem renovação automática | ✅ Corrigido |
+| Sync duplicado | Frontend sincronizava a cada 5 min desnecessariamente | ✅ Corrigido |
+| Hardcoded secrets | App ID/Secret do Facebook no código | ✅ Corrigido |
+| Lucro zerado | Colunas `averageDeliveryCost`/`taxRate` não existiam no banco | ✅ Corrigido |
+| Produto dropdown | Campo de produto era dropdown, agora é texto livre | ✅ Corrigido |
 
 ---
 
-## 📝 Logs e Monitoramento
+## 🚀 Roadmap Futuro
 
-Os logs estão disponíveis em `.manus-logs/`:
+Veja o arquivo [ROADMAP.md](./ROADMAP.md) para o plano completo de evolução do sistema.
 
-```bash
-# Ver logs do servidor
-tail -f .manus-logs/devserver.log
+### Próximas Integrações Planejadas
 
-# Ver logs do navegador
-tail -f .manus-logs/browserConsole.log
-
-# Ver requisições de rede
-tail -f .manus-logs/networkRequests.log
-```
+| Plataforma | Funcionalidade | Prioridade |
+|-----------|---------------|-----------|
+| **TikTok Ads** | Gastos, ROAS e análise de campanhas | Alta |
+| **Instagram** | Métricas de engajamento e vendas | Alta |
+| **WhatsApp Business** | Atendimento e conversões | Média |
+| **Meta Ad Library** | Análise de anúncios de concorrentes | Alta |
+| **Mercado Livre** | Vendas e métricas da plataforma | Média |
+| **Shopee** | Vendas e métricas da plataforma | Baixa |
 
 ---
 
 ## 🔐 Segurança
 
-- ✅ Autenticação OAuth via Manus
-- ✅ Variáveis de ambiente para credenciais
-- ✅ JWT para sessões
-- ✅ HTTPS em produção
-- ✅ Validação de entrada em todas as APIs
+- Todos os secrets são injetados via variáveis de ambiente (nunca hardcoded)
+- Tokens OAuth armazenados no banco com refresh automático
+- Autenticação via Manus OAuth 2.0
+- Procedures protegidas com `protectedProcedure` no tRPC
 
 ---
 
-## 📈 Performance
+## 🚀 Como Executar Localmente
 
-- **Sincronização**: 5 minutos (configurável)
-- **Cache**: Invalidação automática após sincronização
-- **Gráficos**: Renderização otimizada com Recharts
-- **Tabelas**: Paginação e virtualization para grandes datasets
+```bash
+# Instalar dependências
+pnpm install
 
----
+# Iniciar servidor de desenvolvimento
+pnpm dev
 
-## 🤝 Contribuindo
+# Gerar migração do banco
+pnpm drizzle-kit generate
 
-1. Faça um fork do repositório
-2. Crie uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
-3. Commit suas mudanças (`git commit -m 'Add some AmazingFeature'`)
-4. Push para a branch (`git push origin feature/AmazingFeature`)
-5. Abra um Pull Request
+# Verificar tipos TypeScript
+pnpm tsc --noEmit
 
----
-
-## 📄 Licença
-
-Este projeto está sob a licença MIT. Veja o arquivo `LICENSE` para mais detalhes.
+# Rodar testes
+pnpm test
+```
 
 ---
 
-## 📞 Suporte
+## 👤 Proprietário
 
-- 📧 Email: suporte@joiasdash.com
-- 💬 Discord: [Comunidade Joias Dashboard]
-- 📚 Documentação: [Wiki do Projeto]
-- 🐛 Issues: [GitHub Issues]
-
----
-
-## 🎉 Agradecimentos
-
-Desenvolvido com ❤️ usando:
-- **Manus** - Plataforma de desenvolvimento
-- **React** - UI framework
-- **Tailwind CSS** - Styling
-- **tRPC** - Type-safe APIs
-- **Bling** - ERP integration
-- **Facebook** - Ads API
+**Soares Gold 18k**
+- Email: soaresgold18k@gmail.com
+- Nicho: Joias folheadas a ouro 18k
+- Plataformas: Bling ERP + Facebook/Instagram Ads
 
 ---
 
-**Versão**: 1.0.0  
-**Última Atualização**: Abril 2026  
+**Versão**: 2.0.0
+**Última Atualização**: Abril 2026
 **Status**: ✅ Produção
