@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { LayoutDashboard, LogOut, PanelLeft, Users, TrendingUp, Package, Instagram as InstagramIcon, Target, ShoppingBag, ArrowLeftRight } from "lucide-react";
+import { LayoutDashboard, LogOut, PanelLeft, Users, TrendingUp, Package, Instagram as InstagramIcon, Target, ShoppingBag, ArrowLeftRight, Sparkles, MessageCircle, Brain } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -34,7 +34,9 @@ const menuItems = [
   { icon: Package, label: "Produtos", path: "/produtos" },
   { icon: Target, label: "Facebook Ads", path: "/facebook-ads" },
   { icon: InstagramIcon, label: "Instagram", path: "/instagram" },
+  { icon: Brain, label: "Inteligência", path: "/market-intelligence" },
   { icon: ShoppingBag, label: "Bling", path: "/bling" },
+  { icon: Sparkles, label: "Chat Inteligente", path: "/chat" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";
@@ -247,7 +249,19 @@ function DashboardLayoutContent({
         />
       </div>
 
-      <SidebarInset>
+      <SidebarInset className="relative">
+        {/* Botão Flutuante de Chat */}
+        <div className="fixed bottom-6 right-6 z-50">
+          <Button
+            onClick={() => setLocation("/chat")}
+            size="icon"
+            className="h-14 w-14 rounded-full shadow-2xl hover:scale-110 transition-transform bg-primary text-primary-foreground"
+            title="Chat Inteligente"
+          >
+            <MessageCircle className="h-6 w-6" />
+          </Button>
+        </div>
+
         {isMobile && (
           <div className="flex border-b h-14 items-center justify-between bg-background/95 px-2 backdrop-blur supports-[backdrop-filter]:backdrop-blur sticky top-0 z-40">
             <div className="flex items-center gap-2">
