@@ -1,5 +1,20 @@
+/**
+ * Serviço de chamadas à API Bling v3
+ *
+ * Usa um helper centralizado `ensureFreshToken` que:
+ *  1. Verifica se o access_token está prestes a expirar (< 15 min)
+ *  2. Se sim, usa o refresh_token para obter um novo par de tokens
+ *  3. Salva o novo access_token e refresh_token no banco
+ *  4. Em caso de erro 401 durante uma chamada, tenta refresh imediato antes de falhar
+ */
 import { getBlingTokenByUserId, upsertBlingToken } from "./db";
-import { refreshAccessToken, calculateExpirationDate, isTokenExpired } from "./bling-oauth.service";
+import {
+  refreshAccessToken,
+  calculateExpirationDate,
+  calculateRefreshTokenExpirationDate,
+  isTokenExpired,
+  BlingRefreshTokenExpiredError,
+} from "./bling-oauth.service";
 import type { InsertProduct } from "../drizzle/schema";
 
 interface BlingV3Product {
@@ -27,119 +42,110 @@ interface BlingV3Response<T> {
 }
 
 /**
- * Sincroniza produtos da API v3 do Bling usando token OAuth
+ * Garante que o token Bling está fresco antes de fazer chamadas à API
+ * Renova automaticamente se necessário
+ * Lança BlingRefreshTokenExpiredError se o refresh_token expirou
  */
-export async function syncProductsFromBlingV3(userId: number): Promise<InsertProduct[]> {
+async function ensureFreshToken(userId: number) {
   let blingToken = await getBlingTokenByUserId(userId);
-  
+
   if (!blingToken) {
     throw new Error("Usuário não autorizado no Bling. Faça login primeiro.");
   }
 
-  // Verificar se token está expirado e renovar se necessário
-  if (blingToken.expiresAt && isTokenExpired(blingToken.expiresAt)) {
-    console.log("[Bling V3] Token expirado, renovando...");
-    if (blingToken.refreshToken) {
-      try {
-        const refreshedToken = await refreshAccessToken(blingToken.refreshToken);
-        const expiresAt = calculateExpirationDate(refreshedToken.expires_in);
-        
-        await upsertBlingToken({
-          userId,
-          accessToken: refreshedToken.access_token,
-          refreshToken: refreshedToken.refresh_token || blingToken.refreshToken,
-          expiresAt,
-        });
-        
-        const updatedToken = await getBlingTokenByUserId(userId);
-        if (!updatedToken) throw new Error("Failed to update token");
-        blingToken = updatedToken;
-        console.log("[Bling V3] Token renovado com sucesso");
-      } catch (error) {
-        console.error("[Bling V3] Erro ao renovar token:", error);
-        throw new Error("Token do Bling expirou. Por favor, reconecte sua conta.");
-      }
+  // Verificar se o access_token precisa ser renovado (expira nos próximos 15 min)
+  if (isTokenExpired(blingToken.expiresAt)) {
+    if (!blingToken.refreshToken) {
+      throw new Error("Sem refresh_token disponível. Reconecte o Bling.");
     }
+
+    console.log("[Bling V3] 🔄 Renovando access_token antes da chamada...");
+
+    const refreshedToken = await refreshAccessToken(blingToken.refreshToken);
+    const expiresAt = calculateExpirationDate(refreshedToken.expires_in);
+    const newRefreshToken = refreshedToken.refresh_token || blingToken.refreshToken;
+    const refreshTokenExpiresAt = refreshedToken.refresh_token
+      ? calculateRefreshTokenExpirationDate()
+      : blingToken.refreshTokenExpiresAt;
+
+    await upsertBlingToken({
+      userId,
+      accessToken: refreshedToken.access_token,
+      refreshToken: newRefreshToken,
+      expiresAt,
+      refreshTokenExpiresAt: refreshTokenExpiresAt ?? undefined,
+      refreshFailCount: 0,
+    });
+
+    const updatedToken = await getBlingTokenByUserId(userId);
+    if (!updatedToken) throw new Error("Falha ao atualizar token no banco");
+    blingToken = updatedToken;
+    console.log("[Bling V3] ✅ Token renovado com sucesso");
   }
 
-  let accessToken = blingToken.accessToken;
+  return blingToken;
+}
 
-  try {
-    const url = `https://api.bling.com.br/Api/v3/produtos?limite=100`;
-    
-    const response = await fetch(url, {
+/**
+ * Faz uma requisição à API Bling com retry automático em caso de 401
+ */
+async function blingFetch(url: string, accessToken: string, userId: number): Promise<Response> {
+  const response = await fetch(url, {
+    headers: {
+      "Authorization": `Bearer ${accessToken}`,
+      "Accept": "application/json",
+    },
+  });
+
+  // Se receber 401, tentar renovar o token e repetir a requisição
+  if (response.status === 401) {
+    console.warn("[Bling V3] Recebeu 401 — tentando renovar token e repetir...");
+
+    const blingToken = await getBlingTokenByUserId(userId);
+    if (!blingToken?.refreshToken) {
+      throw new Error("Token do Bling expirou e não há refresh_token. Reconecte o Bling.");
+    }
+
+    // Pode lançar BlingRefreshTokenExpiredError se o refresh_token também expirou
+    const refreshedToken = await refreshAccessToken(blingToken.refreshToken);
+    const expiresAt = calculateExpirationDate(refreshedToken.expires_in);
+    const newRefreshToken = refreshedToken.refresh_token || blingToken.refreshToken;
+
+    await upsertBlingToken({
+      userId,
+      accessToken: refreshedToken.access_token,
+      refreshToken: newRefreshToken,
+      expiresAt,
+      refreshTokenExpiresAt: refreshedToken.refresh_token
+        ? calculateRefreshTokenExpirationDate()
+        : blingToken.refreshTokenExpiresAt ?? undefined,
+      refreshFailCount: 0,
+    });
+
+    console.log("[Bling V3] ✅ Token renovado após 401, repetindo requisição...");
+
+    // Repetir a requisição com o novo token
+    return fetch(url, {
       headers: {
-        "Authorization": `Bearer ${accessToken}`,
+        "Authorization": `Bearer ${refreshedToken.access_token}`,
         "Accept": "application/json",
       },
     });
+  }
 
-    if (response.status === 401) {
-      console.error("[Bling V3] Token expirado ou inválido (401), tentando renovar...");
-      if (blingToken.refreshToken) {
-        try {
-          const refreshedToken = await refreshAccessToken(blingToken.refreshToken);
-          const expiresAt = calculateExpirationDate(refreshedToken.expires_in);
-          
-          await upsertBlingToken({
-            userId,
-            accessToken: refreshedToken.access_token,
-            refreshToken: refreshedToken.refresh_token || blingToken.refreshToken,
-            expiresAt,
-          });
-          
-          const updatedToken = await getBlingTokenByUserId(userId);
-          if (updatedToken) {
-            blingToken = updatedToken;
-            accessToken = blingToken.accessToken;
-          }
-          console.log("[Bling V3] Token renovado, tentando novamente...");
-          
-          // Retry a requisição com o novo token
-          const retryResponse = await fetch(url, {
-            headers: {
-              "Authorization": `Bearer ${accessToken}`,
-              "Accept": "application/json",
-            },
-          });
-          
-          if (!retryResponse.ok) {
-            const errorData = await retryResponse.text();
-            console.error("[Bling V3] API Error after refresh:", errorData);
-            throw new Error(`Bling API v3 Error: ${retryResponse.status} ${retryResponse.statusText}`);
-          }
-          
-          const data = (await retryResponse.json()) as BlingV3Response<BlingV3Product>;
-          
-          if (!data.data || data.data.length === 0) {
-            console.log("[Bling V3] No products found");
-            return [];
-          }
+  return response;
+}
 
-          console.log(`[Bling V3] Sincronizados ${data.data.length} produtos`);
+/**
+ * Sincroniza produtos da API v3 do Bling usando token OAuth
+ */
+export async function syncProductsFromBlingV3(userId: number): Promise<InsertProduct[]> {
+  const blingToken = await ensureFreshToken(userId);
+  const accessToken = blingToken.accessToken;
 
-          return data.data.map((produto) => {
-            const costPrice = produto.custo ? Math.round(produto.custo * 100) : 0;
-            const salePrice = Math.round(produto.valor * 100);
-            const profitMargin = costPrice > 0 ? Math.round(((salePrice - costPrice) / salePrice) * 100) : 0;
-
-            return {
-              blingId: String(produto.id),
-              name: produto.nome,
-              description: produto.descricao || null,
-              costPrice,
-              salePrice,
-              profitMargin,
-            };
-          });
-        } catch (error) {
-          console.error("[Bling V3] Erro ao renovar token:", error);
-          throw new Error("Token do Bling expirou. Por favor, reconecte sua conta.");
-        }
-      } else {
-        throw new Error("Token do Bling expirou. Por favor, reconecte sua conta.");
-      }
-    }
+  try {
+    const url = `https://api.bling.com.br/Api/v3/produtos?limite=100`;
+    const response = await blingFetch(url, accessToken, userId);
 
     if (!response.ok) {
       const errorData = await response.text();
@@ -150,7 +156,7 @@ export async function syncProductsFromBlingV3(userId: number): Promise<InsertPro
     const data = (await response.json()) as BlingV3Response<BlingV3Product>;
 
     if (!data.data || data.data.length === 0) {
-      console.log("[Bling V3] No products found");
+      console.log("[Bling V3] Nenhum produto encontrado");
       return [];
     }
 
@@ -171,13 +177,17 @@ export async function syncProductsFromBlingV3(userId: number): Promise<InsertPro
       };
     });
   } catch (error) {
-    console.error("[Bling V3 Service] Error fetching products:", error);
+    // Propagar BlingRefreshTokenExpiredError diretamente para que o scheduler possa identificar
+    if (error instanceof BlingRefreshTokenExpiredError) {
+      throw error;
+    }
+    console.error("[Bling V3 Service] Erro ao buscar produtos:", error);
     throw error;
   }
 }
 
 /**
- * Busca pedidos de venda do Bling com paginacao completa e refresh automático
+ * Busca pedidos de venda do Bling com paginação completa e refresh automático
  */
 export async function fetchOrdersFromBlingV3(
   userId: number,
@@ -187,6 +197,7 @@ export async function fetchOrdersFromBlingV3(
   Array<{
     id: string;
     total: number;
+    date?: string;
     items: Array<{
       productId: string;
       quantity: number;
@@ -194,38 +205,7 @@ export async function fetchOrdersFromBlingV3(
     }>;
   }>
 > {
-  let blingToken = await getBlingTokenByUserId(userId);
-  
-  if (!blingToken) {
-    throw new Error("Usuário não autorizado no Bling. Faça login primeiro.");
-  }
-
-  // Verificar se token está expirado e renovar se necessário
-  if (blingToken.expiresAt && isTokenExpired(blingToken.expiresAt)) {
-    console.log("[Bling V3] Token expirado, renovando...");
-    if (blingToken.refreshToken) {
-      try {
-        const refreshedToken = await refreshAccessToken(blingToken.refreshToken);
-        const expiresAt = calculateExpirationDate(refreshedToken.expires_in);
-        
-        await upsertBlingToken({
-          userId,
-          accessToken: refreshedToken.access_token,
-          refreshToken: refreshedToken.refresh_token || blingToken.refreshToken,
-          expiresAt,
-        });
-        
-        const updatedToken = await getBlingTokenByUserId(userId);
-        if (!updatedToken) throw new Error("Failed to update token");
-        blingToken = updatedToken;
-        console.log("[Bling V3] Token renovado com sucesso");
-      } catch (error) {
-        console.error("[Bling V3] Erro ao renovar token:", error);
-        throw new Error("Token do Bling expirou. Por favor, reconecte sua conta.");
-      }
-    }
-  }
-
+  const blingToken = await ensureFreshToken(userId);
   let accessToken = blingToken.accessToken;
 
   try {
@@ -233,89 +213,28 @@ export async function fetchOrdersFromBlingV3(
     let pagina = 1;
     let temMais = true;
 
-    const dataInicio = startDate ? startDate.toISOString().split('T')[0] : undefined;
-    const dataFim = endDate ? endDate.toISOString().split('T')[0] : undefined;
+    const dataInicio = startDate ? startDate.toISOString().split("T")[0] : undefined;
+    const dataFim = endDate ? endDate.toISOString().split("T")[0] : undefined;
 
-    // Loop de paginacao para buscar TODOS os pedidos
+    // Loop de paginação para buscar TODOS os pedidos
     while (temMais) {
-      // Aguardar 500ms entre requisicoes para evitar rate limiting
+      // Aguardar 500ms entre requisições para evitar rate limiting
       if (pagina > 1) {
-        await new Promise(resolve => setTimeout(resolve, 500));
+        await new Promise((resolve) => setTimeout(resolve, 500));
       }
 
       let url = `https://api.bling.com.br/Api/v3/pedidos/vendas?limite=100&pagina=${pagina}&situacao=9`;
 
-      if (dataInicio) {
-        url += `&dataInicial=${dataInicio}`;
-      }
-      if (dataFim) {
-        url += `&dataFinal=${dataFim}`;
-      }
+      if (dataInicio) url += `&dataInicial=${dataInicio}`;
+      if (dataFim) url += `&dataFinal=${dataFim}`;
 
       console.log(`[Bling V3] Buscando pagina ${pagina}...`);
 
-      const response = await fetch(url, {
-        headers: {
-          "Authorization": `Bearer ${accessToken}`,
-          "Accept": "application/json",
-        },
-      });
+      const response = await blingFetch(url, accessToken, userId);
 
-      if (response.status === 401) {
-        console.error("[Bling V3] Token expirado ou inválido (401), tentando renovar...");
-        if (blingToken.refreshToken) {
-          try {
-            const refreshedToken = await refreshAccessToken(blingToken.refreshToken);
-            const expiresAt = calculateExpirationDate(refreshedToken.expires_in);
-            
-            await upsertBlingToken({
-              userId,
-              accessToken: refreshedToken.access_token,
-              refreshToken: refreshedToken.refresh_token || blingToken.refreshToken,
-              expiresAt,
-            });
-            
-            const updatedToken = await getBlingTokenByUserId(userId);
-            if (updatedToken) {
-              blingToken = updatedToken;
-              accessToken = blingToken.accessToken;
-            }
-            console.log("[Bling V3] Token renovado, tentando novamente...");
-            
-            // Retry a requisição com o novo token
-            const retryResponse = await fetch(url, {
-              headers: {
-                "Authorization": `Bearer ${accessToken}`,
-                "Accept": "application/json",
-              },
-            });
-            
-            if (!retryResponse.ok) {
-              const errorData = await retryResponse.text();
-              console.error("[Bling V3] API Error after refresh:", errorData);
-              throw new Error(`Bling API v3 Error: ${retryResponse.status} ${retryResponse.statusText}`);
-            }
-            
-            const data = (await retryResponse.json()) as BlingV3Response<any>;
-            const pedidos = data.data || [];
-
-            if (pedidos.length === 0) {
-              temMais = false;
-              break;
-            }
-
-            todosPedidos = [...todosPedidos, ...pedidos];
-            temMais = pedidos.length === 100;
-            pagina++;
-            continue;
-          } catch (error) {
-            console.error("[Bling V3] Erro ao renovar token:", error);
-            throw new Error("Token do Bling expirou. Por favor, reconecte sua conta.");
-          }
-        } else {
-          throw new Error("Token do Bling expirou. Por favor, reconecte sua conta.");
-        }
-      }
+      // Atualizar accessToken caso tenha sido renovado pelo blingFetch
+      const freshToken = await getBlingTokenByUserId(userId);
+      if (freshToken) accessToken = freshToken.accessToken;
 
       if (!response.ok) {
         const errorData = await response.text();
@@ -342,11 +261,10 @@ export async function fetchOrdersFromBlingV3(
       return [];
     }
 
-    // Retornar pedidos com total
     return todosPedidos.map((pedido: any) => ({
       id: String(pedido.id),
       total: pedido.total || 0,
-      date: pedido.dataEmissao || pedido.data || new Date().toISOString().split('T')[0],
+      date: pedido.dataEmissao || pedido.data || new Date().toISOString().split("T")[0],
       items: [
         {
           productId: "venda_total",
@@ -356,7 +274,11 @@ export async function fetchOrdersFromBlingV3(
       ],
     })) as any;
   } catch (error) {
-    console.error("[Bling V3 Service] Error fetching orders:", error);
+    // Propagar BlingRefreshTokenExpiredError diretamente para que o scheduler possa identificar
+    if (error instanceof BlingRefreshTokenExpiredError) {
+      throw error;
+    }
+    console.error("[Bling V3 Service] Erro ao buscar pedidos:", error);
     throw error;
   }
 }

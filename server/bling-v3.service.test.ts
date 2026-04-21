@@ -71,7 +71,21 @@ describe("Bling V3 Service", () => {
         token_type: "Bearer",
       };
 
-      vi.mocked(db.getBlingTokenByUserId).mockResolvedValue(expiredToken as any);
+      const updatedToken = {
+        accessToken: "new_valid_token",
+        refreshToken: "new_refresh_token",
+        expiresAt: new Date(Date.now() + 3600000),
+        refreshTokenExpiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        refreshFailCount: 0,
+      };
+
+      // Simular que o token está expirado
+      vi.mocked(oauth.isTokenExpired).mockReturnValue(true);
+
+      // Primeira chamada retorna token expirado, segunda retorna token atualizado
+      vi.mocked(db.getBlingTokenByUserId)
+        .mockResolvedValueOnce(expiredToken as any)
+        .mockResolvedValueOnce(updatedToken as any);
       vi.mocked(oauth.refreshAccessToken).mockResolvedValue(newTokenData);
       vi.mocked(oauth.calculateExpirationDate).mockReturnValue(
         new Date(Date.now() + 3600000)

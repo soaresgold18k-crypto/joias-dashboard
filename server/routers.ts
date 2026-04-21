@@ -10,7 +10,7 @@ import { syncSalesFromBling } from "./bling-sales.service";
 import { generateMonthlyReportData, formatReportHTML, notifyHighValueSale, notifyDailyProfitTarget } from "./reports.service";
 import { getTotalSpend, calculateROI, getDailySpend, getFacebookAdAccounts, getFacebookCampaigns } from "./facebook.service";
 import { getPixelRealTimeData, getPixelDailySpend } from "./facebook-pixel.service";
-import { generateBlingAuthorizationUrl, exchangeCodeForToken, calculateExpirationDate } from "./bling-oauth.service";
+import { generateBlingAuthorizationUrl, exchangeCodeForToken, calculateExpirationDate, calculateRefreshTokenExpirationDate } from "./bling-oauth.service";
 import { blingTokens, sales, exchanges } from "../drizzle/schema";
 import { eq, and, gte, lte } from "drizzle-orm";
 
@@ -394,12 +394,18 @@ export const appRouter = router({
           );
 
           const expiresAt = calculateExpirationDate(tokenData.expires_in);
+          // Calcular data de expiração do refresh_token (~30 dias a partir de agora)
+          const refreshTokenExpiresAt = tokenData.refresh_token
+            ? calculateRefreshTokenExpirationDate()
+            : undefined;
 
           await upsertBlingToken({
             userId: ctx.user.id,
             accessToken: tokenData.access_token,
             refreshToken: tokenData.refresh_token,
             expiresAt,
+            refreshTokenExpiresAt,
+            refreshFailCount: 0, // Reset contador de falhas ao reconectar
           });
 
           return {

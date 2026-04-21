@@ -126,6 +126,9 @@ export const blingTokens = mysqlTable("blingTokens", {
   accessToken: text("accessToken").notNull(),
   refreshToken: text("refreshToken"),
   expiresAt: timestamp("expiresAt"),
+  refreshTokenExpiresAt: timestamp("refreshTokenExpiresAt"), // refresh_token expira em ~30 dias
+  lastRefreshAttempt: timestamp("lastRefreshAttempt"),       // última tentativa de refresh
+  refreshFailCount: int("refreshFailCount").default(0),      // falhas consecutivas de refresh
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

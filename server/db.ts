@@ -335,6 +335,9 @@ export async function upsertBlingToken(token: InsertBlingToken) {
         accessToken: token.accessToken,
         refreshToken: token.refreshToken,
         expiresAt: token.expiresAt,
+        ...(token.refreshTokenExpiresAt !== undefined && { refreshTokenExpiresAt: token.refreshTokenExpiresAt }),
+        ...(token.lastRefreshAttempt !== undefined && { lastRefreshAttempt: token.lastRefreshAttempt }),
+        ...(token.refreshFailCount !== undefined && { refreshFailCount: token.refreshFailCount }),
       })
       .where(eq(blingTokens.userId, token.userId!));
   } else {
