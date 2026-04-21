@@ -11,6 +11,8 @@ import { chat } from "./ai.service";
 import { generateMonthlyReportData, formatReportHTML, notifyHighValueSale, notifyDailyProfitTarget } from "./reports.service";
 import { getTotalSpend, calculateROI, getDailySpend, getFacebookAdAccounts, getFacebookCampaigns } from "./facebook.service";
 import { getPixelRealTimeData, getPixelDailySpend } from "./facebook-pixel.service";
+import { performMarketResearch, generateObjectionBreakingContent, analyzeCompetitorStrategy, generatePricingRecommendations, type ResearchCategory } from "./perplexity.service";
+import { getInstagramBusinessAccount, getInstagramAccountInsights, getInstagramMediaList, analyzeCompetitorContent, calculateEngagementRate } from "./instagram-insights.service";
 import { generateBlingAuthorizationUrl, exchangeCodeForToken, calculateExpirationDate } from "./bling-oauth.service";
 import { blingTokens, sales, exchanges } from "../drizzle/schema";
 import { eq, and, gte, lte } from "drizzle-orm";
@@ -925,6 +927,133 @@ export const appRouter = router({
         } catch (error) {
           console.error("[AI Router] Error:", error);
           throw new Error("Falha ao processar chat com IA");
+        }
+      }),
+  }),
+
+  marketIntelligence: router({
+    research: protectedProcedure
+      .input(z.object({
+        query: z.string(),
+        category: z.enum(["market_trends", "competitor_analysis", "content_ideas", "pricing_strategy", "customer_insights"]).default("market_trends"),
+      }))
+      .mutation(async ({ input }) => {
+        try {
+          const result = await performMarketResearch(input.query, input.category as ResearchCategory);
+          return result;
+        } catch (error) {
+          console.error("[Market Intelligence] Error:", error);
+          throw new Error("Falha ao realizar pesquisa de mercado");
+        }
+      }),
+
+    objectionBreakingContent: protectedProcedure
+      .mutation(async () => {
+        try {
+          const content = await generateObjectionBreakingContent();
+          return { content };
+        } catch (error) {
+          console.error("[Market Intelligence] Error:", error);
+          throw new Error("Falha ao gerar conteúdo de quebra de objeção");
+        }
+      }),
+
+    competitorAnalysis: protectedProcedure
+      .input(z.object({
+        competitorName: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        try {
+          const analysis = await analyzeCompetitorStrategy(input.competitorName);
+          return { analysis };
+        } catch (error) {
+          console.error("[Market Intelligence] Error:", error);
+          throw new Error("Falha ao analisar concorrente");
+        }
+      }),
+
+    pricingRecommendations: protectedProcedure
+      .mutation(async () => {
+        try {
+          const recommendations = await generatePricingRecommendations();
+          return { recommendations };
+        } catch (error) {
+          console.error("[Market Intelligence] Error:", error);
+          throw new Error("Falha ao gerar recomendações de preço");
+        }
+      }),
+  }),
+
+  instagram: router({
+    businessAccount: protectedProcedure
+      .input(z.object({
+        businessAccountId: z.string(),
+      }))
+      .query(async ({ input }) => {
+        try {
+          const account = await getInstagramBusinessAccount(input.businessAccountId);
+          return account;
+        } catch (error) {
+          console.error("[Instagram] Error:", error);
+          throw new Error("Falha ao buscar conta de negócio do Instagram");
+        }
+      }),
+
+    accountInsights: protectedProcedure
+      .input(z.object({
+        businessAccountId: z.string(),
+        metrics: z.array(z.string()).optional(),
+      }))
+      .query(async ({ input }) => {
+        try {
+          const insights = await getInstagramAccountInsights(input.businessAccountId, input.metrics);
+          return insights;
+        } catch (error) {
+          console.error("[Instagram] Error:", error);
+          throw new Error("Falha ao buscar insights da conta");
+        }
+      }),
+
+    mediaList: protectedProcedure
+      .input(z.object({
+        businessAccountId: z.string(),
+        limit: z.number().default(10),
+      }))
+      .query(async ({ input }) => {
+        try {
+          const media = await getInstagramMediaList(input.businessAccountId, input.limit);
+          return media;
+        } catch (error) {
+          console.error("[Instagram] Error:", error);
+          throw new Error("Falha ao buscar lista de mídias");
+        }
+      }),
+
+    engagementRate: protectedProcedure
+      .input(z.object({
+        businessAccountId: z.string(),
+      }))
+      .query(async ({ input }) => {
+        try {
+          const rate = await calculateEngagementRate(input.businessAccountId);
+          return { engagementRate: rate };
+        } catch (error) {
+          console.error("[Instagram] Error:", error);
+          throw new Error("Falha ao calcular taxa de engajamento");
+        }
+      }),
+
+    competitorAnalysis: protectedProcedure
+      .input(z.object({
+        competitorBusinessAccountId: z.string(),
+      }))
+      .query(async ({ input }) => {
+        try {
+          const analysis = await analyzeCompetitorContent(input.competitorBusinessAccountId);
+          return analysis;
+        } catch (error) {
+          console.error("[Instagram] Error:", error);
+          throw new Error("Falha ao analisar conteúdo do concorrente");
         }
       }),
   }),

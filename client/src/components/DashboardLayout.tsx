@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { LayoutDashboard, LogOut, PanelLeft, Users, TrendingUp, Package, Instagram as InstagramIcon, Target, ShoppingBag, ArrowLeftRight, Sparkles, MessageCircle } from "lucide-react";
+import { LayoutDashboard, LogOut, PanelLeft, Users, TrendingUp, Package, Instagram as InstagramIcon, Target, ShoppingBag, ArrowLeftRight, Sparkles, MessageCircle, Brain } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -34,6 +34,7 @@ const menuItems = [
   { icon: Package, label: "Produtos", path: "/produtos" },
   { icon: Target, label: "Facebook Ads", path: "/facebook-ads" },
   { icon: InstagramIcon, label: "Instagram", path: "/instagram" },
+  { icon: Brain, label: "Inteligência", path: "/market-intelligence" },
   { icon: ShoppingBag, label: "Bling", path: "/bling" },
   { icon: Sparkles, label: "Chat Inteligente", path: "/chat" },
 ];
