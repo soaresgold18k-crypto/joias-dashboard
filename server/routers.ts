@@ -7,6 +7,7 @@ import { getAllProducts, getSalesMetrics, upsertProduct, getFacebookSpendMetrics
 import { getDailySales, getTotalSalesByPeriod } from "./daily-sales.service";
 import { syncProductsFromBlingV3 } from "./bling-v3.service";
 import { syncSalesFromBling } from "./bling-sales.service";
+import { chat } from "./ai.service";
 import { generateMonthlyReportData, formatReportHTML, notifyHighValueSale, notifyDailyProfitTarget } from "./reports.service";
 import { getTotalSpend, calculateROI, getDailySpend, getFacebookAdAccounts, getFacebookCampaigns } from "./facebook.service";
 import { getPixelRealTimeData, getPixelDailySpend } from "./facebook-pixel.service";
@@ -906,6 +907,25 @@ export const appRouter = router({
         if (!db) return { success: false };
         await db.delete(exchanges).where(eq(exchanges.id, input.id));
         return { success: true };
+      }),
+  }),
+
+  ai: router({
+    chat: protectedProcedure
+      .input(z.object({
+        messages: z.array(z.object({
+          role: z.enum(["user", "assistant", "system"]),
+          content: z.string(),
+        })),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        try {
+          const response = await chat(ctx.user!.id, input.messages as any);
+          return response;
+        } catch (error) {
+          console.error("[AI Router] Error:", error);
+          throw new Error("Falha ao processar chat com IA");
+        }
       }),
   }),
 });
